@@ -41,14 +41,28 @@ npm run dev
 Tạo file `.env` trong thư mục `swp391block3_digitalvault_fe` (sao chép từ `.env.example`):
 
 ```
-VITE_API_URL=http://localhost:<port-backend>
+VITE_API_BASE_URL=/api
+VITE_PROXY_TARGET=http://localhost:5140
 ```
+
+- `VITE_API_BASE_URL`: đường dẫn gốc Axios gọi, giữ `/api`.
+- `VITE_PROXY_TARGET`: địa chỉ BE mà Vite chuyển tiếp `/api` tới. Đổi nếu BE chạy ở cổng khác.
 
 Biến trong Vite phải bắt đầu bằng `VITE_` mới được đọc vào code. File `.env` không được commit lên Git.
 
+## Cách gọi API
+
+FE gọi `/api/...` trên chính cổng của mình (53499), Vite dev server chuyển tiếp sang BE. Nhờ vậy trình duyệt coi như cùng một origin và không bị chặn CORS:
+
+```
+Trình duyệt → http://localhost:53499/api/... → (Vite proxy) → BE http://localhost:5140/api/...
+```
+
+Trong code chỉ cần dùng `axiosClient` và viết đường dẫn không có tiền tố `/api`, ví dụ `axiosClient.get('/health')`. Khi chạy BE, nhớ chạy trước BE rồi mới `npm run dev`.
+
 ## Công nghệ
 
-React 19, Vite, React Router, Axios. Test bằng Vitest, React Testing Library và MSW.
+React 19, Vite, React Router, Axios, Bootstrap 5 và React-Bootstrap. Test bằng Vitest, React Testing Library và MSW.
 
 ## Scripts
 
