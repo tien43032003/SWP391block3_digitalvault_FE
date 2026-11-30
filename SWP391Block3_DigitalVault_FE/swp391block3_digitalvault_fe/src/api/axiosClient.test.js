@@ -3,13 +3,16 @@ import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import { setAccessToken } from '../utils/tokenStorage'
 
-const API_URL = 'http://localhost:5000'
+// Origin của trang giả lập trong jsdom (khai báo ở vite.config.js). Request tương đối '/api/...' sẽ gửi tới đây
+const ORIGIN = 'http://localhost:5000'
 const server = setupServer()
 
-// Nạp lại module sau khi đặt biến môi trường để baseURL được đọc đúng
-async function loadClient() {
+// Nạp lại module sau khi đặt biến môi trường để baseURL được đọc đúng.
+// Không truyền baseUrl nghĩa là không đặt biến, dùng giá trị mặc định
+async function loadClient(baseUrl) {
   vi.resetModules()
-  vi.stubEnv('VITE_API_URL', API_URL)
+  vi.unstubAllEnvs()
+  if (baseUrl !== undefined) vi.stubEnv('VITE_API_BASE_URL', baseUrl)
   const module = await import('./axiosClient')
   return module.default
 }
@@ -20,16 +23,37 @@ describe('axiosClient', () => {
   afterAll(() => server.close())
   beforeEach(() => localStorage.clear())
 
-  it('request_EnvHasApiUrl_UsesItAsBaseUrl', async () => {
+  it('create_NoEnv_DefaultsBaseUrlToApiPrefix', async () => {
     const client = await loadClient()
 
-    expect(client.defaults.baseURL).toBe(API_URL)
+    expect(client.defaults.baseURL).toBe('/api')
+  })
+
+  it('create_EnvHasBaseUrl_UsesIt', async () => {
+    const client = await loadClient('/custom-api')
+
+    expect(client.defaults.baseURL).toBe('/custom-api')
+  })
+
+  it('request_RelativePath_IsSentUnderApiPrefix', async () => {
+    let called = false
+    server.use(
+      http.get(`${ORIGIN}/api/ping`, () => {
+        called = true
+        return HttpResponse.json({ success: true })
+      }),
+    )
+    const client = await loadClient()
+
+    await client.get('/ping')
+
+    expect(called).toBe(true)
   })
 
   it('request_TokenSaved_AttachesBearerHeader', async () => {
     let authHeader = null
     server.use(
-      http.get(`${API_URL}/api/ping`, ({ request }) => {
+      http.get(`${ORIGIN}/api/ping`, ({ request }) => {
         authHeader = request.headers.get('authorization')
         return HttpResponse.json({ success: true })
       }),
@@ -37,7 +61,7 @@ describe('axiosClient', () => {
     setAccessToken('my-token')
     const client = await loadClient()
 
-    await client.get('/api/ping')
+    await client.get('/ping')
 
     expect(authHeader).toBe('Bearer my-token')
   })
@@ -45,21 +69,21 @@ describe('axiosClient', () => {
   it('request_NoToken_DoesNotAttachAuthorizationHeader', async () => {
     let authHeader = 'unset'
     server.use(
-      http.get(`${API_URL}/api/ping`, ({ request }) => {
+      http.get(`${ORIGIN}/api/ping`, ({ request }) => {
         authHeader = request.headers.get('authorization')
         return HttpResponse.json({ success: true })
       }),
     )
     const client = await loadClient()
 
-    await client.get('/api/ping')
+    await client.get('/ping')
 
     expect(authHeader).toBeNull()
   })
 
   it('request_ServerReturnsApiResponseError_RejectsWithMessageErrorsAndStatus', async () => {
     server.use(
-      http.get(`${API_URL}/api/ping`, () =>
+      http.get(`${ORIGIN}/api/ping`, () =>
         HttpResponse.json(
           { success: false, message: 'Dữ liệu không hợp lệ', errors: ['Email bắt buộc'] },
           { status: 400 },
@@ -68,7 +92,7 @@ describe('axiosClient', () => {
     )
     const client = await loadClient()
 
-    await expect(client.get('/api/ping')).rejects.toMatchObject({
+    await expect(client.get('/ping')).rejects.toMatchObject({
       message: 'Dữ liệu không hợp lệ',
       errors: ['Email bắt buộc'],
       status: 400,
@@ -76,10 +100,10 @@ describe('axiosClient', () => {
   })
 
   it('request_ServerReturnsErrorWithoutBody_RejectsWithDefaultMessage', async () => {
-    server.use(http.get(`${API_URL}/api/ping`, () => new HttpResponse(null, { status: 500 })))
+    server.use(http.get(`${ORIGIN}/api/ping`, () => new HttpResponse(null, { status: 500 })))
     const client = await loadClient()
 
-    await expect(client.get('/api/ping')).rejects.toMatchObject({
+    await expect(client.get('/ping')).rejects.toMatchObject({
       message: 'Đã xảy ra lỗi, vui lòng thử lại.',
       errors: [],
       status: 500,
@@ -87,10 +111,10 @@ describe('axiosClient', () => {
   })
 
   it('request_NetworkFails_RejectsWithConnectionMessage', async () => {
-    server.use(http.get(`${API_URL}/api/ping`, () => HttpResponse.error()))
+    server.use(http.get(`${ORIGIN}/api/ping`, () => HttpResponse.error()))
     const client = await loadClient()
 
-    await expect(client.get('/api/ping')).rejects.toMatchObject({
+    await expect(client.get('/ping')).rejects.toMatchObject({
       message: 'Không kết nối được tới máy chủ.',
       status: null,
     })
