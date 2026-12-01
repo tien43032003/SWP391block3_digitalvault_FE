@@ -1,6 +1,6 @@
-# SWP391 Block 3 - Digital Vault (Frontend)
+# SWP391 Block 3 - LegacyVault (Frontend)
 
-Frontend của dự án Digital Vault, xây dựng bằng React và Vite.
+Frontend của dự án LegacyVault, xây dựng bằng React và Vite.
 
 - Repo backend: https://github.com/tien43032003/SWP391block3_digitalvault_BE
 
