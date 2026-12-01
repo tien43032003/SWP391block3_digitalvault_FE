@@ -1,0 +1,850 @@
+/* Giao diện landing page LegacyVault: tối, champagne, tiết chế. Mọi lớp có tiền tố lv- để không đụng Bootstrap */
+html:has(.lv-page),
+body:has(.lv-page) {
+  background: #14090e;
+  scroll-behavior: smooth;
+  scroll-padding-top: 72px;
+}
+
+.lv-page {
+  --lv-serif: 'Playfair Display', Georgia, serif;
+  --lv-sans: 'Be Vietnam Pro', system-ui, 'Segoe UI', sans-serif;
+  --lv-bg: #14090e;
+  --lv-bg2: #1d0f17;
+  --lv-ink: #f6eee6;
+  --lv-ink2: #c9b8b4;
+  --lv-line: rgba(255, 255, 255, 0.14);
+  --lv-gold: #e2c29a;
+  --lv-on-gold: #2a140f;
+  --lv-cream: #efe3d3;
+  --lv-cream-ink: #2a140f;
+  --lv-cream-ink2: #5b4338;
+  --lv-cream-line: rgba(42, 20, 15, 0.18);
+
+  background: var(--lv-bg);
+  color: var(--lv-ink);
+  font: 300 16px/1.7 var(--lv-sans);
+  /* clip chặn tràn ngang mà không tạo vùng cuộn, nên position: sticky của hero vẫn hoạt động */
+  overflow-x: clip;
+  text-align: left;
+}
+
+[data-contrast='high'] .lv-page {
+  --lv-ink2: #f6eee6;
+  --lv-line: rgba(255, 255, 255, 0.5);
+  --lv-cream-ink2: #2a140f;
+  --lv-cream-line: rgba(42, 20, 15, 0.5);
+}
+
+/* Đưa các phần tử về trạng thái sạch, tránh kế thừa kiểu mặc định của Bootstrap và mẫu Vite */
+.lv-page *,
+.lv-page *::before,
+.lv-page *::after {
+  box-sizing: border-box;
+}
+.lv-page h1,
+.lv-page h2,
+.lv-page h3 {
+  font-family: var(--lv-serif);
+  font-weight: 400;
+  margin: 0;
+  letter-spacing: -0.01em;
+  color: inherit;
+}
+.lv-page p {
+  margin: 0;
+}
+.lv-page ul,
+.lv-page ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lv-page a {
+  color: inherit;
+  text-decoration: none;
+}
+.lv-page :focus-visible {
+  outline: 2px solid var(--lv-gold);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.lv-cream :focus-visible {
+  outline-color: #7a4e22;
+}
+
+.lv-wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+.lv-center {
+  text-align: center;
+}
+.lv-kicker {
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--lv-gold);
+  font-weight: 500;
+}
+.lv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 26px;
+  border-radius: 999px;
+  font-weight: 500;
+  font-size: 15px;
+  border: 1px solid var(--lv-line);
+  color: var(--lv-ink);
+  cursor: pointer;
+  background: transparent;
+  transition: background 0.25s, transform 0.2s, filter 0.2s;
+}
+.lv-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+.lv-btn.lv-gold {
+  background: var(--lv-gold);
+  color: var(--lv-on-gold);
+  border-color: transparent;
+}
+.lv-btn.lv-gold:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+.lv-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 2px;
+}
+
+/* Header */
+.lv-header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 40;
+  transition: background 0.3s, border-color 0.3s;
+  border-bottom: 1px solid transparent;
+}
+.lv-header.lv-solid {
+  background: rgba(20, 9, 14, 0.82);
+  backdrop-filter: blur(14px);
+  border-color: var(--lv-line);
+}
+.lv-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 72px;
+  gap: 16px;
+}
+.lv-bar-left {
+  display: flex;
+  align-items: center;
+}
+.lv-nav {
+  display: flex;
+  gap: 26px;
+  font-size: 13px;
+  color: var(--lv-ink2);
+}
+.lv-nav a:hover {
+  color: var(--lv-ink);
+}
+.lv-logo {
+  font-family: var(--lv-serif);
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--lv-ink);
+}
+.lv-logo i {
+  width: 11px;
+  height: 11px;
+  background: var(--lv-gold);
+  transform: rotate(45deg);
+}
+.lv-acts {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  align-items: center;
+}
+.lv-acts .lv-btn {
+  min-height: 40px;
+  padding: 0 18px;
+  font-size: 13px;
+}
+.lv-menu-btn {
+  display: none;
+  min-height: 44px;
+  min-width: 44px;
+  background: none;
+  border: 0;
+  color: var(--lv-ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  text-align: left;
+}
+
+/* Hero ghim cố định */
+.lv-track {
+  height: 460vh;
+  position: relative;
+}
+.lv-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  background: radial-gradient(70% 90% at 70% 45%, #3a1424 0%, #1d0d14 55%, #12070b 100%);
+}
+.lv-gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.lv-gl-fallback {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 72% 50%, rgba(226, 194, 154, 0.3) 0 5%, transparent 5.5%),
+    repeating-radial-gradient(circle at 72% 50%, transparent 0 34px, rgba(226, 194, 154, 0.2) 34px 35px);
+  -webkit-mask-image: radial-gradient(circle at 72% 50%, #000 0 38%, transparent 62%);
+  mask-image: radial-gradient(circle at 72% 50%, #000 0 38%, transparent 62%);
+}
+.lv-vig {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(18, 7, 11, 0.9) 0%, rgba(18, 7, 11, 0.62) 34%, rgba(18, 7, 11, 0.12) 56%, transparent 66%),
+    radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(10, 4, 7, 0.65) 100%);
+}
+.lv-cap {
+  position: absolute;
+  left: max(28px, calc((100vw - 1200px) / 2 + 28px));
+  bottom: 13vh;
+  max-width: 520px;
+  opacity: 0;
+  transform: translateY(24px);
+  pointer-events: none;
+}
+.lv-cap.lv-on {
+  pointer-events: auto;
+}
+.lv-cap h1 {
+  font-size: clamp(40px, 5.6vw, 80px);
+  line-height: 1.05;
+  margin: 14px 0 20px;
+}
+.lv-cap h1 em {
+  font-style: normal;
+  color: var(--lv-gold);
+}
+.lv-cap h2 {
+  font-size: clamp(36px, 4.6vw, 64px);
+  line-height: 1.08;
+  margin: 6px 0 14px;
+}
+.lv-cap p {
+  color: var(--lv-ink2);
+  font-size: 17px;
+  margin: 0 0 26px;
+  max-width: 46ch;
+}
+.lv-num {
+  font-family: var(--lv-serif);
+  font-size: 15px;
+  color: var(--lv-gold);
+  letter-spacing: 0.2em;
+}
+.lv-cta {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.lv-cta-center {
+  justify-content: center;
+}
+.lv-rail {
+  position: absolute;
+  right: 28px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  gap: 18px;
+  z-index: 3;
+}
+.lv-rail i {
+  display: block;
+  width: 2px;
+  height: 34px;
+  background: var(--lv-line);
+  transition: background 0.3s, height 0.3s;
+}
+.lv-rail i.lv-on {
+  background: var(--lv-gold);
+  height: 52px;
+}
+.lv-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--lv-ink2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  transition: opacity 0.3s;
+}
+.lv-hint::after {
+  content: '';
+  width: 1px;
+  height: 34px;
+  background: linear-gradient(var(--lv-gold), transparent);
+  animation: lv-drip 2s ease-in-out infinite;
+}
+@keyframes lv-drip {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  50% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  51% {
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+
+/* Vấn đề */
+.lv-problem {
+  padding: 140px 0 40px;
+  background: var(--lv-bg);
+}
+.lv-head {
+  max-width: 640px;
+  margin-bottom: 56px;
+}
+.lv-head h2,
+.lv-roles h2,
+.lv-band h2,
+.lv-faq h2 {
+  font-size: clamp(32px, 4vw, 54px);
+  line-height: 1.1;
+  margin: 14px 0 0;
+}
+.lv-head p {
+  color: var(--lv-ink2);
+  margin-top: 16px;
+}
+.lv-problems {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+.lv-card {
+  border: 1px solid var(--lv-line);
+  border-radius: 6px;
+  padding: 32px 28px;
+  background: rgba(255, 255, 255, 0.03);
+}
+.lv-card h3 {
+  font-size: 24px;
+  margin-bottom: 12px;
+}
+.lv-card p {
+  color: var(--lv-ink2);
+  font-size: 15px;
+}
+.lv-note {
+  margin-top: 48px;
+  max-width: 62ch;
+  color: var(--lv-ink2);
+  font-family: var(--lv-serif);
+  font-size: 22px;
+  line-height: 1.5;
+}
+.lv-note p {
+  color: var(--lv-ink2);
+}
+
+/* Ba cột vai trò */
+.lv-roles {
+  padding: 120px 0;
+  background: var(--lv-bg);
+}
+.lv-cols {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.lv-col-1 {
+  --lv-shift: 60px;
+}
+.lv-col-2 {
+  --lv-shift: -50px;
+  margin-top: 64px;
+}
+.lv-col-3 {
+  --lv-shift: 100px;
+}
+.lv-role-card {
+  position: relative;
+  height: 560px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--lv-line);
+}
+.lv-art-1 {
+  background: linear-gradient(170deg, #3a1626, #1a0c13);
+}
+.lv-art-2 {
+  background: linear-gradient(170deg, #2b1a14, #150a0b);
+}
+.lv-art-3 {
+  background: linear-gradient(170deg, #2a1230, #150a1a);
+}
+.lv-role-card svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.lv-role-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(10, 4, 7, 0.88), transparent 55%);
+}
+.lv-txt {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 24px;
+  z-index: 2;
+}
+.lv-txt small {
+  color: var(--lv-gold);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 500;
+}
+.lv-txt h3 {
+  font-size: 28px;
+  margin: 6px 0;
+}
+.lv-txt p {
+  color: var(--lv-ink2);
+  font-size: 15px;
+}
+/* Parallax thuần CSS: chỉ bật ở trình duyệt hỗ trợ và khi chưa tắt chuyển động */
+@supports (animation-timeline: view()) {
+  [data-motion='on'] .lv-col {
+    animation: lv-par linear both;
+    animation-timeline: view();
+    animation-range: cover;
+  }
+  @keyframes lv-par {
+    from {
+      transform: translateY(var(--lv-shift));
+    }
+    to {
+      transform: translateY(calc(var(--lv-shift) * -1));
+    }
+  }
+}
+
+/* Khối kem champagne */
+.lv-cream {
+  background: var(--lv-cream);
+  color: var(--lv-cream-ink);
+  padding: 140px 0;
+}
+.lv-cream .lv-kicker {
+  color: #7a4e22;
+}
+.lv-cream h2 {
+  font-size: clamp(32px, 4.6vw, 64px);
+  line-height: 1.08;
+  max-width: 18ch;
+  margin: 16px auto 28px;
+  text-align: center;
+}
+.lv-cream .lv-link {
+  color: var(--lv-cream-ink);
+}
+.lv-tl {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  margin-top: 96px;
+  border-top: 1px solid var(--lv-cream-line);
+  text-align: left;
+}
+.lv-st {
+  padding: 28px 16px 0 0;
+  position: relative;
+}
+.lv-st::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 0;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--lv-cream-ink);
+}
+.lv-st b {
+  display: block;
+  font-family: var(--lv-serif);
+  font-weight: 400;
+  font-size: 22px;
+}
+.lv-st span {
+  color: var(--lv-cream-ink2);
+  font-size: 14px;
+}
+
+/* Dải minh bạch */
+.lv-band {
+  position: relative;
+  min-height: 88vh;
+  display: grid;
+  align-items: center;
+  background: radial-gradient(60% 80% at 20% 50%, #3a1424, #12070b);
+  overflow: hidden;
+}
+.lv-band-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 56px;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+}
+.lv-band p {
+  color: var(--lv-ink2);
+  max-width: 46ch;
+  margin: 20px 0 28px;
+}
+.lv-eg {
+  margin: 0 0 12px !important;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.lv-logs {
+  display: grid;
+  gap: 10px;
+}
+.lv-log {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  border: 1px solid var(--lv-line);
+  border-radius: 12px;
+  padding: 16px 20px;
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(8px);
+  font-size: 15px;
+}
+.lv-log em {
+  font-style: normal;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--lv-gold);
+  align-self: center;
+}
+.lv-log em.lv-deny {
+  color: #ff9c8f;
+}
+.lv-rings {
+  position: absolute;
+  left: -12%;
+  top: 50%;
+  width: 80vmin;
+  height: 80vmin;
+  transform: translateY(-50%);
+  opacity: 0.5;
+}
+
+/* Hỏi đáp và kêu gọi cuối */
+.lv-faq {
+  padding: 120px 0;
+  background: var(--lv-bg);
+}
+.lv-faq-grid {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: 56px;
+}
+.lv-faq details {
+  border-top: 1px solid var(--lv-line);
+  padding: 4px 0;
+}
+.lv-faq details:last-child {
+  border-bottom: 1px solid var(--lv-line);
+}
+.lv-faq summary {
+  cursor: pointer;
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--lv-serif);
+  font-size: 21px;
+  list-style: none;
+}
+.lv-faq summary::-webkit-details-marker {
+  display: none;
+}
+.lv-faq summary::after {
+  content: '+';
+  font-family: var(--lv-sans);
+  font-size: 24px;
+  color: var(--lv-gold);
+}
+.lv-faq details[open] summary::after {
+  content: '–';
+}
+.lv-faq details p {
+  margin: 0 0 22px;
+  color: var(--lv-ink2);
+  max-width: 60ch;
+}
+.lv-last {
+  padding: 120px 0;
+  text-align: center;
+  background: var(--lv-bg2);
+  border-top: 1px solid var(--lv-line);
+}
+.lv-last h2 {
+  font-size: clamp(32px, 4.2vw, 56px);
+  max-width: 20ch;
+  margin: 0 auto 28px;
+}
+
+/* Footer */
+.lv-footer {
+  background: #0d0509;
+  padding: 72px 0 32px;
+  font-size: 13px;
+  color: var(--lv-ink2);
+}
+.lv-fgrid {
+  display: grid;
+  grid-template-columns: 1.4fr repeat(3, 1fr);
+  gap: 40px;
+}
+.lv-fabout {
+  margin-top: 16px !important;
+  max-width: 34ch;
+}
+.lv-footer h4 {
+  color: var(--lv-ink);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin: 0 0 18px;
+  font-weight: 500;
+}
+.lv-footer ul {
+  display: grid;
+  gap: 12px;
+}
+.lv-footer a:hover {
+  color: var(--lv-ink);
+}
+.lv-disclaimer {
+  margin-top: 48px !important;
+  max-width: 80ch;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.lv-fbot {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--lv-line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.lv-toggles {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.lv-tg {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: none;
+  border: 0;
+  color: var(--lv-ink2);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  min-height: 44px;
+}
+.lv-sw {
+  width: 36px;
+  height: 20px;
+  border-radius: 999px;
+  border: 1px solid var(--lv-ink2);
+  position: relative;
+  transition: background 0.2s;
+}
+.lv-sw::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--lv-ink2);
+  transition: transform 0.2s, background 0.2s;
+}
+.lv-tg[aria-checked='true'] .lv-sw {
+  background: var(--lv-gold);
+  border-color: var(--lv-gold);
+}
+.lv-tg[aria-checked='true'] .lv-sw::after {
+  transform: translateX(16px);
+  background: var(--lv-on-gold);
+}
+
+/* Hiện dần khi cuộn tới */
+.lv-reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.9s, transform 0.9s;
+}
+.lv-reveal.lv-in {
+  opacity: 1;
+  transform: none;
+}
+[data-motion='off'] .lv-page *,
+[data-motion='off'] .lv-page *::before,
+[data-motion='off'] .lv-page *::after {
+  animation: none !important;
+  transition: none !important;
+}
+[data-motion='off'] .lv-reveal {
+  opacity: 1;
+  transform: none;
+}
+[data-motion='off'] .lv-col {
+  transform: none;
+}
+
+@media (max-width: 960px) {
+  .lv-bar {
+    grid-template-columns: auto 1fr auto;
+  }
+  .lv-logo {
+    justify-self: center;
+  }
+  .lv-nav {
+    display: none;
+    position: absolute;
+    top: 72px;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    background: rgba(20, 9, 14, 0.96);
+    padding: 12px 28px 24px;
+    gap: 6px;
+    border-bottom: 1px solid var(--lv-line);
+  }
+  .lv-nav.lv-open {
+    display: flex;
+  }
+  .lv-nav a {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    font-size: 15px;
+  }
+  .lv-menu-btn {
+    display: block;
+  }
+  .lv-acts .lv-ghost {
+    display: none;
+  }
+  .lv-cap {
+    bottom: 9vh;
+    right: 28px;
+    max-width: none;
+  }
+  .lv-vig {
+    background: linear-gradient(0deg, rgba(18, 7, 11, 0.9) 0%, rgba(18, 7, 11, 0.2) 55%, transparent 75%);
+  }
+  .lv-problems,
+  .lv-cols,
+  .lv-band-grid,
+  .lv-faq-grid,
+  .lv-fgrid {
+    grid-template-columns: 1fr;
+  }
+  .lv-role-card {
+    height: 440px;
+  }
+  .lv-col-2 {
+    margin-top: 0;
+  }
+  .lv-tl {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    border-top: 0;
+    border-left: 1px solid var(--lv-cream-line);
+    margin-left: 6px;
+  }
+  .lv-st {
+    padding: 0 0 0 24px;
+  }
+  .lv-st::before {
+    top: 6px;
+    left: -6px;
+  }
+  .lv-rail {
+    right: 12px;
+  }
+  .lv-hint {
+    display: none;
+  }
+  .lv-problem,
+  .lv-roles,
+  .lv-cream,
+  .lv-faq,
+  .lv-last {
+    padding: 88px 0;
+  }
+}

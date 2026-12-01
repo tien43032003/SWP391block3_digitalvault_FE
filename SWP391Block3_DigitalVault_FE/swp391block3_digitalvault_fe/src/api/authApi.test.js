@@ -1,0 +1,133 @@
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { http, HttpResponse } from 'msw'
+import { setupServer } from 'msw/node'
+import { getMe, login, logout, refreshToken, resend2fa, verify2fa } from './authApi'
+
+// Origin của trang giả lập trong jsdom (khai báo ở vite.config.js)
+const ORIGIN = 'http://localhost:5000'
+const server = setupServer()
+
+const tokenDto = {
+  userId: 7,
+  roles: ['Executor'],
+  accessToken: 'access-token',
+  tokenType: 'Bearer',
+  expiresIn: 900,
+  refreshToken: 'refresh-token',
+}
+
+describe('authApi', () => {
+  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
+  afterEach(() => server.resetHandlers())
+  afterAll(() => server.close())
+
+  it('login_ServerReturns200_ReturnsTokenResult', async () => {
+    server.use(http.post(`${ORIGIN}/api/auth/login`, () => HttpResponse.json(tokenDto)))
+
+    const result = await login('a@b.com', 'pass')
+
+    expect(result).toEqual({ type: 'token', data: tokenDto })
+  })
+
+  it('login_ServerReturns202_ReturnsChallengeResult', async () => {
+    const challenge = { challengeId: 'c'.repeat(32), method: 'Email', requiresTwoFactor: true }
+    server.use(
+      http.post(`${ORIGIN}/api/auth/login`, () => HttpResponse.json(challenge, { status: 202 })),
+    )
+
+    const result = await login('a@b.com', 'pass')
+
+    expect(result).toEqual({ type: 'challenge', data: challenge })
+  })
+
+  it('login_AnyCall_SendsEmailAndPasswordInBody', async () => {
+    let body = null
+    server.use(
+      http.post(`${ORIGIN}/api/auth/login`, async ({ request }) => {
+        body = await request.json()
+        return HttpResponse.json(tokenDto)
+      }),
+    )
+
+    await login('a@b.com', 'pass')
+
+    expect(body).toEqual({ email: 'a@b.com', password: 'pass' })
+  })
+
+  it('login_ServerReturns401_RejectsWithStatus', async () => {
+    server.use(
+      http.post(`${ORIGIN}/api/auth/login`, () =>
+        HttpResponse.json({ message: 'Sai thông tin đăng nhập' }, { status: 401 }),
+      ),
+    )
+
+    await expect(login('a@b.com', 'wrong')).rejects.toMatchObject({ status: 401 })
+  })
+
+  it('verify2fa_ValidCode_PostsChallengeAndCodeAndReturnsToken', async () => {
+    let body = null
+    server.use(
+      http.post(`${ORIGIN}/api/auth/2fa/verify`, async ({ request }) => {
+        body = await request.json()
+        return HttpResponse.json(tokenDto)
+      }),
+    )
+
+    const result = await verify2fa('c'.repeat(32), '123456')
+
+    expect(body).toEqual({ challengeId: 'c'.repeat(32), code: '123456' })
+    expect(result).toEqual(tokenDto)
+  })
+
+  it('resend2fa_AnyCall_PostsChallengeId', async () => {
+    let body = null
+    server.use(
+      http.post(`${ORIGIN}/api/auth/2fa/resend`, async ({ request }) => {
+        body = await request.json()
+        return HttpResponse.json({ challengeId: 'c'.repeat(32) })
+      }),
+    )
+
+    await resend2fa('c'.repeat(32))
+
+    expect(body).toEqual({ challengeId: 'c'.repeat(32) })
+  })
+
+  it('getMe_ServerReturnsProfile_ReturnsData', async () => {
+    const me = { userId: 7, fullName: 'An', email: 'a@b.com', roles: ['Executor'], status: 'Active' }
+    server.use(http.get(`${ORIGIN}/api/auth/me`, () => HttpResponse.json(me)))
+
+    const result = await getMe()
+
+    expect(result).toEqual(me)
+  })
+
+  it('refreshToken_ValidToken_PostsRefreshTokenAndReturnsNewTokens', async () => {
+    let body = null
+    server.use(
+      http.post(`${ORIGIN}/api/auth/refresh-token`, async ({ request }) => {
+        body = await request.json()
+        return HttpResponse.json(tokenDto)
+      }),
+    )
+
+    const result = await refreshToken('old-refresh')
+
+    expect(body).toEqual({ refreshToken: 'old-refresh' })
+    expect(result).toEqual(tokenDto)
+  })
+
+  it('logout_WithRefreshToken_PostsRefreshToken', async () => {
+    let body = null
+    server.use(
+      http.post(`${ORIGIN}/api/auth/logout`, async ({ request }) => {
+        body = await request.json()
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+
+    await logout('old-refresh')
+
+    expect(body).toEqual({ refreshToken: 'old-refresh' })
+  })
+})

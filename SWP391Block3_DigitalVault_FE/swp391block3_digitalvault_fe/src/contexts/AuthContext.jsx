@@ -1,0 +1,114 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import * as authApi from '../api/authApi'
+import {
+  clearTokens,
+  getAccessToken,
+  getRefreshToken,
+  setAccessToken,
+  setRefreshToken,
+} from '../utils/tokenStorage'
+import { AuthContext } from './authContextValue'
+
+// Lưu cặp token mà BE trả về (refresh token có thể vắng mặt)
+function saveTokens(tokenDto) {
+  setAccessToken(tokenDto.accessToken)
+  if (tokenDto.refreshToken) {
+    setRefreshToken(tokenDto.refreshToken)
+  }
+}
+
+// Khôi phục phiên: thử /me bằng access token; hết hạn thì đổi refresh token rồi thử lại một lần.
+// Trả về user, hoặc null nếu không khôi phục được (token đã bị xoá)
+async function restoreSession() {
+  if (getAccessToken()) {
+    try {
+      return await authApi.getMe()
+    } catch {
+      // Access token hết hạn hoặc không hợp lệ: thử refresh bên dưới
+    }
+  }
+
+  const refresh = getRefreshToken()
+  if (refresh) {
+    try {
+      saveTokens(await authApi.refreshToken(refresh))
+      return await authApi.getMe()
+    } catch {
+      // Refresh token cũng không dùng được
+    }
+  }
+
+  clearTokens()
+  return null
+}
+
+// Cung cấp trạng thái đăng nhập cho toàn ứng dụng
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null)
+  const [isLoading, setIsLoading] = useState(true)
+
+  // Khôi phục phiên một lần khi ứng dụng mở
+  useEffect(() => {
+    let cancelled = false
+    restoreSession().then((restoredUser) => {
+      if (!cancelled) {
+        setUser(restoredUser)
+        setIsLoading(false)
+      }
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  // Lưu token rồi nạp thông tin người dùng
+  const startSession = useCallback(async (tokenDto) => {
+    saveTokens(tokenDto)
+    setUser(await authApi.getMe())
+  }, [])
+
+  // Trả về { type: 'token' } khi đăng nhập xong, hoặc { type: 'challenge', data } khi cần 2FA
+  const login = useCallback(
+    async (email, password) => {
+      const result = await authApi.login(email, password)
+      if (result.type === 'token') {
+        await startSession(result.data)
+      }
+      return result
+    },
+    [startSession],
+  )
+
+  const completeTwoFactor = useCallback(
+    async (challengeId, code) => {
+      await startSession(await authApi.verify2fa(challengeId, code))
+    },
+    [startSession],
+  )
+
+  // Đăng xuất luôn xoá phiên ở FE, kể cả khi BE lỗi
+  const logout = useCallback(async () => {
+    const refresh = getRefreshToken()
+    try {
+      await authApi.logout(refresh)
+    } catch {
+      // Bỏ qua lỗi: phiên cục bộ vẫn phải bị xoá
+    }
+    clearTokens()
+    setUser(null)
+  }, [])
+
+  const value = useMemo(
+    () => ({
+      user,
+      isLoading,
+      isAuthenticated: user !== null,
+      login,
+      completeTwoFactor,
+      logout,
+    }),
+    [user, isLoading, login, completeTwoFactor, logout],
+  )
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+}
