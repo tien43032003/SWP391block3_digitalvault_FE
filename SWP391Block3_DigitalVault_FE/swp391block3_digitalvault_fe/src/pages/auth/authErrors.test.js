@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
   confirmRegisterErrorMessage,
+  forgotErrorMessage,
   loginErrorMessage,
+  resetErrorMessage,
   registerErrorResult,
   resendErrorMessage,
   twoFactorErrorMessage,
@@ -135,5 +137,54 @@ describe('confirmRegisterErrorMessage', () => {
 
   it('confirmRegisterErrorMessage_Other_ReturnsGenericRetryMessage', () => {
     expect(confirmRegisterErrorMessage({ status: 500 })).toMatch(/thử lại/i)
+  })
+})
+
+describe('forgotErrorMessage', () => {
+  it('forgotErrorMessage_Status429_AsksToWaitAMinute', () => {
+    expect(forgotErrorMessage({ status: 429 })).toMatch(/đợi khoảng 1 phút/i)
+  })
+
+  it('forgotErrorMessage_Status503_SaysEmailNotSent', () => {
+    expect(forgotErrorMessage({ status: 503 })).toMatch(/chưa gửi được email/i)
+  })
+
+  it('forgotErrorMessage_Status400_AsksToCheckEmail', () => {
+    expect(forgotErrorMessage({ status: 400 })).toMatch(/kiểm tra lại email/i)
+  })
+
+  it('forgotErrorMessage_NoStatus_ReportsConnectionProblem', () => {
+    expect(forgotErrorMessage({ status: null })).toMatch(/không kết nối được/i)
+  })
+
+  it('forgotErrorMessage_Other_ReturnsGenericMessageWithoutBackendText', () => {
+    const message = forgotErrorMessage({ status: 500, message: 'Email không hợp lệ.' })
+
+    expect(message).toMatch(/thử lại/i)
+    expect(message).not.toMatch(/không hợp lệ/i)
+  })
+
+  it('forgotErrorMessage_AnyStatus_NeverRevealsWhetherEmailExists', () => {
+    ;[400, 404, 409, 429, 500, 503, null].forEach((status) => {
+      expect(forgotErrorMessage({ status })).not.toMatch(/không tồn tại|chưa đăng ký|không có tài khoản/i)
+    })
+  })
+})
+
+describe('resetErrorMessage', () => {
+  it('resetErrorMessage_Status400_SaysCodeWrongOrExpired', () => {
+    expect(resetErrorMessage({ status: 400 })).toMatch(/không đúng hoặc đã hết hạn/i)
+  })
+
+  it('resetErrorMessage_Status429_AsksToWait', () => {
+    expect(resetErrorMessage({ status: 429 })).toMatch(/quá nhiều lần/i)
+  })
+
+  it('resetErrorMessage_NoStatus_ReportsConnectionProblem', () => {
+    expect(resetErrorMessage({ status: null })).toMatch(/không kết nối được/i)
+  })
+
+  it('resetErrorMessage_Other_ReturnsGenericRetryMessage', () => {
+    expect(resetErrorMessage({ status: 500 })).toMatch(/thử lại/i)
   })
 })

@@ -37,6 +37,19 @@ export async function confirmRegister(challengeId, code) {
   return response.data
 }
 
+// Quên mật khẩu bước 1: BE gửi OTP về email. BE luôn trả cùng thông báo dù email có tồn tại hay không.
+// Gọi lại hàm này (sau 60 giây) cũng chính là cách gửi lại mã
+export async function requestPasswordReset(email) {
+  const response = await axiosClient.post('/auth/forgot-password', { email })
+  return response.data
+}
+
+// Quên mật khẩu bước 2: gửi OTP cùng mật khẩu mới để đặt lại (không cần gọi verify-otp riêng)
+export async function resetPassword({ email, code, newPassword, confirmPassword }) {
+  const response = await axiosClient.post('/auth/reset-password', { email, code, newPassword, confirmPassword })
+  return response.data
+}
+
 // Lấy thông tin người dùng đang đăng nhập
 export async function getMe() {
   const response = await axiosClient.get('/auth/me')

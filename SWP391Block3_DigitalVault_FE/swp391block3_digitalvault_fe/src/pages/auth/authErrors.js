@@ -58,3 +58,25 @@ export function confirmRegisterErrorMessage(error) {
   if (status === 429) return 'Bạn đã thử quá nhiều lần. Đợi một lát rồi thử lại.'
   return 'Đã xảy ra lỗi, vui lòng thử lại.'
 }
+
+// Lỗi khi yêu cầu mã quên mật khẩu. BE luôn trả thành công dù email có tồn tại hay không,
+// nên không có thông báo nào được phép tiết lộ email đó đã đăng ký hay chưa
+export function forgotErrorMessage(error) {
+  const status = error?.status
+
+  if (status === null) return 'Không kết nối được tới máy chủ.'
+  if (status === 429) return 'Đợi khoảng 1 phút rồi thử lại.'
+  if (status === 503) return 'Chưa gửi được email. Vui lòng thử lại sau.'
+  if (status === 400) return 'Kiểm tra lại email rồi thử lại.'
+  return 'Đã xảy ra lỗi, vui lòng thử lại.'
+}
+
+// Lỗi khi đặt lại mật khẩu. BE dùng chung mã 400 cho sai mã, mã hết hạn và mật khẩu không hợp lệ
+export function resetErrorMessage(error) {
+  const status = error?.status
+
+  if (status === null) return 'Không kết nối được tới máy chủ.'
+  if (status === 400) return 'Mã không đúng hoặc đã hết hạn. Kiểm tra lại hoặc gửi mã mới.'
+  if (status === 429) return 'Bạn đã thử quá nhiều lần. Đợi một lát rồi thử lại.'
+  return 'Đã xảy ra lỗi, vui lòng thử lại.'
+}

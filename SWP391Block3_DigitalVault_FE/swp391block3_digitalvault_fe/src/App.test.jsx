@@ -88,6 +88,34 @@ describe('App', () => {
     expect(screen.getByRole('heading', { level: 1, name: /tạo tài khoản legacyvault/i })).toBeInTheDocument()
   })
 
+  it('render_ForgotPasswordPath_ShowsForgotPageInsideSharedLayout', () => {
+    const auth = { user: null, isLoading: false, isAuthenticated: false }
+    render(
+      <AuthContext.Provider value={auth}>
+        <MemoryRouter initialEntries={['/forgot-password']}>
+          <App />
+        </MemoryRouter>
+      </AuthContext.Provider>,
+    )
+
+    expect(screen.getByRole('heading', { level: 1, name: /quên mật khẩu/i })).toBeInTheDocument()
+    expect(screen.getByRole('banner')).toBeInTheDocument()
+    expect(screen.getByRole('contentinfo')).toBeInTheDocument()
+  })
+
+  it('render_ForgotPasswordResetPathWithoutState_RedirectsToForgotPassword', () => {
+    const auth = { user: null, isLoading: false, isAuthenticated: false }
+    render(
+      <AuthContext.Provider value={auth}>
+        <MemoryRouter initialEntries={['/forgot-password/reset']}>
+          <App />
+        </MemoryRouter>
+      </AuthContext.Provider>,
+    )
+
+    expect(screen.getByRole('heading', { level: 1, name: /quên mật khẩu/i })).toBeInTheDocument()
+  })
+
   it('render_ForbiddenPath_ShowsForbiddenPageInsideSharedLayout', () => {
     const auth = { user: null, isLoading: false, isAuthenticated: false }
     render(

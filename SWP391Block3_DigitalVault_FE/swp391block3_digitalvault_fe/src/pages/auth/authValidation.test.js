@@ -1,5 +1,51 @@
 import { describe, expect, it } from 'vitest'
-import { validateLogin, validateOtp, validateRegister } from './authValidation'
+import { validateForgot, validateLogin, validateOtp, validateRegister, validateReset } from './authValidation'
+
+describe('validateForgot', () => {
+  it('validateForgot_ValidEmail_ReturnsNoErrors', () => {
+    expect(validateForgot({ email: 'an@example.com' })).toEqual({})
+  })
+
+  it('validateForgot_EmptyEmail_AsksForEmail', () => {
+    expect(validateForgot({ email: '   ' })).toEqual({ email: 'Nhập email' })
+  })
+
+  it('validateForgot_MalformedEmail_ReportsFormat', () => {
+    expect(validateForgot({ email: 'khong-phai-email' })).toEqual({ email: 'Email chưa đúng định dạng' })
+  })
+})
+
+describe('validateReset', () => {
+  const valid = { code: '123456', newPassword: 'MatKhauMoiDai1', confirmPassword: 'MatKhauMoiDai1' }
+
+  it('validateReset_ValidInput_ReturnsNoErrors', () => {
+    expect(validateReset(valid)).toEqual({})
+  })
+
+  it('validateReset_EmptyForm_ReportsEveryField', () => {
+    expect(validateReset({ code: '', newPassword: '', confirmPassword: '' })).toEqual({
+      code: 'Nhập mã xác thực',
+      newPassword: 'Nhập mật khẩu mới',
+      confirmPassword: 'Nhập lại mật khẩu mới',
+    })
+  })
+
+  it('validateReset_CodeNotSixDigits_ReportsCodeError', () => {
+    expect(validateReset({ ...valid, code: '12345' }).code).toBe('Mã gồm đúng 6 chữ số')
+  })
+
+  it('validateReset_PasswordShorterThan12_ReportsMinimumLength', () => {
+    const errors = validateReset({ ...valid, newPassword: 'ngan1234567', confirmPassword: 'ngan1234567' })
+
+    expect(errors.newPassword).toBe('Mật khẩu cần tối thiểu 12 ký tự')
+  })
+
+  it('validateReset_ConfirmDiffers_ReportsMismatch', () => {
+    expect(validateReset({ ...valid, confirmPassword: 'KhacHoanToan12' }).confirmPassword).toBe(
+      'Mật khẩu nhập lại chưa khớp',
+    )
+  })
+})
 
 const validRegister = {
   fullName: 'Nguyễn Văn An',

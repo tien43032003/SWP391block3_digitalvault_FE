@@ -44,3 +44,27 @@ export function validateRegister({ fullName, email, password, confirmPassword })
 
   return errors
 }
+
+// Kiểm tra form quên mật khẩu (bước nhập email)
+export function validateForgot({ email }) {
+  const trimmed = email.trim()
+  if (!trimmed) return { email: 'Nhập email' }
+  if (!EMAIL_PATTERN.test(trimmed)) return { email: 'Email chưa đúng định dạng' }
+  return {}
+}
+
+// Kiểm tra form đặt lại mật khẩu: mã OTP 6 số, mật khẩu mới từ 12 ký tự và nhập lại khớp
+export function validateReset({ code, newPassword, confirmPassword }) {
+  const errors = {}
+
+  const codeError = code ? validateOtp(code) : 'Nhập mã xác thực'
+  if (codeError) errors.code = codeError
+
+  if (!newPassword) errors.newPassword = 'Nhập mật khẩu mới'
+  else if (newPassword.length < MIN_PASSWORD_LENGTH) errors.newPassword = 'Mật khẩu cần tối thiểu 12 ký tự'
+
+  if (!confirmPassword) errors.confirmPassword = 'Nhập lại mật khẩu mới'
+  else if (confirmPassword !== newPassword) errors.confirmPassword = 'Mật khẩu nhập lại chưa khớp'
+
+  return errors
+}

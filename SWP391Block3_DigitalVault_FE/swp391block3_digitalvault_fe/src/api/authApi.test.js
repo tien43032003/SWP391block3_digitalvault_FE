@@ -7,8 +7,10 @@ import {
   login,
   logout,
   refreshToken,
+  requestPasswordReset,
   requestRegister,
   resend2fa,
+  resetPassword,
   verify2fa,
 } from './authApi'
 
@@ -194,5 +196,58 @@ describe('authApi', () => {
     )
 
     await expect(confirmRegister('c', '000000')).rejects.toMatchObject({ status: 400 })
+  })
+
+  it('requestPasswordReset_AnyCall_PostsEmailAndReturnsResponse', async () => {
+    const dto = { expiresInSeconds: 300, message: 'Nếu email tồn tại trong hệ thống, mã OTP đã được gửi.' }
+    let body = null
+    server.use(
+      http.post(`${ORIGIN}/api/auth/forgot-password`, async ({ request }) => {
+        body = await request.json()
+        return HttpResponse.json(dto)
+      }),
+    )
+
+    const result = await requestPasswordReset('an@example.com')
+
+    expect(body).toEqual({ email: 'an@example.com' })
+    expect(result).toEqual(dto)
+  })
+
+  it('requestPasswordReset_Status429_RejectsWithStatus', async () => {
+    server.use(http.post(`${ORIGIN}/api/auth/forgot-password`, () => HttpResponse.json({}, { status: 429 })))
+
+    await expect(requestPasswordReset('an@example.com')).rejects.toMatchObject({ status: 429 })
+  })
+
+  it('resetPassword_AnyCall_PostsEmailCodeAndNewPassword', async () => {
+    let body = null
+    server.use(
+      http.post(`${ORIGIN}/api/auth/reset-password`, async ({ request }) => {
+        body = await request.json()
+        return HttpResponse.json({ message: 'Đặt lại mật khẩu thành công.' })
+      }),
+    )
+
+    const result = await resetPassword({
+      email: 'an@example.com',
+      code: '123456',
+      newPassword: 'MatKhauMoiDai1',
+      confirmPassword: 'MatKhauMoiDai1',
+    })
+
+    expect(body).toEqual({
+      email: 'an@example.com',
+      code: '123456',
+      newPassword: 'MatKhauMoiDai1',
+      confirmPassword: 'MatKhauMoiDai1',
+    })
+    expect(result).toEqual({ message: 'Đặt lại mật khẩu thành công.' })
+  })
+
+  it('resetPassword_WrongCode400_RejectsWithStatus', async () => {
+    server.use(http.post(`${ORIGIN}/api/auth/reset-password`, () => HttpResponse.json({}, { status: 400 })))
+
+    await expect(resetPassword({})).rejects.toMatchObject({ status: 400 })
   })
 })

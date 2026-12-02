@@ -1,8 +1,10 @@
 import { Route, Routes } from 'react-router-dom'
 import PublicLayout from './components/layout/PublicLayout'
+import ForgotPasswordPage from './pages/auth/ForgotPasswordPage'
 import LoginPage from './pages/auth/LoginPage'
 import RegisterPage from './pages/auth/RegisterPage'
 import RegisterVerifyPage from './pages/auth/RegisterVerifyPage'
+import ResetPasswordPage from './pages/auth/ResetPasswordPage'
 import TwoFactorPage from './pages/auth/TwoFactorPage'
 import ForbiddenPage from './pages/errors/ForbiddenPage'
 import LandingPage from './pages/landing/LandingPage'
@@ -18,6 +20,8 @@ function App() {
         <Route path="/login/2fa" element={<TwoFactorPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/register/verify" element={<RegisterVerifyPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/forgot-password/reset" element={<ResetPasswordPage />} />
         <Route path="/403" element={<ForbiddenPage />} />
         <Route path="*" element={<p className="lv-wrap lv-notfound">Không tìm thấy trang.</p>} />
       </Route>
