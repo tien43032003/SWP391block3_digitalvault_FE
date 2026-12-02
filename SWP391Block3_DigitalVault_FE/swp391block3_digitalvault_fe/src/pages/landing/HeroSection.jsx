@@ -20,6 +20,8 @@ function HeroSection({ motionOff }) {
 
   useEffect(() => {
     const update = () => {
+      // React gỡ ref trước khi chạy cleanup, nên sự kiện cuộn đến lúc chuyển trang có thể gặp ref rỗng
+      if (!trackRef.current) return
       const rect = trackRef.current.getBoundingClientRect()
       const next = heroProgress(rect.top, rect.height, window.innerHeight)
       progressRef.current = next
