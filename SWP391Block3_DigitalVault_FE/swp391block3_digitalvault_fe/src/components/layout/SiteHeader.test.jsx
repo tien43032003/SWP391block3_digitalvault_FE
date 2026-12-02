@@ -2,31 +2,31 @@ import { describe, expect, it } from 'vitest'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import LandingHeader from './LandingHeader'
+import SiteHeader from './SiteHeader'
 
 function renderHeader() {
   return render(
     <MemoryRouter>
-      <LandingHeader />
+      <SiteHeader />
     </MemoryRouter>,
   )
 }
 
-describe('LandingHeader', () => {
-  it('render_Always_ShowsBrandLinkToTopOfPage', () => {
+describe('SiteHeader', () => {
+  it('render_Always_ShowsBrandLinkToHomePage', () => {
     renderHeader()
 
-    const logo = screen.getByRole('link', { name: /legacyvault/i })
-    expect(logo).toHaveAttribute('href', '#hero')
+    expect(screen.getByRole('link', { name: /legacyvault/i })).toHaveAttribute('href', '/')
   })
 
-  it('render_Always_ShowsAnchorNavigationLinks', () => {
+  it('render_Always_ShowsNavigationLinksPointingToLandingAnchors', () => {
     renderHeader()
     const nav = screen.getByRole('navigation', { name: /điều hướng chính/i })
 
-    expect(within(nav).getByRole('link', { name: 'Vai trò' })).toHaveAttribute('href', '#roles')
-    expect(within(nav).getByRole('link', { name: 'Quy trình' })).toHaveAttribute('href', '#lifecycle')
-    expect(within(nav).getByRole('link', { name: 'Hỏi đáp' })).toHaveAttribute('href', '#faq')
+    // Dùng đường dẫn tuyệt đối để menu hoạt động cả khi đang ở trang khác (đăng nhập, đăng ký...)
+    expect(within(nav).getByRole('link', { name: 'Vai trò' })).toHaveAttribute('href', '/#roles')
+    expect(within(nav).getByRole('link', { name: 'Quy trình' })).toHaveAttribute('href', '/#lifecycle')
+    expect(within(nav).getByRole('link', { name: 'Hỏi đáp' })).toHaveAttribute('href', '/#faq')
   })
 
   it('render_Always_ShowsLoginAndRegisterLinks', () => {

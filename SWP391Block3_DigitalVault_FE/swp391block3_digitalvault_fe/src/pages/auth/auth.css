@@ -1,0 +1,393 @@
+/* Giao diện các trang xác thực. Dùng lại biến màu và nền của .lv-page (landing.css) */
+.lv-auth {
+  position: relative;
+  /* clip thay vì hidden: hidden vẫn cho phép trình duyệt cuộn ngang vùng này khi ô email tự lấy tiêu điểm */
+  overflow: clip;
+  /* chừa chỗ cho header cố định (72px) và để footer luôn nằm dưới màn hình đầu tiên */
+  min-height: calc(100svh - 120px);
+  padding: 120px 0 72px;
+  background: radial-gradient(70% 80% at 25% 40%, #3a1424 0%, #1d0d14 55%, #12070b 100%);
+}
+.lv-auth-loading {
+  display: grid;
+  place-items: center;
+}
+.lv-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.lv-skip {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 60;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--lv-gold);
+  color: var(--lv-on-gold);
+  font-size: 14px;
+}
+.lv-skip:focus-visible {
+  top: 12px;
+}
+.lv-notfound {
+  padding-top: 160px;
+  padding-bottom: 120px;
+  min-height: 60svh;
+}
+.lv-spinner {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid var(--lv-line);
+  border-top-color: var(--lv-gold);
+  animation: lv-rotate 0.8s linear infinite;
+}
+@keyframes lv-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Hình két trang trí làm nền, nghiêng nhẹ trong không gian 3D và mờ để không tranh với form */
+.lv-auth-vault {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(760px, 120vw);
+  translate: -50% -50%;
+  transform: perspective(1200px) rotateY(-24deg) rotateX(8deg);
+  opacity: 0.4;
+  filter: blur(0.6px);
+  pointer-events: none;
+}
+
+.lv-auth-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  align-items: center;
+  gap: clamp(32px, 6vw, 96px);
+}
+.lv-auth-copy {
+  max-width: 520px;
+}
+.lv-auth-copy h1 {
+  font-size: clamp(36px, 4.2vw, 58px);
+  line-height: 1.08;
+  margin: 14px 0 18px;
+}
+.lv-auth-lead {
+  color: var(--lv-ink2);
+  font-size: 17px;
+}
+.lv-auth .lv-auth-points {
+  display: grid;
+  gap: 22px;
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.lv-auth-points li {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.lv-auth-points b {
+  display: block;
+  font-weight: 500;
+  color: var(--lv-ink);
+}
+.lv-auth-points p {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--lv-ink2);
+}
+.lv-auth-icon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  border: 1px solid var(--lv-line);
+  color: var(--lv-gold);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.lv-auth-panel {
+  display: grid;
+  place-items: center;
+}
+.lv-auth .lv-auth-card-title {
+  margin: 0 0 24px;
+  font-size: 22px;
+}
+
+.lv-auth-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 40px 34px;
+  border: 1px solid var(--lv-line);
+  border-radius: 20px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+  backdrop-filter: blur(18px);
+  box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.7), 0 8px 18px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: transform 0.15s ease-out;
+}
+
+.lv-auth .lv-field {
+  margin-bottom: 20px;
+}
+.lv-field label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--lv-ink);
+}
+.lv-field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--lv-line);
+  background: rgba(10, 4, 7, 0.55);
+  color: var(--lv-ink);
+  font: inherit;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.lv-field input:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+.lv-field input:focus-visible {
+  outline: 2px solid var(--lv-gold);
+  outline-offset: 2px;
+}
+.lv-field input[aria-invalid='true'] {
+  border-color: #ff9c8f;
+}
+.lv-field input[readonly] {
+  opacity: 0.7;
+}
+.lv-input-wrap {
+  position: relative;
+}
+.lv-input-wrap input {
+  padding-right: 52px;
+}
+.lv-eye {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  color: var(--lv-ink2);
+  cursor: pointer;
+}
+.lv-eye:hover {
+  color: var(--lv-ink);
+}
+.lv-auth .lv-field-error {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: #ffb4a9;
+}
+.lv-auth .lv-alert {
+  margin-bottom: 20px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 156, 143, 0.5);
+  background: rgba(255, 156, 143, 0.12);
+  color: #ffd9d4;
+  font-size: 14px;
+}
+.lv-auth .lv-auth-row {
+  display: flex;
+  justify-content: flex-end;
+  margin: -6px 0 22px;
+  font-size: 14px;
+}
+.lv-auth-row a,
+.lv-auth-foot a {
+  color: var(--lv-gold);
+}
+.lv-auth-row a:hover,
+.lv-auth-foot a:hover {
+  text-decoration: underline;
+}
+.lv-block {
+  width: 100%;
+  gap: 10px;
+}
+.lv-btn[disabled] {
+  filter: saturate(0.6) brightness(0.85);
+  cursor: progress;
+}
+.lv-spin {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(42, 20, 15, 0.3);
+  border-top-color: var(--lv-on-gold);
+  animation: lv-rotate 0.8s linear infinite;
+}
+.lv-auth .lv-auth-foot {
+  margin-top: 22px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--lv-ink2);
+}
+
+/* Bước 2FA: ô nhập mã 6 số căn giữa, chữ cách rộng cho dễ đọc */
+.lv-field input.lv-otp {
+  text-align: center;
+  font-size: 28px;
+  letter-spacing: 0.5em;
+  padding-left: calc(14px + 0.5em);
+  font-variant-numeric: tabular-nums;
+}
+.lv-auth .lv-notice {
+  margin-bottom: 20px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--lv-line);
+  background: rgba(226, 194, 154, 0.1);
+  color: var(--lv-ink);
+  font-size: 14px;
+}
+.lv-auth .lv-resend {
+  justify-content: center;
+  margin: 18px 0 0;
+}
+.lv-linkbtn {
+  min-height: 44px;
+  padding: 0 12px;
+  background: none;
+  border: 0;
+  color: var(--lv-gold);
+  font: inherit;
+  cursor: pointer;
+}
+.lv-linkbtn:hover:not([disabled]) {
+  text-decoration: underline;
+}
+.lv-linkbtn[disabled] {
+  color: var(--lv-ink2);
+  cursor: default;
+}
+
+/* Đăng ký: gợi ý dưới ô mật khẩu và chỉ báo hai bước */
+.lv-auth .lv-hint-text {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--lv-ink2);
+}
+.lv-auth .lv-steps {
+  display: flex;
+  gap: 24px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  color: var(--lv-ink2);
+}
+.lv-steps li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.lv-steps li span {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--lv-line);
+  font-size: 13px;
+}
+.lv-steps .lv-step-on {
+  color: var(--lv-ink);
+}
+.lv-steps .lv-step-on span {
+  background: var(--lv-gold);
+  border-color: transparent;
+  color: var(--lv-on-gold);
+}
+
+/* Nút đăng nhập Google (kiểu nền tối theo hướng dẫn thương hiệu) và dòng phân cách "hoặc" */
+.lv-auth .lv-or {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 22px 0 16px;
+  font-size: 13px;
+  color: var(--lv-ink2);
+}
+.lv-or::before,
+.lv-or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--lv-line);
+}
+.lv-google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 48px;
+  border-radius: 999px;
+  border: 1px solid #8e918f;
+  background: #131314;
+  color: #e3e3e3;
+  font-weight: 500;
+  font-size: 15px;
+  transition: background 0.2s;
+}
+.lv-google:hover {
+  background: #1f1f20;
+}
+
+/* Trang callback Google: một khối giữa màn hình (đang xử lý hoặc báo lỗi) */
+.lv-auth .lv-auth-message {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  max-width: 420px;
+  padding: 0 24px;
+  text-align: center;
+  color: var(--lv-ink2);
+}
+
+@media (max-width: 900px) {
+  .lv-auth {
+    padding: 104px 0 48px;
+  }
+  .lv-auth-grid {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .lv-auth-copy h1 {
+    font-size: 34px;
+  }
+  .lv-auth-lead {
+    font-size: 15px;
+  }
+  /* Điện thoại: ưu tiên đưa form lên ngay màn hình đầu, ẩn danh sách điểm nổi bật */
+  .lv-auth .lv-auth-points {
+    display: none;
+  }
+  .lv-auth-card {
+    padding: 32px 24px;
+  }
+}

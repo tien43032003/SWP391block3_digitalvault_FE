@@ -93,4 +93,15 @@ describe('HeroSection', () => {
 
     expect(canvas).toHaveAttribute('data-motion-off', 'true')
   })
+
+  it('scroll_AfterRefDetachedBeforeCleanup_DoesNotThrow', () => {
+    // React gỡ ref trước khi chạy cleanup của effect; giả lập bằng cách không cho gỡ listener
+    const removeSpy = vi.spyOn(window, 'removeEventListener').mockImplementation(() => {})
+    const { unmount } = renderHero()
+    unmount()
+
+    expect(() => fireEvent.scroll(window)).not.toThrow()
+
+    removeSpy.mockRestore()
+  })
 })

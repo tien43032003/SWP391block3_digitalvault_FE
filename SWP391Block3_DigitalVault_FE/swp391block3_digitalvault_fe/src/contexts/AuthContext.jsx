@@ -79,6 +79,30 @@ export function AuthProvider({ children }) {
     [startSession],
   )
 
+  // Hoàn tất đăng nhập Google cho tài khoản đã có. Trả về như login: { type: 'token' } hoặc { type: 'challenge', data }
+  const loginWithGoogle = useCallback(
+    async (challengeId) => {
+      const result = await authApi.completeGoogle(challengeId)
+      if (result.type === 'token') {
+        await startSession(result.data)
+      }
+      return result
+    },
+    [startSession],
+  )
+
+  // Xác nhận OTP email của tài khoản Google mới, kết quả giống loginWithGoogle
+  const verifyGoogleOtp = useCallback(
+    async (challengeId, code) => {
+      const result = await authApi.verifyGoogleOtp(challengeId, code)
+      if (result.type === 'token') {
+        await startSession(result.data)
+      }
+      return result
+    },
+    [startSession],
+  )
+
   const completeTwoFactor = useCallback(
     async (challengeId, code) => {
       await startSession(await authApi.verify2fa(challengeId, code))
@@ -104,10 +128,12 @@ export function AuthProvider({ children }) {
       isLoading,
       isAuthenticated: user !== null,
       login,
+      loginWithGoogle,
+      verifyGoogleOtp,
       completeTwoFactor,
       logout,
     }),
-    [user, isLoading, login, completeTwoFactor, logout],
+    [user, isLoading, login, loginWithGoogle, verifyGoogleOtp, completeTwoFactor, logout],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

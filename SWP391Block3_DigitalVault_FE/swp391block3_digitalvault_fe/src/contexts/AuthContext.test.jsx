@@ -166,6 +166,73 @@ describe('AuthProvider', () => {
     expect(getAccessToken()).toBe('new-access')
   })
 
+  it('loginWithGoogle_ServerReturnsToken_SavesTokensAndSetsUser', async () => {
+    server.use(
+      http.post(`${ORIGIN}/api/auth/google/complete`, () => HttpResponse.json(tokenDto)),
+      http.get(`${ORIGIN}/api/auth/me`, () => HttpResponse.json(me)),
+    )
+    const { result } = renderAuth()
+    await waitFor(() => expect(result.current.isLoading).toBe(false))
+
+    let outcome
+    await act(async () => {
+      outcome = await result.current.loginWithGoogle('g'.repeat(32))
+    })
+
+    expect(outcome.type).toBe('token')
+    expect(result.current.user).toEqual(me)
+    expect(getAccessToken()).toBe('new-access')
+    expect(getRefreshToken()).toBe('new-refresh')
+  })
+
+  it('loginWithGoogle_ServerReturnsChallenge_DoesNotSetUserOrTokens', async () => {
+    const challenge = { challengeId: 'c'.repeat(32), method: 'TOTP', requiresTwoFactor: true }
+    server.use(
+      http.post(`${ORIGIN}/api/auth/google/complete`, () => HttpResponse.json(challenge, { status: 202 })),
+    )
+    const { result } = renderAuth()
+    await waitFor(() => expect(result.current.isLoading).toBe(false))
+
+    let outcome
+    await act(async () => {
+      outcome = await result.current.loginWithGoogle('g'.repeat(32))
+    })
+
+    expect(outcome).toEqual({ type: 'challenge', data: challenge })
+    expect(result.current.user).toBeNull()
+    expect(getAccessToken()).toBeNull()
+  })
+
+  it('verifyGoogleOtp_ServerReturnsToken_SavesTokensAndSetsUser', async () => {
+    server.use(
+      http.post(`${ORIGIN}/api/auth/google/otp/verify`, () => HttpResponse.json(tokenDto)),
+      http.get(`${ORIGIN}/api/auth/me`, () => HttpResponse.json(me)),
+    )
+    const { result } = renderAuth()
+    await waitFor(() => expect(result.current.isLoading).toBe(false))
+
+    let outcome
+    await act(async () => {
+      outcome = await result.current.verifyGoogleOtp('g'.repeat(32), '123456')
+    })
+
+    expect(outcome.type).toBe('token')
+    expect(result.current.user).toEqual(me)
+    expect(getAccessToken()).toBe('new-access')
+  })
+
+  it('verifyGoogleOtp_WrongCode_RejectsAndKeepsUserEmpty', async () => {
+    server.use(http.post(`${ORIGIN}/api/auth/google/otp/verify`, () => new HttpResponse(null, { status: 400 })))
+    const { result } = renderAuth()
+    await waitFor(() => expect(result.current.isLoading).toBe(false))
+
+    await act(async () => {
+      await expect(result.current.verifyGoogleOtp('g', '000000')).rejects.toMatchObject({ status: 400 })
+    })
+
+    expect(result.current.user).toBeNull()
+  })
+
   it('logout_LoggedInUser_CallsApiAndClearsStateAndTokens', async () => {
     let logoutBody = null
     server.use(

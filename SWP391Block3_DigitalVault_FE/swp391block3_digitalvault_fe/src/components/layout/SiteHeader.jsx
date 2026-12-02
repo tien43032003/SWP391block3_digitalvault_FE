@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { NAV_LINKS } from './content'
+import { NAV_LINKS } from './siteContent'
 
-// Thanh đầu trang tối giản: menu bên trái, logo ở giữa, nút tài khoản bên phải
-function LandingHeader() {
+// Thanh đầu trang dùng chung: menu bên trái, logo ở giữa, nút tài khoản bên phải
+function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [solid, setSolid] = useState(false)
 
@@ -37,10 +37,10 @@ function LandingHeader() {
           </nav>
         </div>
 
-        <a className="lv-logo" href="#hero" aria-label="LegacyVault, về đầu trang">
+        <Link className="lv-logo" to="/" aria-label="LegacyVault, về trang chủ">
           <i aria-hidden="true" />
           LegacyVault
-        </a>
+        </Link>
 
         <div className="lv-acts">
           <Link className="lv-btn lv-ghost" to="/login">
@@ -55,4 +55,4 @@ function LandingHeader() {
   )
 }
 
-export default LandingHeader
+export default SiteHeader
