@@ -1,7 +1,16 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
-import { getMe, login, logout, refreshToken, resend2fa, verify2fa } from './authApi'
+import {
+  confirmRegister,
+  getMe,
+  login,
+  logout,
+  refreshToken,
+  requestRegister,
+  resend2fa,
+  verify2fa,
+} from './authApi'
 
 // Origin của trang giả lập trong jsdom (khai báo ở vite.config.js)
 const ORIGIN = 'http://localhost:5000'
@@ -129,5 +138,61 @@ describe('authApi', () => {
     await logout('old-refresh')
 
     expect(body).toEqual({ refreshToken: 'old-refresh' })
+  })
+
+  it('requestRegister_AnyCall_PostsFormDataAndReturnsChallenge', async () => {
+    const challenge = { challengeId: 'c'.repeat(32), expiresInSeconds: 300, message: 'ok' }
+    let body = null
+    server.use(
+      http.post(`${ORIGIN}/api/auth/register/request`, async ({ request }) => {
+        body = await request.json()
+        return HttpResponse.json(challenge)
+      }),
+    )
+    const input = { fullName: 'An', email: 'an@example.com', password: 'MatKhauDai123', confirmPassword: 'MatKhauDai123' }
+
+    const result = await requestRegister(input)
+
+    expect(body).toEqual(input)
+    expect(result).toEqual(challenge)
+  })
+
+  it('requestRegister_EmailExists409_RejectsWithStatusAndErrorCodeInResponse', async () => {
+    server.use(
+      http.post(`${ORIGIN}/api/auth/register/request`, () =>
+        HttpResponse.json({ status: 409, detail: 'x', code: 'EMAIL_ALREADY_EXISTS' }, { status: 409 }),
+      ),
+    )
+
+    await expect(requestRegister({})).rejects.toMatchObject({
+      status: 409,
+      response: { data: { code: 'EMAIL_ALREADY_EXISTS' } },
+    })
+  })
+
+  it('confirmRegister_AnyCall_PostsChallengeIdAndCodeAndReturnsAccount', async () => {
+    const account = { userId: 9, fullName: 'An', email: 'an@example.com', roles: ['User'] }
+    let body = null
+    server.use(
+      http.post(`${ORIGIN}/api/auth/register/confirm`, async ({ request }) => {
+        body = await request.json()
+        return HttpResponse.json(account, { status: 201 })
+      }),
+    )
+
+    const result = await confirmRegister('c'.repeat(32), '123456')
+
+    expect(body).toEqual({ challengeId: 'c'.repeat(32), code: '123456' })
+    expect(result).toEqual(account)
+  })
+
+  it('confirmRegister_WrongCode400_RejectsWithStatus', async () => {
+    server.use(
+      http.post(`${ORIGIN}/api/auth/register/confirm`, () =>
+        HttpResponse.json({ message: 'Mã OTP không chính xác.' }, { status: 400 }),
+      ),
+    )
+
+    await expect(confirmRegister('c', '000000')).rejects.toMatchObject({ status: 400 })
   })
 })

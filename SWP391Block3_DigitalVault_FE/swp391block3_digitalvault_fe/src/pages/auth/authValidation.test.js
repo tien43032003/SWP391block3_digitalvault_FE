@@ -1,5 +1,63 @@
 import { describe, expect, it } from 'vitest'
-import { validateLogin, validateOtp } from './authValidation'
+import { validateLogin, validateOtp, validateRegister } from './authValidation'
+
+const validRegister = {
+  fullName: 'Nguyễn Văn An',
+  email: 'an@example.com',
+  password: 'MatKhauDai123',
+  confirmPassword: 'MatKhauDai123',
+}
+
+describe('validateRegister', () => {
+  it('validateRegister_ValidInput_ReturnsNoErrors', () => {
+    expect(validateRegister(validRegister)).toEqual({})
+  })
+
+  it('validateRegister_EmptyForm_ReportsEveryField', () => {
+    expect(validateRegister({ fullName: '', email: '', password: '', confirmPassword: '' })).toEqual({
+      fullName: 'Nhập họ tên',
+      email: 'Nhập email',
+      password: 'Nhập mật khẩu',
+      confirmPassword: 'Nhập lại mật khẩu',
+    })
+  })
+
+  it('validateRegister_BlankFullName_AsksForName', () => {
+    expect(validateRegister({ ...validRegister, fullName: '   ' }).fullName).toBe('Nhập họ tên')
+  })
+
+  it('validateRegister_FullNameOver100Chars_ReportsTooLong', () => {
+    expect(validateRegister({ ...validRegister, fullName: 'a'.repeat(101) }).fullName).toBe('Họ tên tối đa 100 ký tự')
+  })
+
+  it('validateRegister_MalformedEmail_ReportsFormat', () => {
+    expect(validateRegister({ ...validRegister, email: 'khong-phai-email' }).email).toBe('Email chưa đúng định dạng')
+  })
+
+  it('validateRegister_PasswordShorterThan12_ReportsMinimumLength', () => {
+    const errors = validateRegister({ ...validRegister, password: 'ngan1234567', confirmPassword: 'ngan1234567' })
+
+    expect(errors.password).toBe('Mật khẩu cần tối thiểu 12 ký tự')
+  })
+
+  it('validateRegister_PasswordExactly12_IsAccepted', () => {
+    const errors = validateRegister({ ...validRegister, password: 'a'.repeat(12), confirmPassword: 'a'.repeat(12) })
+
+    expect(errors.password).toBeUndefined()
+  })
+
+  it('validateRegister_ConfirmDiffers_ReportsMismatch', () => {
+    expect(validateRegister({ ...validRegister, confirmPassword: 'KhacHoanToan1' }).confirmPassword).toBe(
+      'Mật khẩu nhập lại chưa khớp',
+    )
+  })
+
+  it('validateRegister_PasswordWithSpaces_IsNotTrimmed', () => {
+    const errors = validateRegister({ ...validRegister, password: ' '.repeat(12), confirmPassword: ' '.repeat(12) })
+
+    expect(errors.password).toBeUndefined()
+  })
+})
 
 describe('validateLogin', () => {
   it('validateLogin_ValidInput_ReturnsNoErrors', () => {

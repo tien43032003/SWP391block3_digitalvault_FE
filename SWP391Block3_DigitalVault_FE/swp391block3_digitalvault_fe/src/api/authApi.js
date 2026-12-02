@@ -24,6 +24,19 @@ export async function resend2fa(challengeId) {
   return response.data
 }
 
+// Đăng ký bước 1: gửi thông tin, BE gửi OTP về email và trả challenge.
+// Gọi lại hàm này (sau 60 giây) cũng chính là cách gửi lại mã
+export async function requestRegister({ fullName, email, password, confirmPassword }) {
+  const response = await axiosClient.post('/auth/register/request', { fullName, email, password, confirmPassword })
+  return response.data
+}
+
+// Đăng ký bước 2: xác nhận OTP để BE tạo tài khoản (không trả token, người dùng phải đăng nhập sau đó)
+export async function confirmRegister(challengeId, code) {
+  const response = await axiosClient.post('/auth/register/confirm', { challengeId, code })
+  return response.data
+}
+
 // Lấy thông tin người dùng đang đăng nhập
 export async function getMe() {
   const response = await axiosClient.get('/auth/me')

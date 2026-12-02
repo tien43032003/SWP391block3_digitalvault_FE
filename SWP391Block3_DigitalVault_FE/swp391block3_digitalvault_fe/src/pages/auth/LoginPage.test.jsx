@@ -75,6 +75,18 @@ describe('LoginPage', () => {
     expect(screen.getByRole('link', { name: 'Đăng ký' })).toHaveAttribute('href', '/register')
   })
 
+  it('render_WithNoticeInState_ShowsItAsStatusMessage', () => {
+    renderLogin({ state: { notice: 'Tạo tài khoản thành công. Hãy đăng nhập để tiếp tục.' } })
+
+    expect(screen.getByRole('status')).toHaveTextContent('Tạo tài khoản thành công')
+  })
+
+  it('render_WithoutNotice_ShowsNoStatusMessage', () => {
+    renderLogin()
+
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
   it('render_Always_ShowsThreeValueHighlightsBesideTheForm', () => {
     renderLogin()
     const list = screen.getByRole('list', { name: /điểm nổi bật/i })

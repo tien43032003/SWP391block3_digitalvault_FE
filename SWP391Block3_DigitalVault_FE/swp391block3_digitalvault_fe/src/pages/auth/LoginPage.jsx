@@ -134,6 +134,12 @@ function LoginPage() {
           <TiltCard as="form" className="lv-auth-card" motionOff={motionOff} max={4} onSubmit={handleSubmit} noValidate>
             <h2 className="lv-auth-card-title">Đăng nhập tài khoản</h2>
 
+            {location.state?.notice && (
+              <p className="lv-notice" role="status">
+                {location.state.notice}
+              </p>
+            )}
+
             {serverError && (
               <div className="lv-alert" role="alert" tabIndex={-1} ref={alertRef}>
                 {serverError}

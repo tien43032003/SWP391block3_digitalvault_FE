@@ -60,6 +60,34 @@ describe('App', () => {
     expect(screen.getByRole('contentinfo')).toBeInTheDocument()
   })
 
+  it('render_RegisterPath_ShowsRegisterPageInsideSharedLayout', () => {
+    const auth = { user: null, isLoading: false, isAuthenticated: false }
+    render(
+      <AuthContext.Provider value={auth}>
+        <MemoryRouter initialEntries={['/register']}>
+          <App />
+        </MemoryRouter>
+      </AuthContext.Provider>,
+    )
+
+    expect(screen.getByRole('heading', { level: 1, name: /tạo tài khoản legacyvault/i })).toBeInTheDocument()
+    expect(screen.getByRole('banner')).toBeInTheDocument()
+    expect(screen.getByRole('contentinfo')).toBeInTheDocument()
+  })
+
+  it('render_RegisterVerifyPathWithoutState_RedirectsToRegister', () => {
+    const auth = { user: null, isLoading: false, isAuthenticated: false }
+    render(
+      <AuthContext.Provider value={auth}>
+        <MemoryRouter initialEntries={['/register/verify']}>
+          <App />
+        </MemoryRouter>
+      </AuthContext.Provider>,
+    )
+
+    expect(screen.getByRole('heading', { level: 1, name: /tạo tài khoản legacyvault/i })).toBeInTheDocument()
+  })
+
   it('render_ForbiddenPath_ShowsForbiddenPageInsideSharedLayout', () => {
     const auth = { user: null, isLoading: false, isAuthenticated: false }
     render(

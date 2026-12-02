@@ -286,6 +286,44 @@
   cursor: default;
 }
 
+/* Đăng ký: gợi ý dưới ô mật khẩu và chỉ báo hai bước */
+.lv-auth .lv-hint-text {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--lv-ink2);
+}
+.lv-auth .lv-steps {
+  display: flex;
+  gap: 24px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  color: var(--lv-ink2);
+}
+.lv-steps li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.lv-steps li span {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--lv-line);
+  font-size: 13px;
+}
+.lv-steps .lv-step-on {
+  color: var(--lv-ink);
+}
+.lv-steps .lv-step-on span {
+  background: var(--lv-gold);
+  border-color: transparent;
+  color: var(--lv-on-gold);
+}
+
 @media (max-width: 900px) {
   .lv-auth {
     padding: 104px 0 48px;
