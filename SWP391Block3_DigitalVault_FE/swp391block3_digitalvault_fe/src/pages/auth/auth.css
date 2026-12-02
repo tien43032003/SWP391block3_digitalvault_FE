@@ -1,0 +1,223 @@
+/* Giao diện các trang xác thực. Dùng lại biến màu và nền của .lv-page (landing.css) */
+.lv-auth {
+  min-height: 100svh;
+}
+.lv-auth-loading {
+  display: grid;
+  place-items: center;
+}
+.lv-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.lv-spinner {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid var(--lv-line);
+  border-top-color: var(--lv-gold);
+  animation: lv-rotate 0.8s linear infinite;
+}
+@keyframes lv-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.lv-auth-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  min-height: 100svh;
+}
+.lv-auth-aside {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 36px max(28px, 5vw) 64px;
+  background: radial-gradient(70% 80% at 30% 55%, #3a1424 0%, #1d0d14 60%, #12070b 100%);
+  border-right: 1px solid var(--lv-line);
+}
+.lv-auth-copy {
+  position: relative;
+  z-index: 2;
+  max-width: 460px;
+}
+.lv-auth-copy h1 {
+  font-size: clamp(36px, 4.2vw, 60px);
+  line-height: 1.08;
+  margin: 14px 0 18px;
+}
+.lv-auth-copy p:last-child {
+  color: var(--lv-ink2);
+  font-size: 17px;
+}
+.lv-auth-rings {
+  position: absolute;
+  right: -18%;
+  bottom: -24%;
+  width: 90%;
+  opacity: 0.5;
+  pointer-events: none;
+}
+.lv-auth-aside .lv-logo {
+  position: relative;
+  z-index: 2;
+  align-self: flex-start;
+}
+
+.lv-auth-panel {
+  display: grid;
+  place-items: center;
+  padding: 40px 28px;
+  background: var(--lv-bg);
+}
+.lv-auth-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 40px 34px;
+  border: 1px solid var(--lv-line);
+  border-radius: 20px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+  backdrop-filter: blur(18px);
+  box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.7), 0 8px 18px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: transform 0.15s ease-out;
+}
+
+.lv-field {
+  margin-bottom: 20px;
+}
+.lv-field label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--lv-ink);
+}
+.lv-field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--lv-line);
+  background: rgba(10, 4, 7, 0.55);
+  color: var(--lv-ink);
+  font: inherit;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.lv-field input:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+.lv-field input:focus-visible {
+  outline: 2px solid var(--lv-gold);
+  outline-offset: 2px;
+}
+.lv-field input[aria-invalid='true'] {
+  border-color: #ff9c8f;
+}
+.lv-field input[readonly] {
+  opacity: 0.7;
+}
+.lv-input-wrap {
+  position: relative;
+}
+.lv-input-wrap input {
+  padding-right: 52px;
+}
+.lv-eye {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  color: var(--lv-ink2);
+  cursor: pointer;
+}
+.lv-eye:hover {
+  color: var(--lv-ink);
+}
+.lv-field-error {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: #ffb4a9;
+}
+.lv-alert {
+  margin-bottom: 20px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 156, 143, 0.5);
+  background: rgba(255, 156, 143, 0.12);
+  color: #ffd9d4;
+  font-size: 14px;
+}
+.lv-auth-row {
+  display: flex;
+  justify-content: flex-end;
+  margin: -6px 0 22px;
+  font-size: 14px;
+}
+.lv-auth-row a,
+.lv-auth-foot a {
+  color: var(--lv-gold);
+}
+.lv-auth-row a:hover,
+.lv-auth-foot a:hover {
+  text-decoration: underline;
+}
+.lv-block {
+  width: 100%;
+  gap: 10px;
+}
+.lv-btn[disabled] {
+  filter: saturate(0.6) brightness(0.85);
+  cursor: progress;
+}
+.lv-spin {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(42, 20, 15, 0.3);
+  border-top-color: var(--lv-on-gold);
+  animation: lv-rotate 0.8s linear infinite;
+}
+.lv-auth-foot {
+  margin-top: 22px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--lv-ink2);
+}
+
+@media (max-width: 900px) {
+  .lv-auth-grid {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+  .lv-auth-aside {
+    padding: 28px 28px 40px;
+    gap: 28px;
+    border-right: 0;
+    border-bottom: 1px solid var(--lv-line);
+  }
+  .lv-auth-copy h1 {
+    font-size: 34px;
+  }
+  .lv-auth-copy p:last-child {
+    font-size: 15px;
+  }
+  .lv-auth-panel {
+    padding: 28px 20px 48px;
+  }
+  .lv-auth-card {
+    padding: 32px 24px;
+  }
+}
