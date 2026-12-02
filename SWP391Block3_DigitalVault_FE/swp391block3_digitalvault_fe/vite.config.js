@@ -14,7 +14,7 @@ export default defineConfig(({ mode }) => {
             proxy: {
                 '/api': {
                     // Địa chỉ BE (xem .env.example). Mặc định là profile http của DigitalVault.API
-                    target: env.VITE_PROXY_TARGET || 'http://localhost:5140',
+                    target: env.VITE_PROXY_TARGET || 'http://localhost:5131',
                     changeOrigin: true,
                     // Cho phép BE dùng chứng chỉ tự ký của dotnet dev-certs khi target là https
                     secure: false,

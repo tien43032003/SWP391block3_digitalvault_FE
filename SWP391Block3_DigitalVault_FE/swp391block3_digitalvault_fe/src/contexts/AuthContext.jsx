@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import * as authApi from '../api/authApi'
+import { SESSION_EXPIRED_EVENT } from '../api/authRefresh'
 import {
   clearTokens,
   getAccessToken,
@@ -59,6 +60,13 @@ export function AuthProvider({ children }) {
     return () => {
       cancelled = true
     }
+  }, [])
+
+  // Phiên không còn làm mới được (refresh token hỏng hoặc hết hạn): token đã bị xoá, đưa người dùng về trạng thái chưa đăng nhập
+  useEffect(() => {
+    const handleExpired = () => setUser(null)
+    window.addEventListener(SESSION_EXPIRED_EVENT, handleExpired)
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, handleExpired)
   }, [])
 
   // Lưu token rồi nạp thông tin người dùng

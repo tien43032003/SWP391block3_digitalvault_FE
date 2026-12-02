@@ -31,7 +31,7 @@ function renderPage({ auth = {}, state = { challenge } } = {}) {
           <Route path="/auth/google/otp" element={<GoogleOtpPage />} />
           <Route path="/login/2fa" element={<TwoFactorStub />} />
           <Route path="/login" element={<p>Trang đăng nhập</p>} />
-          <Route path="/executor/requests" element={<p>Trang Executor</p>} />
+          <Route path="/executor/handovers" element={<p>Trang Executor</p>} />
           <Route path="/" element={<p>Trang chủ</p>} />
         </Routes>
       </MemoryRouter>

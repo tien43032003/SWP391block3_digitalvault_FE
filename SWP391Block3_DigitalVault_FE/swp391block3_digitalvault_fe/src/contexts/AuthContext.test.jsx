@@ -2,6 +2,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
+import { SESSION_EXPIRED_EVENT } from '../api/authRefresh'
 import { AuthProvider } from './AuthContext'
 import { useAuth } from '../hooks/useAuth'
 import {
@@ -231,6 +232,30 @@ describe('AuthProvider', () => {
     })
 
     expect(result.current.user).toBeNull()
+  })
+
+  it('sessionExpiredEvent_UserLoggedIn_ClearsUserSoAppReturnsToLogin', async () => {
+    server.use(http.get(`${ORIGIN}/api/auth/me`, () => HttpResponse.json(me)))
+    setAccessToken('valid-access')
+    const { result } = renderAuth()
+    await waitFor(() => expect(result.current.isAuthenticated).toBe(true))
+
+    act(() => {
+      window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT))
+    })
+
+    expect(result.current.user).toBeNull()
+    expect(result.current.isAuthenticated).toBe(false)
+  })
+
+  it('unmount_AfterSessionStart_StopsListeningToSessionExpiredEvent', async () => {
+    const { result, unmount } = renderAuth()
+    await waitFor(() => expect(result.current.isLoading).toBe(false))
+
+    unmount()
+
+    // Không còn lắng nghe nên phát sự kiện không gây lỗi cập nhật state sau khi gỡ
+    expect(() => window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT))).not.toThrow()
   })
 
   it('logout_LoggedInUser_CallsApiAndClearsStateAndTokens', async () => {

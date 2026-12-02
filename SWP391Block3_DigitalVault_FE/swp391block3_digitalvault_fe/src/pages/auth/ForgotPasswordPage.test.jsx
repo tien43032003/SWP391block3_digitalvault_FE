@@ -25,7 +25,7 @@ function renderPage({ auth = {}, state } = {}) {
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/forgot-password/reset" element={<ResetStub />} />
           <Route path="/login" element={<p>Trang đăng nhập</p>} />
-          <Route path="/executor/requests" element={<p>Trang Executor</p>} />
+          <Route path="/executor/handovers" element={<p>Trang Executor</p>} />
         </Routes>
       </MemoryRouter>
     </AuthContext.Provider>,
