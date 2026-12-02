@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import * as authApi from '../../api/authApi'
+import GoogleButton from '../../components/GoogleButton'
 import TiltCard from '../../components/TiltCard'
 import { useAuth } from '../../hooks/useAuth'
 import { useLayoutContext } from '../../hooks/useLayoutContext'
@@ -236,6 +237,11 @@ function RegisterPage() {
               {submitting && <span className="lv-spin" aria-hidden="true" />}
               {submitting ? 'Đang gửi mã...' : 'Tạo tài khoản'}
             </button>
+
+            <p className="lv-or">
+              <span>hoặc</span>
+            </p>
+            <GoogleButton label="Đăng ký với Google" />
 
             <p className="lv-auth-foot">
               Đã có tài khoản? <Link to="/login">Đăng nhập</Link>

@@ -80,3 +80,17 @@ export function resetErrorMessage(error) {
   if (status === 429) return 'Bạn đã thử quá nhiều lần. Đợi một lát rồi thử lại.'
   return 'Đã xảy ra lỗi, vui lòng thử lại.'
 }
+
+// Lỗi trong luồng Google sau khi quay về FE. Không dùng message của BE (tiếng Anh, có thể lộ chi tiết nội bộ)
+export function googleErrorMessage(error) {
+  const status = error?.status
+
+  if (status === null) return 'Không kết nối được tới máy chủ.'
+  if (status === 400 || status === 401 || status === 404) {
+    return 'Phiên đăng nhập Google đã hết hạn hoặc không hợp lệ. Hãy thử lại từ đầu.'
+  }
+  if (status === 409) return 'Tài khoản Google đã thay đổi. Hãy bắt đầu đăng nhập lại.'
+  if (status === 429) return 'Bạn đã thử quá nhiều lần. Đợi một lát rồi thử lại.'
+  if (status === 503) return 'Đăng nhập bằng Google chưa dùng được. Vui lòng thử lại sau.'
+  return 'Đã xảy ra lỗi, vui lòng thử lại.'
+}

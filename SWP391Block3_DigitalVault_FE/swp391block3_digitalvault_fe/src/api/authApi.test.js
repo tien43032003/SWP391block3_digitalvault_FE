@@ -2,7 +2,9 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import {
+  completeGoogle,
   confirmRegister,
+  getGoogleChallenge,
   getMe,
   login,
   logout,
@@ -10,9 +12,12 @@ import {
   requestPasswordReset,
   requestRegister,
   resend2fa,
+  resendGoogleOtp,
   resetPassword,
   verify2fa,
+  verifyGoogleOtp,
 } from './authApi'
+import { googleStartUrl } from './googleStart'
 
 // Origin của trang giả lập trong jsdom (khai báo ở vite.config.js)
 const ORIGIN = 'http://localhost:5000'
@@ -249,5 +254,105 @@ describe('authApi', () => {
     server.use(http.post(`${ORIGIN}/api/auth/reset-password`, () => HttpResponse.json({}, { status: 400 })))
 
     await expect(resetPassword({})).rejects.toMatchObject({ status: 400 })
+  })
+
+  it('getGoogleChallenge_AnyCall_ReturnsStateFromServer', async () => {
+    const state = { challengeId: 'g'.repeat(32), expiresAt: '2026-12-02T10:05:00Z', requiresOtp: false }
+    server.use(http.get(`${ORIGIN}/api/auth/google/challenge`, () => HttpResponse.json(state)))
+
+    expect(await getGoogleChallenge()).toEqual(state)
+  })
+
+  it('completeGoogle_ServerReturns200_ReturnsTokenResult', async () => {
+    server.use(http.post(`${ORIGIN}/api/auth/google/complete`, () => HttpResponse.json(tokenDto)))
+
+    expect(await completeGoogle('g'.repeat(32))).toEqual({ type: 'token', data: tokenDto })
+  })
+
+  it('completeGoogle_ServerReturns202_ReturnsChallengeResult', async () => {
+    const challenge = { challengeId: 'c'.repeat(32), method: 'TOTP', requiresTwoFactor: true }
+    server.use(
+      http.post(`${ORIGIN}/api/auth/google/complete`, () => HttpResponse.json(challenge, { status: 202 })),
+    )
+
+    expect(await completeGoogle('g'.repeat(32))).toEqual({ type: 'challenge', data: challenge })
+  })
+
+  it('completeGoogle_AnyCall_SendsChallengeIdAndVaultRequestHeader', async () => {
+    let body = null
+    let header = null
+    server.use(
+      http.post(`${ORIGIN}/api/auth/google/complete`, async ({ request }) => {
+        body = await request.json()
+        header = request.headers.get('x-vault-request')
+        return HttpResponse.json(tokenDto)
+      }),
+    )
+
+    await completeGoogle('g'.repeat(32))
+
+    expect(body).toEqual({ challengeId: 'g'.repeat(32) })
+    // BE bắt buộc header này cho các lệnh ghi dùng cookie của Google
+    expect(header).toBe('1')
+  })
+
+  it('verifyGoogleOtp_ServerReturns200_ReturnsTokenResultAndSendsHeader', async () => {
+    let body = null
+    let header = null
+    server.use(
+      http.post(`${ORIGIN}/api/auth/google/otp/verify`, async ({ request }) => {
+        body = await request.json()
+        header = request.headers.get('x-vault-request')
+        return HttpResponse.json(tokenDto)
+      }),
+    )
+
+    const result = await verifyGoogleOtp('g'.repeat(32), '123456')
+
+    expect(result).toEqual({ type: 'token', data: tokenDto })
+    expect(body).toEqual({ challengeId: 'g'.repeat(32), code: '123456' })
+    expect(header).toBe('1')
+  })
+
+  it('verifyGoogleOtp_ServerReturns202_ReturnsChallengeResult', async () => {
+    const challenge = { challengeId: 'c'.repeat(32), method: 'Email', requiresTwoFactor: true }
+    server.use(
+      http.post(`${ORIGIN}/api/auth/google/otp/verify`, () => HttpResponse.json(challenge, { status: 202 })),
+    )
+
+    expect(await verifyGoogleOtp('g', '123456')).toEqual({ type: 'challenge', data: challenge })
+  })
+
+  it('verifyGoogleOtp_WrongCode400_RejectsWithStatus', async () => {
+    server.use(http.post(`${ORIGIN}/api/auth/google/otp/verify`, () => HttpResponse.json({}, { status: 400 })))
+
+    await expect(verifyGoogleOtp('g', '000000')).rejects.toMatchObject({ status: 400 })
+  })
+
+  it('resendGoogleOtp_AnyCall_PostsChallengeIdWithHeaderAndReturnsNewChallenge', async () => {
+    const next = { challengeId: 'h'.repeat(32), expiresAt: '2026-12-02T10:10:00Z' }
+    let body = null
+    let header = null
+    server.use(
+      http.post(`${ORIGIN}/api/auth/google/otp/resend`, async ({ request }) => {
+        body = await request.json()
+        header = request.headers.get('x-vault-request')
+        return HttpResponse.json(next)
+      }),
+    )
+
+    const result = await resendGoogleOtp('g'.repeat(32))
+
+    expect(result).toEqual(next)
+    expect(body).toEqual({ challengeId: 'g'.repeat(32) })
+    expect(header).toBe('1')
+  })
+})
+
+describe('googleStartUrl', () => {
+  it('googleStartUrl_Always_PointsToBackendStartWithCurrentOrigin', () => {
+    const url = googleStartUrl()
+
+    expect(url).toBe(`/api/auth/google/start?origin=${encodeURIComponent(window.location.origin)}`)
   })
 })

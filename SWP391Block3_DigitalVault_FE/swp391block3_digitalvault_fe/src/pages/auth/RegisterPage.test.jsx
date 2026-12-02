@@ -91,6 +91,15 @@ describe('RegisterPage', () => {
     expect(screen.getByRole('link', { name: 'Đăng nhập' })).toHaveAttribute('href', '/login')
   })
 
+  it('render_Always_ShowsRegisterWithGoogleLink', () => {
+    renderPage()
+
+    expect(screen.getByRole('link', { name: 'Đăng ký với Google' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('/api/auth/google/start'),
+    )
+  })
+
   it('render_WithPrefillState_FillsNameAndEmailButNotPasswords', () => {
     renderPage({ state: { prefill: { fullName: 'An', email: 'an@example.com' } } })
 

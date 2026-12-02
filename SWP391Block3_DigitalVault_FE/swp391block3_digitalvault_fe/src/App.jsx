@@ -1,6 +1,8 @@
 import { Route, Routes } from 'react-router-dom'
 import PublicLayout from './components/layout/PublicLayout'
 import ForgotPasswordPage from './pages/auth/ForgotPasswordPage'
+import GoogleCallbackPage from './pages/auth/GoogleCallbackPage'
+import GoogleOtpPage from './pages/auth/GoogleOtpPage'
 import LoginPage from './pages/auth/LoginPage'
 import RegisterPage from './pages/auth/RegisterPage'
 import RegisterVerifyPage from './pages/auth/RegisterVerifyPage'
@@ -22,6 +24,8 @@ function App() {
         <Route path="/register/verify" element={<RegisterVerifyPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/forgot-password/reset" element={<ResetPasswordPage />} />
+        <Route path="/auth/google/callback" element={<GoogleCallbackPage />} />
+        <Route path="/auth/google/otp" element={<GoogleOtpPage />} />
         <Route path="/403" element={<ForbiddenPage />} />
         <Route path="*" element={<p className="lv-wrap lv-notfound">Không tìm thấy trang.</p>} />
       </Route>

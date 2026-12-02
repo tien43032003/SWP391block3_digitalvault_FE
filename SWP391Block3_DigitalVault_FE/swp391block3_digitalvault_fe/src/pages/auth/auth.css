@@ -324,6 +324,51 @@
   color: var(--lv-on-gold);
 }
 
+/* Nút đăng nhập Google (kiểu nền tối theo hướng dẫn thương hiệu) và dòng phân cách "hoặc" */
+.lv-auth .lv-or {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 22px 0 16px;
+  font-size: 13px;
+  color: var(--lv-ink2);
+}
+.lv-or::before,
+.lv-or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--lv-line);
+}
+.lv-google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 48px;
+  border-radius: 999px;
+  border: 1px solid #8e918f;
+  background: #131314;
+  color: #e3e3e3;
+  font-weight: 500;
+  font-size: 15px;
+  transition: background 0.2s;
+}
+.lv-google:hover {
+  background: #1f1f20;
+}
+
+/* Trang callback Google: một khối giữa màn hình (đang xử lý hoặc báo lỗi) */
+.lv-auth .lv-auth-message {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  max-width: 420px;
+  padding: 0 24px;
+  text-align: center;
+  color: var(--lv-ink2);
+}
+
 @media (max-width: 900px) {
   .lv-auth {
     padding: 104px 0 48px;

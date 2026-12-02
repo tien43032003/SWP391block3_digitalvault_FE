@@ -75,6 +75,15 @@ describe('LoginPage', () => {
     expect(screen.getByRole('link', { name: 'Đăng ký' })).toHaveAttribute('href', '/register')
   })
 
+  it('render_Always_ShowsContinueWithGoogleLink', () => {
+    renderLogin()
+
+    expect(screen.getByRole('link', { name: 'Tiếp tục với Google' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('/api/auth/google/start'),
+    )
+  })
+
   it('render_WithNoticeInState_ShowsItAsStatusMessage', () => {
     renderLogin({ state: { notice: 'Tạo tài khoản thành công. Hãy đăng nhập để tiếp tục.' } })
 

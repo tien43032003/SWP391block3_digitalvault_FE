@@ -50,6 +50,38 @@ export async function resetPassword({ email, code, newPassword, confirmPassword 
   return response.data
 }
 
+// BE bắt buộc header này cho các lệnh ghi của luồng Google (dựa vào cookie tạm của trình duyệt)
+const GOOGLE_HEADERS = { 'X-Vault-Request': '1' }
+
+// 202 nghĩa là tài khoản bật 2FA và phải qua bước /login/2fa; 200 là đăng nhập xong
+function toLoginResult(response) {
+  return response.status === 202 ? { type: 'challenge', data: response.data } : { type: 'token', data: response.data }
+}
+
+// Sau khi Google chuyển về FE: lấy trạng thái đăng nhập đang chờ (cần OTP email hay hoàn tất luôn)
+export async function getGoogleChallenge() {
+  const response = await axiosClient.get('/auth/google/challenge')
+  return response.data
+}
+
+// Hoàn tất đăng nhập Google cho tài khoản đã có (không cần OTP)
+export async function completeGoogle(challengeId) {
+  const response = await axiosClient.post('/auth/google/complete', { challengeId }, { headers: GOOGLE_HEADERS })
+  return toLoginResult(response)
+}
+
+// Xác nhận OTP email của tài khoản Google mới
+export async function verifyGoogleOtp(challengeId, code) {
+  const response = await axiosClient.post('/auth/google/otp/verify', { challengeId, code }, { headers: GOOGLE_HEADERS })
+  return toLoginResult(response)
+}
+
+// Gửi lại OTP, BE trả challenge mới
+export async function resendGoogleOtp(challengeId) {
+  const response = await axiosClient.post('/auth/google/otp/resend', { challengeId }, { headers: GOOGLE_HEADERS })
+  return response.data
+}
+
 // Lấy thông tin người dùng đang đăng nhập
 export async function getMe() {
   const response = await axiosClient.get('/auth/me')

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   confirmRegisterErrorMessage,
   forgotErrorMessage,
+  googleErrorMessage,
   loginErrorMessage,
   resetErrorMessage,
   registerErrorResult,
@@ -186,5 +187,34 @@ describe('resetErrorMessage', () => {
 
   it('resetErrorMessage_Other_ReturnsGenericRetryMessage', () => {
     expect(resetErrorMessage({ status: 500 })).toMatch(/thử lại/i)
+  })
+})
+
+describe('googleErrorMessage', () => {
+  it('googleErrorMessage_Status400_SaysSessionExpiredAndAsksToRetry', () => {
+    expect(googleErrorMessage({ status: 400 })).toMatch(/hết hạn hoặc không hợp lệ/i)
+  })
+
+  it('googleErrorMessage_Status409_SaysAccountChanged', () => {
+    expect(googleErrorMessage({ status: 409 })).toMatch(/đã thay đổi/i)
+  })
+
+  it('googleErrorMessage_Status429_AsksToWait', () => {
+    expect(googleErrorMessage({ status: 429 })).toMatch(/quá nhiều lần/i)
+  })
+
+  it('googleErrorMessage_Status503_SaysGoogleUnavailable', () => {
+    expect(googleErrorMessage({ status: 503 })).toMatch(/chưa dùng được/i)
+  })
+
+  it('googleErrorMessage_NoStatus_ReportsConnectionProblem', () => {
+    expect(googleErrorMessage({ status: null })).toMatch(/không kết nối được/i)
+  })
+
+  it('googleErrorMessage_Other_ReturnsGenericMessageWithoutBackendText', () => {
+    const message = googleErrorMessage({ status: 500, message: 'Google account changed. Start sign-in again.' })
+
+    expect(message).toMatch(/thử lại/i)
+    expect(message).not.toMatch(/google account/i)
   })
 })

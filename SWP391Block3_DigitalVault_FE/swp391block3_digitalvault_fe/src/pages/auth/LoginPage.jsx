@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Archive, Eye, EyeOff, ScrollText, ShieldCheck } from 'lucide-react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import GoogleButton from '../../components/GoogleButton'
 import TiltCard from '../../components/TiltCard'
 import { useAuth } from '../../hooks/useAuth'
 import { useLayoutContext } from '../../hooks/useLayoutContext'
@@ -211,6 +212,11 @@ function LoginPage() {
               {submitting && <span className="lv-spin" aria-hidden="true" />}
               {submitting ? 'Đang đăng nhập...' : 'Đăng nhập'}
             </button>
+
+            <p className="lv-or">
+              <span>hoặc</span>
+            </p>
+            <GoogleButton />
 
             <p className="lv-auth-foot">
               Chưa có tài khoản? <Link to="/register">Đăng ký</Link>
