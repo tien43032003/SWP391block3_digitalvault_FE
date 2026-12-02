@@ -12,3 +12,10 @@ export function validateLogin({ email, password }) {
 
   return errors
 }
+
+// Kiểm tra mã OTP 6 chữ số của bước 2FA. Trả về thông báo lỗi, hoặc undefined nếu hợp lệ
+export function validateOtp(code) {
+  if (!code) return 'Nhập mã xác thực'
+  if (!/^\d{6}$/.test(code)) return 'Mã gồm đúng 6 chữ số'
+  return undefined
+}

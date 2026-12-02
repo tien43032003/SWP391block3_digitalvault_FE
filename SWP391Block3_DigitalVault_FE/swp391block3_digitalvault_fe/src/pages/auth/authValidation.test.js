@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { validateLogin } from './authValidation'
+import { validateLogin, validateOtp } from './authValidation'
 
 describe('validateLogin', () => {
   it('validateLogin_ValidInput_ReturnsNoErrors', () => {
@@ -28,5 +28,23 @@ describe('validateLogin', () => {
 
   it('validateLogin_EmailWithSurroundingSpaces_IsAccepted', () => {
     expect(validateLogin({ email: '  an@example.com  ', password: 'abc' })).toEqual({})
+  })
+})
+
+describe('validateOtp', () => {
+  it('validateOtp_SixDigits_ReturnsNoError', () => {
+    expect(validateOtp('123456')).toBeUndefined()
+  })
+
+  it('validateOtp_Empty_AsksToEnterCode', () => {
+    expect(validateOtp('')).toBe('Nhập mã xác thực')
+  })
+
+  it('validateOtp_FewerThanSixDigits_AsksForExactlySixDigits', () => {
+    expect(validateOtp('12345')).toBe('Mã gồm đúng 6 chữ số')
+  })
+
+  it('validateOtp_ContainsLetters_AsksForExactlySixDigits', () => {
+    expect(validateOtp('12a456')).toBe('Mã gồm đúng 6 chữ số')
   })
 })

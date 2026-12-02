@@ -248,6 +248,44 @@
   color: var(--lv-ink2);
 }
 
+/* Bước 2FA: ô nhập mã 6 số căn giữa, chữ cách rộng cho dễ đọc */
+.lv-field input.lv-otp {
+  text-align: center;
+  font-size: 28px;
+  letter-spacing: 0.5em;
+  padding-left: calc(14px + 0.5em);
+  font-variant-numeric: tabular-nums;
+}
+.lv-auth .lv-notice {
+  margin-bottom: 20px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--lv-line);
+  background: rgba(226, 194, 154, 0.1);
+  color: var(--lv-ink);
+  font-size: 14px;
+}
+.lv-auth .lv-resend {
+  justify-content: center;
+  margin: 18px 0 0;
+}
+.lv-linkbtn {
+  min-height: 44px;
+  padding: 0 12px;
+  background: none;
+  border: 0;
+  color: var(--lv-gold);
+  font: inherit;
+  cursor: pointer;
+}
+.lv-linkbtn:hover:not([disabled]) {
+  text-decoration: underline;
+}
+.lv-linkbtn[disabled] {
+  color: var(--lv-ink2);
+  cursor: default;
+}
+
 @media (max-width: 900px) {
   .lv-auth {
     padding: 104px 0 48px;
