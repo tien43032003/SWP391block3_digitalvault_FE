@@ -60,6 +60,21 @@ describe('App', () => {
     expect(screen.getByRole('contentinfo')).toBeInTheDocument()
   })
 
+  it('render_ForbiddenPath_ShowsForbiddenPageInsideSharedLayout', () => {
+    const auth = { user: null, isLoading: false, isAuthenticated: false }
+    render(
+      <AuthContext.Provider value={auth}>
+        <MemoryRouter initialEntries={['/403']}>
+          <App />
+        </MemoryRouter>
+      </AuthContext.Provider>,
+    )
+
+    expect(screen.getByRole('heading', { level: 1, name: /không có quyền truy cập/i })).toBeInTheDocument()
+    expect(screen.getByRole('banner')).toBeInTheDocument()
+    expect(screen.getByRole('contentinfo')).toBeInTheDocument()
+  })
+
   it('render_UnknownPath_ShowsNotFoundMessage', () => {
     render(
       <MemoryRouter initialEntries={['/khong-ton-tai']}>
