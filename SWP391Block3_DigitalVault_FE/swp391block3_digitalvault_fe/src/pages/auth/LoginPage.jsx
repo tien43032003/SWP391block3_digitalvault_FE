@@ -1,19 +1,47 @@
 import { useEffect, useRef, useState } from 'react'
-import { Eye, EyeOff } from 'lucide-react'
+import { Archive, Eye, EyeOff, ScrollText, ShieldCheck } from 'lucide-react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import TiltCard from '../../components/TiltCard'
 import { useAuth } from '../../hooks/useAuth'
-import { usePreferences } from '../../hooks/usePreferences'
+import { useLayoutContext } from '../../hooks/useLayoutContext'
 import { homeForRoles, safeRedirectPath } from '../../utils/roleRoutes'
 import { loginErrorMessage } from './authErrors'
 import { validateLogin } from './authValidation'
-import '../landing/landing.css'
 import './auth.css'
 
-// Trang đăng nhập bằng email và mật khẩu. Nếu BE yêu cầu xác thực hai bước thì chuyển sang /login/2fa
+// Ba điểm giá trị hiện bên cạnh form. Chỉ nêu những gì hệ thống thật sự có, không hứa mã hoá hay số liệu
+const HIGHLIGHTS = [
+  { Icon: Archive, title: 'Lưu trữ có tổ chức', text: 'Gom danh sách tài sản số và hướng dẫn bàn giao vào một hồ sơ.' },
+  { Icon: ShieldCheck, title: 'Xác minh pháp lý', text: 'Bàn giao chỉ diễn ra sau khi người xác minh duyệt yêu cầu.' },
+  { Icon: ScrollText, title: 'Nhật ký minh bạch', text: 'Mỗi thao tác quan trọng đều được ghi lại để đối chiếu.' },
+]
+
+// Hình két trang trí làm nền: các vòng tròn, chấu và chốt, chỉ là nét mảnh mờ
+function VaultBackdrop() {
+  const bolts = Array.from({ length: 12 }, (_, index) => index * 30)
+  return (
+    <svg className="lv-auth-vault" viewBox="0 0 400 400" fill="none" stroke="#E2C29A" aria-hidden="true">
+      <g strokeWidth=".7">
+        <circle cx="200" cy="200" r="190" />
+        <circle cx="200" cy="200" r="150" strokeDasharray="2 8" />
+        <circle cx="200" cy="200" r="110" />
+        <circle cx="200" cy="200" r="32" />
+        {bolts.map((angle) => (
+          <g key={angle} transform={`rotate(${angle} 200 200)`}>
+            <line x1="200" y1="168" x2="200" y2="90" />
+            <circle cx="200" cy="24" r="5" />
+          </g>
+        ))}
+      </g>
+    </svg>
+  )
+}
+
+// Trang đăng nhập bằng email và mật khẩu. Nếu BE yêu cầu xác thực hai bước thì chuyển sang /login/2fa.
+// Header, footer và thẻ <main> do PublicLayout cấp
 function LoginPage() {
   const { isLoading, isAuthenticated, user, login } = useAuth()
-  const { motionOff } = usePreferences()
+  const { motionOff } = useLayoutContext()
   const location = useLocation()
   const navigate = useNavigate()
 
@@ -37,11 +65,11 @@ function LoginPage() {
 
   if (isLoading) {
     return (
-      <main className="lv-page lv-auth lv-auth-loading">
+      <div className="lv-auth lv-auth-loading">
         <div className="lv-spinner" role="status">
           <span className="lv-sr">Đang tải...</span>
         </div>
-      </main>
+      </div>
     )
   }
 
@@ -80,30 +108,32 @@ function LoginPage() {
   }
 
   return (
-    <main className="lv-page lv-auth">
-      <div className="lv-auth-grid">
-        <section className="lv-auth-aside">
-          <Link className="lv-logo" to="/">
-            <i aria-hidden="true" />
-            LegacyVault
-          </Link>
-          <div className="lv-auth-copy">
-            <p className="lv-kicker">Đăng nhập</p>
-            <h1>Chào mừng bạn quay lại.</h1>
-            <p>Tiếp tục theo dõi và xử lý hồ sơ bàn giao di sản số của bạn.</p>
-          </div>
-          <svg className="lv-auth-rings" viewBox="0 0 400 400" fill="none" stroke="#E2C29A" aria-hidden="true">
-            <g strokeWidth=".6">
-              <circle cx="200" cy="200" r="60" />
-              <circle cx="200" cy="200" r="100" />
-              <circle cx="200" cy="200" r="140" strokeDasharray="2 8" />
-              <circle cx="200" cy="200" r="180" />
-            </g>
-          </svg>
+    <div className="lv-auth">
+      <VaultBackdrop />
+      <div className="lv-wrap lv-auth-grid">
+        <section className="lv-auth-copy" aria-labelledby="login-title">
+          <p className="lv-kicker">Đăng nhập</p>
+          <h1 id="login-title">Chào mừng bạn quay lại.</h1>
+          <p className="lv-auth-lead">Tiếp tục theo dõi và xử lý hồ sơ bàn giao di sản số của bạn.</p>
+          <ul className="lv-auth-points" aria-label="Điểm nổi bật của LegacyVault">
+            {HIGHLIGHTS.map(({ Icon, title, text }) => (
+              <li key={title}>
+                <span className="lv-auth-icon" aria-hidden="true">
+                  <Icon size={20} />
+                </span>
+                <div>
+                  <b>{title}</b>
+                  <p>{text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <div className="lv-auth-panel">
           <TiltCard as="form" className="lv-auth-card" motionOff={motionOff} max={4} onSubmit={handleSubmit} noValidate>
+            <h2 className="lv-auth-card-title">Đăng nhập tài khoản</h2>
+
             {serverError && (
               <div className="lv-alert" role="alert" tabIndex={-1} ref={alertRef}>
                 {serverError}
@@ -182,7 +212,7 @@ function LoginPage() {
           </TiltCard>
         </div>
       </div>
-    </main>
+    </div>
   )
 }
 

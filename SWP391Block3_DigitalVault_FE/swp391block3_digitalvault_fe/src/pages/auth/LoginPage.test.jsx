@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { AuthContext } from '../../contexts/authContextValue'
@@ -68,12 +68,27 @@ describe('LoginPage', () => {
     expect(email).toHaveFocus()
   })
 
-  it('render_Always_ShowsLinksToBrandForgotPasswordAndRegister', () => {
+  it('render_Always_ShowsLinksToForgotPasswordAndRegister', () => {
     renderLogin()
 
-    expect(screen.getByRole('link', { name: /legacyvault/i })).toHaveAttribute('href', '/')
     expect(screen.getByRole('link', { name: /quên mật khẩu/i })).toHaveAttribute('href', '/forgot-password')
     expect(screen.getByRole('link', { name: 'Đăng ký' })).toHaveAttribute('href', '/register')
+  })
+
+  it('render_Always_ShowsThreeValueHighlightsBesideTheForm', () => {
+    renderLogin()
+    const list = screen.getByRole('list', { name: /điểm nổi bật/i })
+
+    expect(within(list).getAllByRole('listitem')).toHaveLength(3)
+    expect(within(list).getByText(/lưu trữ có tổ chức/i)).toBeInTheDocument()
+    expect(within(list).getByText(/xác minh pháp lý/i)).toBeInTheDocument()
+    expect(within(list).getByText(/nhật ký minh bạch/i)).toBeInTheDocument()
+  })
+
+  it('render_Always_DoesNotClaimEncryptionOrMakeUpStatistics', () => {
+    renderLogin()
+
+    expect(document.body.textContent).not.toMatch(/mã hoá|mã hóa|\d+\s*%/i)
   })
 
   it('passwordToggle_Click_RevealsAndHidesPassword', async () => {

@@ -34,6 +34,32 @@ describe('App', () => {
     expect(screen.getByRole('heading', { level: 1, name: /chào mừng bạn quay lại/i })).toBeInTheDocument()
   })
 
+  it('render_LoginPath_ShowsSharedHeaderAndFooterAroundThePage', () => {
+    const auth = { user: null, isLoading: false, isAuthenticated: false, login: vi.fn() }
+    render(
+      <AuthContext.Provider value={auth}>
+        <MemoryRouter initialEntries={['/login']}>
+          <App />
+        </MemoryRouter>
+      </AuthContext.Provider>,
+    )
+
+    expect(screen.getByRole('banner')).toBeInTheDocument()
+    expect(screen.getByRole('main')).toBeInTheDocument()
+    expect(screen.getByRole('contentinfo')).toBeInTheDocument()
+  })
+
+  it('render_UnknownPath_ShowsSharedHeaderAndFooter', () => {
+    render(
+      <MemoryRouter initialEntries={['/khong-ton-tai']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    expect(screen.getByRole('banner')).toBeInTheDocument()
+    expect(screen.getByRole('contentinfo')).toBeInTheDocument()
+  })
+
   it('render_UnknownPath_ShowsNotFoundMessage', () => {
     render(
       <MemoryRouter initialEntries={['/khong-ton-tai']}>

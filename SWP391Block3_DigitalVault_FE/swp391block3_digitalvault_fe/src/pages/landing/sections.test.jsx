@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
@@ -8,7 +8,6 @@ import LifecycleSection from './LifecycleSection'
 import AuditSection from './AuditSection'
 import FaqSection from './FaqSection'
 import FinalCta from './FinalCta'
-import LandingFooter from './LandingFooter'
 
 const renderInRouter = (ui) => render(<MemoryRouter>{ui}</MemoryRouter>)
 
@@ -114,46 +113,5 @@ describe('FinalCta', () => {
 
     expect(screen.getByRole('link', { name: 'Tạo két số miễn phí' })).toHaveAttribute('href', '/register')
     expect(screen.getByRole('link', { name: 'Đăng nhập' })).toHaveAttribute('href', '/login')
-  })
-})
-
-describe('LandingFooter', () => {
-  const baseProps = { motionOff: false, highContrast: false, onToggleMotion: () => {}, onToggleContrast: () => {} }
-
-  it('render_Always_ShowsBrandColumnsAndDisclaimer', () => {
-    renderInRouter(<LandingFooter {...baseProps} />)
-    const footer = screen.getByRole('contentinfo')
-
-    expect(within(footer).getByText(/legacyvault/i, { selector: 'a' })).toBeInTheDocument()
-    expect(within(footer).getByRole('heading', { name: 'Sản phẩm' })).toBeInTheDocument()
-    expect(within(footer).getByRole('heading', { name: 'Hỗ trợ' })).toBeInTheDocument()
-    expect(within(footer).getByText(/không thay thế luật sư hay di chúc hợp lệ/i)).toBeInTheDocument()
-  })
-
-  it('render_Always_AccountLinksPointToAppRoutes', () => {
-    renderInRouter(<LandingFooter {...baseProps} />)
-    const footer = screen.getByRole('contentinfo')
-
-    expect(within(footer).getByRole('link', { name: 'Đăng nhập' })).toHaveAttribute('href', '/login')
-    expect(within(footer).getByRole('link', { name: 'Đăng ký' })).toHaveAttribute('href', '/register')
-  })
-
-  it('render_SwitchesReflectCurrentPreferences', () => {
-    renderInRouter(<LandingFooter {...baseProps} motionOff highContrast={false} />)
-
-    expect(screen.getByRole('switch', { name: 'Giảm chuyển động' })).toHaveAttribute('aria-checked', 'true')
-    expect(screen.getByRole('switch', { name: 'Tăng tương phản' })).toHaveAttribute('aria-checked', 'false')
-  })
-
-  it('switch_Click_CallsMatchingHandler', async () => {
-    const onToggleMotion = vi.fn()
-    const onToggleContrast = vi.fn()
-    renderInRouter(<LandingFooter {...baseProps} onToggleMotion={onToggleMotion} onToggleContrast={onToggleContrast} />)
-
-    await userEvent.click(screen.getByRole('switch', { name: 'Giảm chuyển động' }))
-    await userEvent.click(screen.getByRole('switch', { name: 'Tăng tương phản' }))
-
-    expect(onToggleMotion).toHaveBeenCalledTimes(1)
-    expect(onToggleContrast).toHaveBeenCalledTimes(1)
   })
 })

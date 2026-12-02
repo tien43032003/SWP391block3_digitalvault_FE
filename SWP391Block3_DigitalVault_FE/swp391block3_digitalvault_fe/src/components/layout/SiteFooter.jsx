@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { DISCLAIMER, FOOTER_COLUMNS } from './content'
+import { DISCLAIMER, FOOTER_COLUMNS } from './siteContent'
 
 // Công tắc bật/tắt dùng chung cho các tuỳ chọn trợ năng
 function Switch({ label, checked, onToggle }) {
@@ -11,21 +11,22 @@ function Switch({ label, checked, onToggle }) {
   )
 }
 
-// Liên kết bắt đầu bằng "/" là route của ứng dụng, còn lại là neo trong trang hoặc chỗ giữ chỗ
+// Route của ứng dụng (/login...) đi qua router; neo (/#faq) và chỗ giữ chỗ (#) dùng thẻ <a> thường
 function FooterLink({ href, children }) {
-  return href.startsWith('/') ? <Link to={href}>{children}</Link> : <a href={href}>{children}</a>
+  const isAppRoute = href.startsWith('/') && !href.includes('#')
+  return isAppRoute ? <Link to={href}>{children}</Link> : <a href={href}>{children}</a>
 }
 
-function LandingFooter({ motionOff, highContrast, onToggleMotion, onToggleContrast }) {
+function SiteFooter({ motionOff, highContrast, onToggleMotion, onToggleContrast }) {
   return (
     <footer className="lv-footer">
       <div className="lv-wrap">
         <div className="lv-fgrid">
           <div>
-            <a className="lv-logo" href="#hero">
+            <Link className="lv-logo" to="/">
               <i aria-hidden="true" />
               LegacyVault
-            </a>
+            </Link>
             <p className="lv-fabout">Nền tảng lưu trữ và bàn giao di sản số có xác minh pháp lý. Dự án học tập môn SWP391.</p>
           </div>
           {FOOTER_COLUMNS.map((column) => (
@@ -54,4 +55,4 @@ function LandingFooter({ motionOff, highContrast, onToggleMotion, onToggleContra
   )
 }
 
-export default LandingFooter
+export default SiteFooter

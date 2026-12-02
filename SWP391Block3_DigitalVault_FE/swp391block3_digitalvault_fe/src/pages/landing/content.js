@@ -1,13 +1,6 @@
 // Nội dung văn bản của landing page, tách khỏi component để dễ chỉnh sửa.
 // Quy ước: không đưa số liệu thống kê khi chưa có nguồn xác thực, và chỉ nêu tính năng BE đã có.
 
-export const NAV_LINKS = [
-  { label: 'Cách hoạt động', href: '#hero' },
-  { label: 'Vai trò', href: '#roles' },
-  { label: 'Quy trình', href: '#lifecycle' },
-  { label: 'Hỏi đáp', href: '#faq' },
-]
-
 // Cửa sổ tiến độ cuộn (0..1) của phần giới thiệu và ba chương trong hero
 export const INTRO_WINDOW = [-0.1, 0.2]
 
@@ -92,35 +85,3 @@ export const FAQS = [
       'Không. LegacyVault hỗ trợ quy trình và bằng chứng bàn giao, không thay thế luật sư hay di chúc hợp lệ. Giá trị pháp lý phụ thuộc quy định của từng nơi.',
   },
 ]
-
-export const FOOTER_COLUMNS = [
-  {
-    title: 'Sản phẩm',
-    links: [
-      { label: 'Cách hoạt động', href: '#hero' },
-      { label: 'Vai trò', href: '#roles' },
-      { label: 'Vòng đời hồ sơ', href: '#lifecycle' },
-      { label: 'Nhật ký', href: '#audit' },
-    ],
-  },
-  {
-    title: 'Tài khoản',
-    links: [
-      { label: 'Đăng nhập', href: '/login' },
-      { label: 'Đăng ký', href: '/register' },
-      { label: 'Quên mật khẩu', href: '/forgot-password' },
-    ],
-  },
-  {
-    title: 'Hỗ trợ',
-    links: [
-      { label: 'Câu hỏi thường gặp', href: '#faq' },
-      { label: 'Điều khoản sử dụng', href: '#' },
-      { label: 'Chính sách bảo mật', href: '#' },
-      { label: 'Liên hệ nhóm', href: '#' },
-    ],
-  },
-]
-
-export const DISCLAIMER =
-  'LegacyVault hỗ trợ quy trình và bằng chứng bàn giao, không thay thế luật sư hay di chúc hợp lệ. Giá trị pháp lý phụ thuộc quy định của từng nơi.'
