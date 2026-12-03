@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { AuthContext } from '../../contexts/authContextValue'
@@ -63,7 +63,8 @@ describe('SiteHeader khi đã đăng nhập', () => {
     await userEvent.click(within(header()).getByRole('button', { name: 'Đăng xuất' }))
 
     expect(auth.logout).toHaveBeenCalledTimes(1)
-    expect(screen.getByTestId('path')).toHaveTextContent('/login')
+    // Chuyển trang xảy ra sau khi logout() hoàn tất nên phải chờ thay vì kiểm tra ngay
+    await waitFor(() => expect(screen.getByTestId('path')).toHaveTextContent('/login'))
   })
 
   it('logoutButton_LogoutFails_StillGoesToLoginPage', async () => {
@@ -73,7 +74,7 @@ describe('SiteHeader khi đã đăng nhập', () => {
     await userEvent.click(within(header()).getByRole('button', { name: 'Đăng xuất' }))
 
     expect(auth.logout).toHaveBeenCalled()
-    expect(screen.getByTestId('path')).toHaveTextContent('/login')
+    await waitFor(() => expect(screen.getByTestId('path')).toHaveTextContent('/login'))
   })
 
   it('render_AuthStillLoading_HidesAccountActionsToAvoidFlicker', () => {
