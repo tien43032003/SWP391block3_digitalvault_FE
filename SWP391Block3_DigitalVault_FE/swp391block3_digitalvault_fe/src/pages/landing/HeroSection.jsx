@@ -1,59 +1,21 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { activeIndex, captionOpacity, heroProgress } from '../../utils/scrollMath'
-import { CHAPTERS, INTRO_WINDOW } from './content'
+import Reveal from '../../components/Reveal'
+import { CHAPTERS } from './content'
 
-// Cảnh 3D chỉ tải khi cần để các trang khác không phải mang theo thư viện three
-const VaultCanvas = lazy(() => import('./VaultCanvas'))
-
-const WINDOWS = [INTRO_WINDOW, ...CHAPTERS.map((chapter) => chapter.window)]
-
-function captionStyle(opacity) {
-  return { opacity, transform: `translateY(${(1 - opacity) * 24}px)` }
-}
-
-// Khối hero "ghim" cố định: cuộn trang thì máy ảnh 3D tiến sâu vào két và các chương chữ lần lượt hiện ra
+// Hero phẳng: lời chào và nút kêu gọi bên trái, thẻ "hồ sơ bàn giao" tóm tắt ba bước bên phải
 function HeroSection({ motionOff }) {
-  const trackRef = useRef(null)
-  const progressRef = useRef(0)
-  const [progress, setProgress] = useState(0)
-
-  useEffect(() => {
-    const update = () => {
-      // React gỡ ref trước khi chạy cleanup, nên sự kiện cuộn đến lúc chuyển trang có thể gặp ref rỗng
-      if (!trackRef.current) return
-      const rect = trackRef.current.getBoundingClientRect()
-      const next = heroProgress(rect.top, rect.height, window.innerHeight)
-      progressRef.current = next
-      setProgress(next)
-    }
-    update()
-    window.addEventListener('scroll', update, { passive: true })
-    window.addEventListener('resize', update)
-    return () => {
-      window.removeEventListener('scroll', update)
-      window.removeEventListener('resize', update)
-    }
-  }, [])
-
-  const opacities = WINDOWS.map((window_) => captionOpacity(progress, window_))
-  const active = activeIndex(opacities)
-  const [introOpacity, ...chapterOpacities] = opacities
-
   return (
-    <section className="lv-track" id="hero" ref={trackRef} aria-label="Giới thiệu LegacyVault">
-      <div className="lv-sticky">
-        <Suspense fallback={<div className="lv-gl-fallback" aria-hidden="true" />}>
-          <VaultCanvas progressRef={progressRef} motionOff={motionOff} />
-        </Suspense>
-        <div className="lv-vig" />
-
-        <div className={`lv-cap${introOpacity > 0.5 ? ' lv-on' : ''}`} style={captionStyle(introOpacity)}>
+    <section className="lv-hero" id="hero" aria-label="Giới thiệu LegacyVault">
+      <div className="lv-wrap lv-hero-grid">
+        <Reveal motionOff={motionOff}>
           <div className="lv-kicker">Két số thừa kế</div>
           <h1>
             Di sản số của bạn, <em>được giữ kín.</em>
           </h1>
-          <p>Bàn giao đúng người, sau khi hồ sơ được xác minh pháp lý. Mọi bước đều có người chịu trách nhiệm và để lại dấu vết.</p>
+          <p className="lv-hero-lead">
+            Bàn giao đúng người, sau khi hồ sơ được xác minh pháp lý. Mọi bước đều có người chịu trách nhiệm và để lại dấu
+            vết.
+          </p>
           <div className="lv-cta">
             <Link className="lv-btn lv-gold" to="/register">
               Tạo két số miễn phí
@@ -62,28 +24,30 @@ function HeroSection({ motionOff }) {
               Xem vai trò
             </a>
           </div>
-        </div>
+        </Reveal>
 
-        {CHAPTERS.map((chapter, i) => (
-          <div
-            key={chapter.title}
-            className={`lv-cap${chapterOpacities[i] > 0.5 ? ' lv-on' : ''}`}
-            style={captionStyle(chapterOpacities[i])}
-          >
-            <span className="lv-num">{chapter.number}</span>
-            <h2>{chapter.title}</h2>
-            <p>{chapter.text}</p>
+        <Reveal className="lv-dossier-wrap" motionOff={motionOff}>
+          <div className="lv-dossier">
+            <div className="lv-dossier-head">
+              <b>Hồ sơ bàn giao</b>
+              <span>Ba bước chính</span>
+            </div>
+            <ol className="lv-dossier-list">
+              {CHAPTERS.map((chapter, i) => (
+                <li key={chapter.title}>
+                  <span className="lv-dot" aria-hidden="true">
+                    {i + 1}
+                  </span>
+                  <div>
+                    <h3>{chapter.title}</h3>
+                    <p>{chapter.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <div className="lv-dossier-foot">Mọi bước đều được ghi vào nhật ký hoạt động.</div>
           </div>
-        ))}
-
-        <div className="lv-rail" aria-hidden="true">
-          {WINDOWS.map((_, i) => (
-            <i key={i} className={i === active ? 'lv-on' : undefined} />
-          ))}
-        </div>
-        <div className="lv-hint" style={{ opacity: progress < 0.04 ? 1 : 0 }}>
-          Cuộn để khám phá
-        </div>
+        </Reveal>
       </div>
     </section>
   )

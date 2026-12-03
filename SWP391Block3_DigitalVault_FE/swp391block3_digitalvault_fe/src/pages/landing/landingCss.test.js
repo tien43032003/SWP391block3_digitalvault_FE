@@ -12,15 +12,19 @@ function blockOf(selector) {
 }
 
 describe('landing.css', () => {
-  it('lvPage_DoesNotCreateScrollContainer_SoStickyHeroKeepsWorking', () => {
-    // overflow hidden/auto/scroll trên tổ tiên làm position: sticky của hero ngừng dính khi cuộn.
+  it('lvPage_DoesNotCreateScrollContainer_SoStickyElementsKeepWorking', () => {
+    // overflow hidden/auto/scroll trên tổ tiên làm position: sticky ngừng dính khi cuộn.
     // Dùng overflow-x: clip để vẫn chặn tràn ngang mà không tạo vùng cuộn
     const block = blockOf('.lv-page')
 
     expect(block).not.toMatch(/overflow(-x|-y)?\s*:\s*(hidden|auto|scroll)/)
   })
 
-  it('lvTrack_HasStickyChild_SoHeroPinningIsDefined', () => {
-    expect(blockOf('.lv-sticky')).toMatch(/position\s*:\s*sticky/)
+  it('lvProcessLeft_IsSticky_SoBigStepNumberStaysInView', () => {
+    expect(blockOf('.lv-process-left')).toMatch(/position\s*:\s*sticky/)
+  })
+
+  it('lvHeader_IsSticky_SoNavigationStaysAtTop', () => {
+    expect(blockOf('.lv-header')).toMatch(/position\s*:\s*sticky/)
   })
 })

@@ -4,11 +4,6 @@ import { describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { AuthContext } from './contexts/authContextValue'
 
-// Cảnh 3D cần WebGL nên thay bằng bản giả trong test
-vi.mock('./pages/landing/VaultCanvas', () => ({
-  default: () => <div data-testid="vault-canvas" />,
-}))
-
 // Trang Owner gọi API nên thay bằng bản giả
 vi.mock('./api/ownerApi', () => ({
   listVaults: vi.fn().mockResolvedValue({ page: 1, pageSize: 20, items: [] }),

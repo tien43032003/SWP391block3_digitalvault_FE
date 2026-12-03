@@ -19,7 +19,7 @@ function FooterLink({ href, children }) {
 
 function SiteFooter({ motionOff, highContrast, onToggleMotion, onToggleContrast }) {
   return (
-    <footer className="lv-footer">
+    <footer className="lv-footer lv-dark">
       <div className="lv-wrap">
         <div className="lv-fgrid">
           <div>

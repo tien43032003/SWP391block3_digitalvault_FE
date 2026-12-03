@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import ProblemSection from './ProblemSection'
@@ -67,6 +67,29 @@ describe('LifecycleSection', () => {
     render(<LifecycleSection motionOff />)
 
     expect(screen.getByRole('link', { name: /câu hỏi thường gặp/i })).toHaveAttribute('href', '#faq')
+  })
+
+  it('render_Always_ShowsBigStepNumberOutOfFive', () => {
+    const { container } = render(<LifecycleSection motionOff />)
+
+    expect(container.querySelector('.lv-bignum')).toHaveTextContent(/^0[1-5]\s*\/ 05$/)
+  })
+
+  it('scroll_SecondStepPassesMiddle_UpdatesBigNumberAndDimsOtherSteps', () => {
+    const { container } = render(<LifecycleSection motionOff />)
+    Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true })
+    const tops = [-300, 200, 900, 1300, 1700]
+    container.querySelectorAll('.lv-timeline li').forEach((li, i) => {
+      li.getBoundingClientRect = () => ({ top: tops[i] })
+    })
+
+    act(() => {
+      window.dispatchEvent(new Event('scroll'))
+    })
+
+    expect(container.querySelector('.lv-bignum')).toHaveTextContent('02')
+    const dimmed = [...container.querySelectorAll('.lv-timeline li')].map((li) => li.classList.contains('lv-dim'))
+    expect(dimmed).toEqual([true, false, true, true, true])
   })
 })
 

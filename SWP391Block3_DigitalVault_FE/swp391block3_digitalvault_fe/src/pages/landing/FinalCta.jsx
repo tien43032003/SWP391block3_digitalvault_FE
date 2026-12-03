@@ -4,7 +4,7 @@ import Reveal from '../../components/Reveal'
 // Lời kêu gọi cuối trang
 function FinalCta({ motionOff }) {
   return (
-    <section className="lv-last">
+    <section className="lv-last lv-dark">
       <Reveal className="lv-wrap" motionOff={motionOff}>
         <h2>Bắt đầu bảo vệ di sản số của bạn</h2>
         <div className="lv-cta lv-cta-center">
