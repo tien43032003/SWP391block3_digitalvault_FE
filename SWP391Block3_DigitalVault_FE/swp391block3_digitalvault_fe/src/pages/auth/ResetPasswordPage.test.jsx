@@ -31,7 +31,7 @@ function renderPage({ auth = {}, state = { email: EMAIL } } = {}) {
           <Route path="/forgot-password/reset" element={<ResetPasswordPage />} />
           <Route path="/forgot-password" element={<ForgotStub />} />
           <Route path="/login" element={<LoginStub />} />
-          <Route path="/executor/requests" element={<p>Trang Executor</p>} />
+          <Route path="/executor/handovers" element={<p>Trang Executor</p>} />
         </Routes>
       </MemoryRouter>
     </AuthContext.Provider>,

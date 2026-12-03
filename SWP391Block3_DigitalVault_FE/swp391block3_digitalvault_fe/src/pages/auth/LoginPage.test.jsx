@@ -27,8 +27,8 @@ function renderLogin({ auth = {}, state } = {}) {
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/login/2fa" element={<TwoFactorStub />} />
-          <Route path="/executor/requests" element={<p>Trang Executor</p>} />
-          <Route path="/verifier/requests" element={<p>Trang Verifier</p>} />
+          <Route path="/executor/handovers" element={<p>Trang Executor</p>} />
+          <Route path="/verifier/handovers" element={<p>Trang Verifier</p>} />
           <Route path="/protected" element={<p>Trang được bảo vệ</p>} />
           <Route path="/" element={<p>Trang chủ</p>} />
         </Routes>
@@ -228,12 +228,12 @@ describe('LoginPage', () => {
     expect(screen.getByLabelText('Email')).toHaveAttribute('readonly')
     expect(auth.login).toHaveBeenCalledTimes(1)
 
-    await act(async () => resolveLogin(tokenResult(['Verifier'])))
+    await act(async () => resolveLogin(tokenResult(['LegalVerifier'])))
     expect(await screen.findByText('Trang Verifier')).toBeInTheDocument()
   })
 
   it('render_AlreadyAuthenticated_RedirectsStraightToRoleHome', () => {
-    renderLogin({ auth: { isAuthenticated: true, user: { userId: 1, roles: ['Verifier'] } } })
+    renderLogin({ auth: { isAuthenticated: true, user: { userId: 1, roles: ['LegalVerifier'] } } })
 
     expect(screen.getByText('Trang Verifier')).toBeInTheDocument()
   })

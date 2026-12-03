@@ -27,7 +27,7 @@ function renderPage({ challenge = emailChallenge, from, auth = {} } = {}) {
         <Routes>
           <Route path="/login/2fa" element={<TwoFactorPage />} />
           <Route path="/login" element={<p>Trang đăng nhập</p>} />
-          <Route path="/executor/requests" element={<p>Trang Executor</p>} />
+          <Route path="/executor/handovers" element={<p>Trang Executor</p>} />
           <Route path="/protected" element={<p>Trang được bảo vệ</p>} />
         </Routes>
       </MemoryRouter>

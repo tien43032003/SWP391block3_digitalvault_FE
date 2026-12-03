@@ -40,7 +40,7 @@ function renderPage({ auth = {}, state = { challenge, form } } = {}) {
           <Route path="/register/verify" element={<RegisterVerifyPage />} />
           <Route path="/register" element={<RegisterStub />} />
           <Route path="/login" element={<LoginStub />} />
-          <Route path="/executor/requests" element={<p>Trang Executor</p>} />
+          <Route path="/executor/handovers" element={<p>Trang Executor</p>} />
         </Routes>
       </MemoryRouter>
     </AuthContext.Provider>,

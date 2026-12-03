@@ -1,11 +1,14 @@
-// Trang chủ theo vai trò, xếp theo thứ tự ưu tiên khi một người có nhiều vai trò
+// Trang chủ theo vai trò, xếp theo thứ tự ưu tiên khi một người có nhiều vai trò.
+// Tên vai trò khớp với BE: Admin, Owner, Executor, Beneficiary, LegalVerifier
 const ROLE_HOMES = [
-  ['Executor', '/executor/requests'],
-  ['Verifier', '/verifier/requests'],
-  ['Beneficiary', '/beneficiary/cases'],
+  ['Admin', '/admin/users'],
+  ['LegalVerifier', '/verifier/handovers'],
+  ['Owner', '/owner/vaults'],
+  ['Executor', '/executor/handovers'],
+  ['Beneficiary', '/beneficiary/handovers'],
 ]
 
-// Vai trò chưa có trang riêng (User, Admin) về trang gốc
+// Vai trò không có trong danh sách trên về trang gốc
 export function homeForRoles(roles) {
   const owned = roles ?? []
   for (const [role, path] of ROLE_HOMES) {

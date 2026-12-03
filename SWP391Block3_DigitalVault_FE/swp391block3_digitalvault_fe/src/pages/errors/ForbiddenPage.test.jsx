@@ -38,7 +38,7 @@ describe('ForbiddenPage', () => {
   it('render_AuthenticatedExecutor_OffersLinkToOwnWorkspace', () => {
     renderPage({ isAuthenticated: true, user: { roles: ['Executor'] } })
 
-    expect(screen.getByRole('link', { name: 'Về trang của tôi' })).toHaveAttribute('href', '/executor/requests')
+    expect(screen.getByRole('link', { name: 'Về trang của tôi' })).toHaveAttribute('href', '/executor/handovers')
     expect(screen.queryByRole('link', { name: 'Đăng nhập' })).not.toBeInTheDocument()
   })
 
