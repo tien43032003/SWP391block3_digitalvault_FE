@@ -1,13 +1,9 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import PublicLayout from '../../components/layout/PublicLayout'
 import LandingPage from './LandingPage'
-
-vi.mock('./VaultCanvas', () => ({
-  default: () => <div data-testid="vault-canvas" />,
-}))
 
 // Trang chủ luôn được dựng bên trong PublicLayout nên test cũng dựng như vậy
 function renderPage() {

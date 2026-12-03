@@ -17,27 +17,6 @@ const HIGHLIGHTS = [
   { Icon: ScrollText, title: 'Nhật ký minh bạch', text: 'Mỗi thao tác quan trọng đều được ghi lại để đối chiếu.' },
 ]
 
-// Hình két trang trí làm nền: các vòng tròn, chấu và chốt, chỉ là nét mảnh mờ
-function VaultBackdrop() {
-  const bolts = Array.from({ length: 12 }, (_, index) => index * 30)
-  return (
-    <svg className="lv-auth-vault" viewBox="0 0 400 400" fill="none" stroke="#E2C29A" aria-hidden="true">
-      <g strokeWidth=".7">
-        <circle cx="200" cy="200" r="190" />
-        <circle cx="200" cy="200" r="150" strokeDasharray="2 8" />
-        <circle cx="200" cy="200" r="110" />
-        <circle cx="200" cy="200" r="32" />
-        {bolts.map((angle) => (
-          <g key={angle} transform={`rotate(${angle} 200 200)`}>
-            <line x1="200" y1="168" x2="200" y2="90" />
-            <circle cx="200" cy="24" r="5" />
-          </g>
-        ))}
-      </g>
-    </svg>
-  )
-}
-
 // Trang đăng nhập bằng email và mật khẩu. Nếu BE yêu cầu xác thực hai bước thì chuyển sang /login/2fa.
 // Header, footer và thẻ <main> do PublicLayout cấp
 function LoginPage() {
@@ -110,7 +89,6 @@ function LoginPage() {
 
   return (
     <div className="lv-auth">
-      <VaultBackdrop />
       <div className="lv-wrap lv-auth-grid">
         <section className="lv-auth-copy" aria-labelledby="login-title">
           <p className="lv-kicker">Đăng nhập</p>

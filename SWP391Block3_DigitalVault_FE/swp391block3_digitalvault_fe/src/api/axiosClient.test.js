@@ -21,7 +21,7 @@ describe('axiosClient', () => {
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
   afterEach(() => server.resetHandlers())
   afterAll(() => server.close())
-  beforeEach(() => localStorage.clear())
+  beforeEach(() => sessionStorage.clear())
 
   it('create_NoEnv_DefaultsBaseUrlToApiPrefix', async () => {
     const client = await loadClient()

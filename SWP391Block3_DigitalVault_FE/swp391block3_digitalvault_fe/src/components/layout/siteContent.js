@@ -19,6 +19,14 @@ export const FOOTER_COLUMNS = [
     ],
   },
   {
+    title: 'Vai trò',
+    links: [
+      { label: 'Người thực thi', href: '/#roles' },
+      { label: 'Người xác minh', href: '/#roles' },
+      { label: 'Người thụ hưởng', href: '/#roles' },
+    ],
+  },
+  {
     title: 'Tài khoản',
     links: [
       { label: 'Đăng nhập', href: '/login' },

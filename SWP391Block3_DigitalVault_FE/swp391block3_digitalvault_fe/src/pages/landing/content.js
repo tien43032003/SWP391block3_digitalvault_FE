@@ -1,27 +1,22 @@
 // Nội dung văn bản của landing page, tách khỏi component để dễ chỉnh sửa.
 // Quy ước: không đưa số liệu thống kê khi chưa có nguồn xác thực, và chỉ nêu tính năng BE đã có.
 
-// Cửa sổ tiến độ cuộn (0..1) của phần giới thiệu và ba chương trong hero
-export const INTRO_WINDOW = [-0.1, 0.2]
-
+// Ba bước chính hiện trong thẻ hồ sơ ở hero
 export const CHAPTERS = [
   {
     number: '01 / 03',
     title: 'Lưu trữ',
     text: 'Chủ sở hữu đưa tài sản và tài liệu vào két, rồi chỉ định người thực thi và người thụ hưởng.',
-    window: [0.27, 0.46],
   },
   {
     number: '02 / 03',
     title: 'Xác minh',
     text: 'Hồ sơ bàn giao do người thực thi nộp được người xác minh độc lập kiểm tra tính pháp lý.',
-    window: [0.53, 0.72],
   },
   {
     number: '03 / 03',
     title: 'Bàn giao',
     text: 'Người thụ hưởng xác thực bằng mã OTP, nhận tài sản và xác nhận đã nhận.',
-    window: [0.79, 1.1],
   },
 ]
 

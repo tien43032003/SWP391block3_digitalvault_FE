@@ -36,7 +36,7 @@ describe('setupAuthRefresh', () => {
   afterEach(() => server.resetHandlers())
   afterAll(() => server.close())
   beforeEach(() => {
-    localStorage.clear()
+    sessionStorage.clear()
     setAccessToken('old-access')
     setRefreshToken('old-refresh')
   })
@@ -97,7 +97,7 @@ describe('setupAuthRefresh', () => {
     const refresh = { calls: 0 }
     const expired = vi.fn()
     window.addEventListener(SESSION_EXPIRED_EVENT, expired)
-    localStorage.removeItem('dv_refresh_token')
+    sessionStorage.removeItem('dv_refresh_token')
     server.use(protectedVaults(), refreshEndpoint(refresh))
 
     await expect(axiosClient.get('/owner/vaults')).rejects.toMatchObject({ status: 401 })
@@ -112,7 +112,7 @@ describe('setupAuthRefresh', () => {
     const refresh = { calls: 0 }
     const expired = vi.fn()
     window.addEventListener(SESSION_EXPIRED_EVENT, expired)
-    localStorage.clear()
+    sessionStorage.clear()
     server.use(protectedVaults(), refreshEndpoint(refresh))
 
     await expect(axiosClient.get('/owner/vaults')).rejects.toMatchObject({ status: 401 })
