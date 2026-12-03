@@ -1,9 +1,15 @@
-import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useContext, useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { AuthContext } from '../../contexts/authContextValue'
+import { homeForRoles } from '../../utils/roleRoutes'
 import { NAV_LINKS } from './siteContent'
 
-// Thanh đầu trang dùng chung: menu bên trái, logo ở giữa, nút tài khoản bên phải
+// Thanh đầu trang dùng chung: menu bên trái, logo ở giữa, nút tài khoản bên phải.
+// Đọc AuthContext trực tiếp (không dùng useAuth) để vẫn dựng được ở nơi chưa có AuthProvider
 function SiteHeader() {
+  const auth = useContext(AuthContext)
+  const navigate = useNavigate()
+  const roleHome = auth?.isAuthenticated ? homeForRoles(auth.user?.roles) : null
   const [menuOpen, setMenuOpen] = useState(false)
   const [solid, setSolid] = useState(false)
 
@@ -14,6 +20,16 @@ function SiteHeader() {
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
+
+  // Phiên cục bộ luôn bị xoá kể cả khi BE lỗi, nên dù kết quả ra sao cũng đưa người dùng về trang đăng nhập
+  const handleLogout = async () => {
+    try {
+      await auth.logout()
+    } catch {
+      // Bỏ qua: vẫn chuyển về trang đăng nhập
+    }
+    navigate('/login')
+  }
 
   return (
     <header className={`lv-header${solid ? ' lv-solid' : ''}`}>
@@ -43,12 +59,28 @@ function SiteHeader() {
         </Link>
 
         <div className="lv-acts">
-          <Link className="lv-btn lv-ghost" to="/login">
-            Đăng nhập
-          </Link>
-          <Link className="lv-btn lv-gold" to="/register">
-            Tạo két số
-          </Link>
+          {auth?.isLoading ? null : auth?.isAuthenticated ? (
+            <>
+              <span className="lv-user">{auth.user?.fullName}</span>
+              {roleHome !== '/' && (
+                <Link className="lv-btn lv-gold" to={roleHome}>
+                  Trang của tôi
+                </Link>
+              )}
+              <button type="button" className="lv-btn lv-logout" onClick={handleLogout}>
+                Đăng xuất
+              </button>
+            </>
+          ) : (
+            <>
+              <Link className="lv-btn lv-ghost" to="/login">
+                Đăng nhập
+              </Link>
+              <Link className="lv-btn lv-gold" to="/register">
+                Tạo két số
+              </Link>
+            </>
+          )}
         </div>
       </div>
     </header>

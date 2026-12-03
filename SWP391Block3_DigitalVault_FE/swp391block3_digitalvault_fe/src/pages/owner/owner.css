@@ -1,0 +1,170 @@
+/* Giao diện khu vực Chủ sở hữu. Dùng biến màu của .lv-page (landing.css) */
+.lv-app {
+  min-height: calc(100svh - 120px);
+  /* chừa chỗ cho header cố định (72px) */
+  padding: 112px 0 72px;
+  background: radial-gradient(70% 60% at 20% 0%, #2c1020 0%, #1a0b12 55%, #12070b 100%);
+}
+.lv-subnav {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 32px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--lv-line);
+}
+.lv-subnav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  color: var(--lv-ink2);
+}
+.lv-subnav a:hover {
+  color: var(--lv-ink);
+}
+.lv-subnav a[aria-current='page'] {
+  background: rgba(226, 194, 154, 0.14);
+  color: var(--lv-gold);
+}
+
+/* Các khối dùng chung với trang xác thực (ô nhập, thông báo): nhập auth.css và bổ sung khoảng cách trong .lv-app,
+   vì quy tắc margin của auth.css chỉ áp dụng trong .lv-auth */
+.lv-app .lv-field {
+  margin-bottom: 20px;
+}
+.lv-app .lv-field textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--lv-line);
+  background: rgba(10, 4, 7, 0.55);
+  color: var(--lv-ink);
+  font: inherit;
+  resize: vertical;
+}
+.lv-app .lv-field textarea:focus-visible {
+  outline: 2px solid var(--lv-gold);
+  outline-offset: 2px;
+}
+.lv-app .lv-field textarea[aria-invalid='true'] {
+  border-color: #ff9c8f;
+}
+.lv-app .lv-field-error {
+  margin: 8px 0 0;
+}
+.lv-app .lv-alert,
+.lv-app .lv-notice {
+  margin-bottom: 20px;
+}
+
+.lv-app .lv-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.lv-app .lv-page-head h1 {
+  margin: 6px 0 0;
+  font-size: clamp(30px, 4vw, 44px);
+}
+.lv-app .lv-vault-form {
+  margin-bottom: 28px;
+  padding: 24px;
+  border: 1px solid var(--lv-line);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+}
+.lv-app .lv-vault-list {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lv-app .lv-vault-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 24px;
+  border: 1px solid var(--lv-line);
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+}
+.lv-app .lv-vault-item > form {
+  flex: 1 1 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.lv-app .lv-vault-main h2 {
+  margin: 0 0 4px;
+  font-size: 22px;
+}
+.lv-app .lv-vault-main p {
+  margin: 0 0 10px;
+  color: var(--lv-ink2);
+  font-size: 15px;
+}
+.lv-app .lv-badge {
+  display: inline-block;
+  padding: 2px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--lv-line);
+  font-size: 12px;
+  color: var(--lv-ink2);
+}
+.lv-app .lv-badge.lv-on {
+  border-color: rgba(226, 194, 154, 0.5);
+  color: var(--lv-gold);
+}
+.lv-app .lv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.lv-app .lv-actions .lv-btn {
+  min-height: 44px;
+  padding: 0 20px;
+  font-size: 14px;
+}
+.lv-app .lv-confirm {
+  flex: 1 1 100%;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 156, 143, 0.4);
+  background: rgba(255, 156, 143, 0.08);
+}
+.lv-app .lv-confirm p {
+  margin: 0 0 12px;
+}
+.lv-app .lv-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 28px;
+  color: var(--lv-ink2);
+}
+.lv-app .lv-pager .lv-btn[disabled] {
+  opacity: 0.4;
+  cursor: default;
+}
+.lv-app .lv-loading,
+.lv-app .lv-empty {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 24px 0;
+  color: var(--lv-ink2);
+}
+.lv-app .lv-spinner {
+  width: 22px;
+  height: 22px;
+}
