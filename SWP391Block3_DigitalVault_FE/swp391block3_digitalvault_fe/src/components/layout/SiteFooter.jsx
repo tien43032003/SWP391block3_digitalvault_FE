@@ -21,6 +21,17 @@ function SiteFooter({ motionOff, highContrast, onToggleMotion, onToggleContrast 
   return (
     <footer className="lv-footer lv-dark">
       <div className="lv-wrap">
+        <div className="lv-fcta">
+          <h3>Sẵn sàng lưu giữ những điều quan trọng nhất?</h3>
+          <div className="lv-cta">
+            <Link className="lv-btn lv-gold" to="/register">
+              Tạo két số
+            </Link>
+            <a className="lv-btn" href="/#lifecycle">
+              Xem quy trình
+            </a>
+          </div>
+        </div>
         <div className="lv-fgrid">
           <div>
             <Link className="lv-logo" to="/">

@@ -1,15 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
 import ProblemSection from './ProblemSection'
 import RolesSection from './RolesSection'
 import LifecycleSection from './LifecycleSection'
 import AuditSection from './AuditSection'
 import FaqSection from './FaqSection'
-import FinalCta from './FinalCta'
 
-const renderInRouter = (ui) => render(<MemoryRouter>{ui}</MemoryRouter>)
 
 describe('ProblemSection', () => {
   it('render_Always_ListsThreeProblems', () => {
@@ -127,14 +124,5 @@ describe('FaqSection', () => {
     await userEvent.click(first.querySelector('summary'))
 
     expect(first).toHaveAttribute('open')
-  })
-})
-
-describe('FinalCta', () => {
-  it('render_Always_ShowsRegisterAndLoginLinks', () => {
-    renderInRouter(<FinalCta motionOff />)
-
-    expect(screen.getByRole('link', { name: 'Tạo két số miễn phí' })).toHaveAttribute('href', '/register')
-    expect(screen.getByRole('link', { name: 'Đăng nhập' })).toHaveAttribute('href', '/login')
   })
 })

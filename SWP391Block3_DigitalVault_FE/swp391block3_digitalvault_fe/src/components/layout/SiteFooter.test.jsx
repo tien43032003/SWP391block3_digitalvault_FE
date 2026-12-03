@@ -58,4 +58,21 @@ describe('SiteFooter', () => {
     expect(onToggleMotion).toHaveBeenCalledTimes(1)
     expect(onToggleContrast).toHaveBeenCalledTimes(1)
   })
+
+  it('render_Always_ShowsCallToActionRowAboveColumns', () => {
+    renderFooter()
+    const footer = screen.getByRole('contentinfo')
+
+    expect(within(footer).getByRole('heading', { name: /sẵn sàng lưu giữ/i })).toBeInTheDocument()
+    expect(within(footer).getByRole('link', { name: 'Tạo két số' })).toHaveAttribute('href', '/register')
+    expect(within(footer).getByRole('link', { name: 'Xem quy trình' })).toHaveAttribute('href', '/#lifecycle')
+  })
+
+  it('render_Always_ShowsRolesColumnWithThreeRoles', () => {
+    renderFooter()
+    const footer = screen.getByRole('contentinfo')
+
+    expect(within(footer).getByRole('heading', { name: 'Vai trò' })).toBeInTheDocument()
+    expect(within(footer).getByRole('link', { name: 'Người xác minh' })).toHaveAttribute('href', '/#roles')
+  })
 })

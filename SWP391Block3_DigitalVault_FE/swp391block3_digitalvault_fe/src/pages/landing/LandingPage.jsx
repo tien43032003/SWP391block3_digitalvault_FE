@@ -1,7 +1,6 @@
 import { useLayoutContext } from '../../hooks/useLayoutContext'
 import AuditSection from './AuditSection'
 import FaqSection from './FaqSection'
-import FinalCta from './FinalCta'
 import HeroSection from './HeroSection'
 import LifecycleSection from './LifecycleSection'
 import ProblemSection from './ProblemSection'
@@ -19,7 +18,6 @@ function LandingPage() {
       <LifecycleSection motionOff={motionOff} />
       <AuditSection motionOff={motionOff} />
       <FaqSection motionOff={motionOff} />
-      <FinalCta motionOff={motionOff} />
     </>
   )
 }

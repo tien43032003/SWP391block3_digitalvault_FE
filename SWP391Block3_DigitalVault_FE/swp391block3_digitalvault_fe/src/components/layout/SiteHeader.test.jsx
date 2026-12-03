@@ -70,4 +70,34 @@ describe('SiteHeader', () => {
     expect(header).toHaveClass('lv-solid')
     window.scrollY = 0
   })
+
+  it('render_Always_ShowsUtilityBarWithTaglineAndSupportLinks', () => {
+    renderHeader()
+
+    expect(screen.getByText(/lưu trữ và bàn giao tài sản số/i)).toBeInTheDocument()
+    const util = screen.getByRole('navigation', { name: /liên kết tiện ích/i })
+    expect(within(util).getByRole('link', { name: 'Hỗ trợ' })).toHaveAttribute('href', '/#faq')
+    expect(within(util).getByRole('link', { name: 'Bảo mật' })).toHaveAttribute('href', '/#audit')
+  })
+
+  it('render_Always_ShowsSolutionsMenuWithFourEntries', () => {
+    renderHeader()
+    const nav = screen.getByRole('navigation', { name: /điều hướng chính/i })
+    const mega = within(nav).getByRole('group', { name: 'Giải pháp' })
+
+    expect(within(mega).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
+      '/#hero',
+      '/#roles',
+      '/#lifecycle',
+      '/#audit',
+    ])
+    expect(within(mega).getByRole('link', { name: /nhật ký hoạt động/i })).toBeInTheDocument()
+  })
+
+  it('render_Always_SolutionsTriggerLinksToHero', () => {
+    renderHeader()
+    const nav = screen.getByRole('navigation', { name: /điều hướng chính/i })
+
+    expect(within(nav).getByRole('link', { name: /^giải pháp/i })).toHaveAttribute('href', '/#hero')
+  })
 })
