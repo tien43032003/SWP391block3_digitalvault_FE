@@ -408,7 +408,8 @@ body:has(.lv-page) {
   color: var(--lv-ink);
   font-weight: 600;
 }
-.lv-dossier-list {
+/* .lv-page ol đặt padding 0 nên cần độ ưu tiên cao hơn để giữ khoảng đệm hai bên của thẻ */
+.lv-page .lv-dossier-list {
   padding: 8px 26px 20px;
 }
 .lv-dossier-list li {

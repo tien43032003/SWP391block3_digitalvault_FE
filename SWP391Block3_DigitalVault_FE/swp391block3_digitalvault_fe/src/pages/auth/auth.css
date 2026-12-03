@@ -4,8 +4,8 @@
   position: relative;
   /* clip thay vì hidden: hidden vẫn cho phép trình duyệt cuộn ngang vùng này khi ô email tự lấy tiêu điểm */
   overflow: clip;
-  min-height: calc(100svh - 72px - 120px);
-  padding: 64px 0 80px;
+  min-height: calc(100svh - 73px);
+  padding: 0;
   background: var(--lv-bg);
 }
 .lv-auth-loading {
@@ -52,23 +52,24 @@
   }
 }
 
-.lv-auth-grid {
+/* Hai nửa tràn hết chiều rộng: khối tối bên trái, form bên phải */
+.lv-auth .lv-auth-grid {
   position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: stretch;
-  border: 1px solid var(--lv-line);
-  background: var(--lv-paper);
-  box-shadow: 0 40px 80px -50px rgba(16, 20, 24, 0.4);
-  /* .lv-wrap thêm padding hai bên; ở đây khung tự có viền nên bỏ padding ngang */
+  max-width: none;
+  min-height: calc(100svh - 73px);
+  margin: 0;
   padding: 0;
-  max-width: 1120px;
 }
 .lv-auth-copy {
   position: relative;
-  padding: 64px 56px;
+  display: flex;
+  flex-direction: column;
+  padding: 80px clamp(32px, 5vw, 72px);
   background-color: var(--lv-bg);
-  /* lưới kẻ mờ làm nền, mờ dần về phía trên trái */
+  /* lưới kẻ mờ làm nền, rõ dần về góc dưới bên phải */
   background-image: linear-gradient(var(--lv-line) 1px, transparent 1px),
     linear-gradient(90deg, var(--lv-line) 1px, transparent 1px);
   background-size: 48px 48px;
@@ -77,23 +78,27 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 15% 10%, var(--lv-bg) 20%, transparent 75%);
+  background: radial-gradient(circle at 80% 90%, transparent 0%, var(--lv-bg) 75%);
   pointer-events: none;
 }
 .lv-auth-copy > * {
   position: relative;
 }
 .lv-auth-copy h1 {
-  font-size: clamp(34px, 3.6vw, 50px);
-  line-height: 1.1;
-  margin: 18px 0 18px;
+  max-width: 12ch;
+  font-size: clamp(34px, 3.4vw, 46px);
+  line-height: 1.12;
+  margin: 18px 0 16px;
 }
 .lv-auth-lead {
+  max-width: 38ch;
   color: var(--lv-ink2);
-  font-size: 17px;
+  font-size: 16px;
 }
 .lv-auth .lv-auth-points {
-  margin: 44px 0 0;
+  max-width: 440px;
+  margin: auto 0 0;
+  padding-top: 48px;
   padding: 0;
   list-style: none;
 }
@@ -101,7 +106,7 @@
   display: flex;
   gap: 16px;
   align-items: flex-start;
-  padding: 20px 0;
+  padding: 18px 0;
   border-top: 1px solid var(--lv-line);
 }
 .lv-auth-points b {
@@ -127,16 +132,18 @@
 .lv-auth-panel {
   display: grid;
   place-items: center;
-  padding: 56px 40px;
+  padding: 64px clamp(24px, 5vw, 72px);
+  background: var(--lv-bg);
 }
 .lv-auth .lv-auth-card-title {
-  margin: 0 0 24px;
-  font-size: 30px;
+  margin: 0 0 28px;
+  font-size: 34px;
+  line-height: 1.15;
 }
 
 .lv-auth-card {
   width: 100%;
-  max-width: 420px;
+  max-width: 400px;
   transition: transform 0.15s ease-out;
 }
 
@@ -375,13 +382,9 @@
 }
 
 @media (max-width: 900px) {
-  .lv-auth {
-    padding: 0 0 48px;
-  }
-  .lv-auth-grid {
+  .lv-auth .lv-auth-grid {
     grid-template-columns: 1fr;
-    border-left: 0;
-    border-right: 0;
+    min-height: 0;
   }
   .lv-auth-copy {
     padding: 40px 28px;
