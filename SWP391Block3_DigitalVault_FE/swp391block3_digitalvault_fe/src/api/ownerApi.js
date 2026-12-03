@@ -1,0 +1,27 @@
+import axiosClient from './axiosClient'
+
+// Các hàm gọi API của Chủ sở hữu (/api/owner). BE trả thẳng DTO; danh sách có dạng { page, pageSize, items }.
+// Các lệnh ghi bị chặn với mã lỗi SUBSCRIPTION_EXPIRED (403) khi gói dịch vụ hết hạn
+
+// Danh sách két của tôi
+export async function listVaults({ page = 1, pageSize = 20 } = {}) {
+  const response = await axiosClient.get('/owner/vaults', { params: { page, pageSize } })
+  return response.data
+}
+
+// Tạo két mới, trả về VaultDto
+export async function createVault({ name, description }) {
+  const response = await axiosClient.post('/owner/vaults', { name, description })
+  return response.data
+}
+
+// Sửa tên và mô tả két, trả về VaultDto
+export async function updateVault(vaultId, { name, description }) {
+  const response = await axiosClient.put(`/owner/vaults/${vaultId}`, { name, description })
+  return response.data
+}
+
+// Đóng két (BE trả 204, không có nội dung)
+export async function closeVault(vaultId) {
+  await axiosClient.post(`/owner/vaults/${vaultId}/close`)
+}

@@ -1,4 +1,5 @@
 import { Route, Routes } from 'react-router-dom'
+import ProtectedRoute from './components/ProtectedRoute'
 import PublicLayout from './components/layout/PublicLayout'
 import ForgotPasswordPage from './pages/auth/ForgotPasswordPage'
 import GoogleCallbackPage from './pages/auth/GoogleCallbackPage'
@@ -10,9 +11,11 @@ import ResetPasswordPage from './pages/auth/ResetPasswordPage'
 import TwoFactorPage from './pages/auth/TwoFactorPage'
 import ForbiddenPage from './pages/errors/ForbiddenPage'
 import LandingPage from './pages/landing/LandingPage'
+import OwnerArea from './pages/owner/OwnerArea'
+import VaultsPage from './pages/owner/VaultsPage'
 
 // Component gốc: khai báo các route. Các trang công khai nằm trong PublicLayout (header + footer chung).
-// Các trang theo vai trò sẽ có layout riêng và được thêm dần vào đây.
+// Khu vực theo vai trò nằm trong ProtectedRoute (chưa đăng nhập về /login, sai vai trò sang /403) và được thêm dần.
 function App() {
   return (
     <Routes>
@@ -27,6 +30,15 @@ function App() {
         <Route path="/auth/google/callback" element={<GoogleCallbackPage />} />
         <Route path="/auth/google/otp" element={<GoogleOtpPage />} />
         <Route path="/403" element={<ForbiddenPage />} />
+        <Route
+          element={
+            <ProtectedRoute allowedRoles={['Owner']}>
+              <OwnerArea />
+            </ProtectedRoute>
+          }
+        >
+          <Route path="/owner/vaults" element={<VaultsPage />} />
+        </Route>
         <Route path="*" element={<p className="lv-wrap lv-notfound">Không tìm thấy trang.</p>} />
       </Route>
     </Routes>

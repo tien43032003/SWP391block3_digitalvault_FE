@@ -9,6 +9,43 @@ vi.mock('./pages/landing/VaultCanvas', () => ({
   default: () => <div data-testid="vault-canvas" />,
 }))
 
+// Trang Owner gọi API nên thay bằng bản giả
+vi.mock('./api/ownerApi', () => ({
+  listVaults: vi.fn().mockResolvedValue({ page: 1, pageSize: 20, items: [] }),
+}))
+
+describe('App Owner area', () => {
+  const renderAt = (path, auth) =>
+    render(
+      <AuthContext.Provider value={{ user: null, isLoading: false, isAuthenticated: false, ...auth }}>
+        <MemoryRouter initialEntries={[path]}>
+          <App />
+        </MemoryRouter>
+      </AuthContext.Provider>,
+    )
+
+  it('render_OwnerVaultsPathNotLoggedIn_RedirectsToLogin', () => {
+    renderAt('/owner/vaults')
+
+    expect(screen.getByRole('heading', { level: 1, name: /chào mừng bạn quay lại/i })).toBeInTheDocument()
+  })
+
+  it('render_OwnerVaultsPathAsOwner_ShowsVaultsPageInsideOwnerAreaAndSharedLayout', async () => {
+    renderAt('/owner/vaults', { isAuthenticated: true, user: { fullName: 'An', roles: ['Owner'] } })
+
+    expect(await screen.findByRole('heading', { level: 1, name: /két số của bạn/i })).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: /khu vực chủ sở hữu/i })).toBeInTheDocument()
+    expect(screen.getByRole('banner')).toBeInTheDocument()
+    expect(screen.getByRole('contentinfo')).toBeInTheDocument()
+  })
+
+  it('render_OwnerVaultsPathAsExecutor_RedirectsToForbiddenPage', () => {
+    renderAt('/owner/vaults', { isAuthenticated: true, user: { fullName: 'B', roles: ['Executor'] } })
+
+    expect(screen.getByRole('heading', { level: 1, name: /không có quyền truy cập/i })).toBeInTheDocument()
+  })
+})
+
 describe('App', () => {
   it('render_RootPath_ShowsLandingPageWithBrandName', () => {
     render(
