@@ -2,7 +2,7 @@ import { useContext, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { AuthContext } from '../../contexts/authContextValue'
 import { homeForRoles } from '../../utils/roleRoutes'
-import { NAV_LINKS } from './siteContent'
+import { NAV_LINKS, SOLUTION_LINKS, TAGLINE, UTILITY_LINKS } from './siteContent'
 
 // Thanh đầu trang dùng chung: menu bên trái, logo ở giữa, nút tài khoản bên phải.
 // Đọc AuthContext trực tiếp (không dùng useAuth) để vẫn dựng được ở nơi chưa có AuthProvider
@@ -32,6 +32,19 @@ function SiteHeader() {
   }
 
   return (
+    <>
+    <div className="lv-util">
+      <div className="lv-wrap lv-util-bar">
+        <span>{TAGLINE}</span>
+        <nav aria-label="Liên kết tiện ích">
+          {UTILITY_LINKS.map((link) => (
+            <a key={link.label} href={link.href}>
+              {link.label}
+            </a>
+          ))}
+        </nav>
+      </div>
+    </div>
     <header className={`lv-header${solid ? ' lv-solid' : ''}`}>
       <div className="lv-wrap lv-bar">
         <div className="lv-bar-left">
@@ -45,6 +58,19 @@ function SiteHeader() {
             Menu
           </button>
           <nav id="lv-nav" className={`lv-nav${menuOpen ? ' lv-open' : ''}`} aria-label="Điều hướng chính">
+            <div className="lv-has-mega">
+              <a href="/#hero" onClick={() => setMenuOpen(false)}>
+                Giải pháp <span aria-hidden="true">▾</span>
+              </a>
+              <div className="lv-mega" role="group" aria-label="Giải pháp">
+                {SOLUTION_LINKS.map((link) => (
+                  <a key={link.label} href={link.href} onClick={() => setMenuOpen(false)}>
+                    <b>{link.label}</b>
+                    <span>{link.text}</span>
+                  </a>
+                ))}
+              </div>
+            </div>
             {NAV_LINKS.map((link) => (
               <a key={link.href} href={link.href} onClick={() => setMenuOpen(false)}>
                 {link.label}
@@ -84,6 +110,7 @@ function SiteHeader() {
         </div>
       </div>
     </header>
+    </>
   )
 }
 

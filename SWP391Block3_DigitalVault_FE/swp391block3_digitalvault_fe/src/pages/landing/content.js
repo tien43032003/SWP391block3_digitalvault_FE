@@ -1,23 +1,12 @@
 // Nội dung văn bản của landing page, tách khỏi component để dễ chỉnh sửa.
 // Quy ước: không đưa số liệu thống kê khi chưa có nguồn xác thực, và chỉ nêu tính năng BE đã có.
 
-// Ba bước chính hiện trong thẻ hồ sơ ở hero
-export const CHAPTERS = [
-  {
-    number: '01 / 03',
-    title: 'Lưu trữ',
-    text: 'Chủ sở hữu đưa tài sản và tài liệu vào két, rồi chỉ định người thực thi và người thụ hưởng.',
-  },
-  {
-    number: '02 / 03',
-    title: 'Xác minh',
-    text: 'Hồ sơ bàn giao do người thực thi nộp được người xác minh độc lập kiểm tra tính pháp lý.',
-  },
-  {
-    number: '03 / 03',
-    title: 'Bàn giao',
-    text: 'Người thụ hưởng xác thực bằng mã OTP, nhận tài sản và xác nhận đã nhận.',
-  },
+// Các bước hiện trong thẻ hồ sơ minh hoạ ở hero (trạng thái chỉ để minh hoạ, không phải dữ liệu thật)
+export const HERO_STEPS = [
+  { title: 'Chủ sở hữu lập di nguyện', text: 'Két, tài sản và người thừa kế', status: 'Hoàn tất', state: 'done' },
+  { title: 'Người thực thi gửi hồ sơ', text: 'Kèm giấy tờ chứng minh', status: 'Hoàn tất', state: 'done' },
+  { title: 'Người xác minh thẩm định', text: 'Kiểm tra tính hợp lệ', status: 'Đang xử lý', state: 'now' },
+  { title: 'Mở quyền cho người thừa kế', text: 'Chỉ sau khi được duyệt', status: 'Chờ', state: 'wait' },
 ]
 
 export const PROBLEMS = [

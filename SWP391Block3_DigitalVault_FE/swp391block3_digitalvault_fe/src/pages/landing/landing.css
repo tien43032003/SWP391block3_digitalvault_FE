@@ -161,6 +161,26 @@ body:has(.lv-page) {
   padding-bottom: 2px;
 }
 
+/* Thanh tiện ích phía trên header (cuộn đi, header mới là phần dính) */
+.lv-util {
+  background: #0e1114;
+  color: #aab0b6;
+  font-size: 12.5px;
+}
+.lv-util-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 36px;
+}
+.lv-util nav {
+  display: flex;
+  gap: 22px;
+}
+.lv-util a:hover {
+  color: #ffffff;
+}
+
 /* Header dính đầu trang, nền sáng mờ */
 .lv-header {
   position: sticky;
@@ -207,6 +227,54 @@ body:has(.lv-page) {
 .lv-nav a:hover {
   color: var(--lv-ink);
   border-color: var(--lv-ink);
+}
+/* Menu xổ "Giải pháp": mở khi rê chuột hoặc khi có phần tử bên trong nhận tiêu điểm bàn phím */
+.lv-has-mega {
+  position: relative;
+}
+.lv-mega {
+  position: absolute;
+  left: -28px;
+  top: 100%;
+  width: 640px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 18px;
+  padding: 20px;
+  background: var(--lv-paper);
+  border: 1px solid var(--lv-line);
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.3);
+  opacity: 0;
+  visibility: hidden;
+  transform: perspective(900px) rotateX(-8deg) translateY(8px);
+  transform-origin: 50% 0;
+  transition: opacity 0.25s, transform 0.25s, visibility 0.25s;
+}
+.lv-has-mega:hover .lv-mega,
+.lv-has-mega:focus-within .lv-mega {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+.lv-mega a {
+  display: block;
+  padding: 14px 12px;
+  border-bottom: 0;
+}
+.lv-mega a:hover {
+  background: var(--lv-bg);
+}
+.lv-mega b {
+  display: block;
+  font-family: var(--lv-serif);
+  font-weight: 400;
+  font-size: 18px;
+  color: var(--lv-ink);
+}
+.lv-mega span {
+  font-size: 13px;
+  color: var(--lv-mute);
+  font-weight: 400;
 }
 .lv-logo {
   font-weight: 700;
@@ -345,7 +413,7 @@ body:has(.lv-page) {
 }
 .lv-dossier-list li {
   display: grid;
-  grid-template-columns: 34px 1fr;
+  grid-template-columns: 34px 1fr auto;
   gap: 14px;
   padding: 20px 0;
   border-bottom: 1px solid var(--lv-line);
@@ -362,6 +430,24 @@ body:has(.lv-page) {
   display: grid;
   place-items: center;
   font-size: 12px;
+  font-weight: 600;
+}
+.lv-step-done .lv-dot {
+  background: var(--lv-ink);
+  color: var(--lv-bg);
+}
+.lv-step-now .lv-dot {
+  border-color: var(--lv-gold);
+  color: var(--lv-gold);
+}
+.lv-status {
+  font-size: 12px;
+  color: var(--lv-mute);
+  white-space: nowrap;
+  padding-top: 4px;
+}
+.lv-step-now .lv-status {
+  color: var(--lv-gold);
   font-weight: 600;
 }
 .lv-dossier-list h3 {
@@ -697,6 +783,21 @@ body:has(.lv-page) {
   font-size: 14.5px;
   color: var(--lv-ink2);
 }
+.lv-fcta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 30px;
+  flex-wrap: wrap;
+  padding-bottom: 60px;
+  margin-bottom: 60px;
+  border-bottom: 1px solid var(--lv-line);
+}
+.lv-fcta h3 {
+  max-width: 520px;
+  font-size: 34px;
+  line-height: 1.2;
+}
 .lv-fgrid {
   display: grid;
   grid-template-columns: 1.5fr repeat(4, 1fr);
@@ -853,6 +954,13 @@ body:has(.lv-page) {
   .lv-menu-btn {
     display: block;
   }
+  .lv-mega,
+  .lv-has-mega a span[aria-hidden] {
+    display: none;
+  }
+  .lv-util nav {
+    display: none;
+  }
   .lv-acts .lv-ghost,
   .lv-user {
     display: none;
@@ -880,6 +988,9 @@ body:has(.lv-page) {
   }
   .lv-hero {
     padding: 56px 0 80px;
+  }
+  .lv-fcta h3 {
+    font-size: 28px;
   }
   .lv-problem,
   .lv-roles,

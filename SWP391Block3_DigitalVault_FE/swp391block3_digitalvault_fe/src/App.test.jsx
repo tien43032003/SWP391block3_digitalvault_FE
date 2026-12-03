@@ -49,7 +49,7 @@ describe('App', () => {
       </MemoryRouter>,
     )
 
-    expect(screen.getByRole('heading', { level: 1, name: /di sản số của bạn/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: /lưu giữ hôm nay/i })).toBeInTheDocument()
     expect(screen.getAllByRole('link', { name: /legacyvault/i }).length).toBeGreaterThan(0)
   })
 

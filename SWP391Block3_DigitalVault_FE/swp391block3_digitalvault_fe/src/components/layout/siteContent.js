@@ -2,11 +2,25 @@
 // Liên kết neo viết dạng "/#id" để vẫn đúng khi đang ở trang khác (đăng nhập, đăng ký...)
 
 export const NAV_LINKS = [
-  { label: 'Cách hoạt động', href: '/#hero' },
-  { label: 'Vai trò', href: '/#roles' },
   { label: 'Quy trình', href: '/#lifecycle' },
+  { label: 'Vai trò', href: '/#roles' },
   { label: 'Hỏi đáp', href: '/#faq' },
 ]
+
+// Menu xổ "Giải pháp" ở header: mỗi mục trỏ tới phần tương ứng của trang chủ
+export const SOLUTION_LINKS = [
+  { label: 'Két số', text: 'Gom tài sản theo mục đích', href: '/#hero' },
+  { label: 'Người thừa kế', text: 'Chỉ định và phân quyền', href: '/#roles' },
+  { label: 'Bàn giao có kiểm soát', text: 'Xác minh nhiều lớp', href: '/#lifecycle' },
+  { label: 'Nhật ký hoạt động', text: 'Theo dõi mọi thao tác', href: '/#audit' },
+]
+
+export const UTILITY_LINKS = [
+  { label: 'Hỗ trợ', href: '/#faq' },
+  { label: 'Bảo mật', href: '/#audit' },
+]
+
+export const TAGLINE = 'Nền tảng lưu trữ và bàn giao tài sản số'
 
 export const FOOTER_COLUMNS = [
   {
