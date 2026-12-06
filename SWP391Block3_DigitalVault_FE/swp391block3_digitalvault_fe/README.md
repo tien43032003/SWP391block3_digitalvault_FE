@@ -1,16 +1,15 @@
-# React + Vite
+# LegacyVault Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Chạy FE bằng Node.js 24.15+ trong thư mục chứa package.json.
 
-Currently, two official plugins are available:
+    npm install
+    npm run dev
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Vite phục vụ FE tại http://localhost:53499 và chuyển tiếp /api đến BE. Mặc định proxy trỏ vào http://localhost:5131. Để dùng BE được cung cấp cùng Swagger, đặt trong .env:
 
-## React Compiler
+    VITE_API_BASE_URL=/api
+    VITE_PROXY_TARGET=https://vault-owner-be.huydevops.id.vn
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Đăng nhập rồi chọn **Trang của tôi**. Nếu tài khoản có nhiều vai trò, dùng các nút chuyển khu vực ở đầu trang. Người thụ hưởng cần mã OTP riêng để mở hồ sơ và tài sản.
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Chạy kiểm tra bằng npm run lint, npm test và npm run build.

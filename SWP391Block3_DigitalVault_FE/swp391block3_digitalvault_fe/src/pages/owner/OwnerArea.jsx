@@ -1,22 +1,15 @@
-import { NavLink, Outlet } from 'react-router-dom'
-import { useLayoutContext } from '../../hooks/useLayoutContext'
-import './owner.css'
+import WorkspaceArea from '../../components/workspace/WorkspaceArea'
 
-// Khung khu vực Chủ sở hữu: thanh điều hướng con ở trên rồi tới trang con.
-// Header, footer và <main> do PublicLayout cấp; context của layout được chuyển tiếp xuống trang con
-function OwnerArea() {
-  const layoutContext = useLayoutContext()
+const LINKS = [
+  ['/owner/vaults', 'Két số'],
+  ['/owner/handovers', 'Hồ sơ bàn giao'],
+  ['/owner/proof-of-life', 'Xác nhận còn sống'],
+  ['/owner/notifications', 'Thông báo'],
+  ['/owner/plans', 'Gói dịch vụ'],
+  ['/owner/activity-log', 'Nhật ký'],
+  ['/owner/security', 'Bảo mật'],
+]
 
-  return (
-    <div className="lv-app">
-      <div className="lv-wrap">
-        <nav className="lv-subnav" aria-label="Khu vực Chủ sở hữu">
-          <NavLink to="/owner/vaults">Két số</NavLink>
-        </nav>
-        <Outlet context={layoutContext} />
-      </div>
-    </div>
-  )
+export default function OwnerArea() {
+  return <WorkspaceArea label="Khu vực Chủ sở hữu" links={LINKS} />
 }
-
-export default OwnerArea

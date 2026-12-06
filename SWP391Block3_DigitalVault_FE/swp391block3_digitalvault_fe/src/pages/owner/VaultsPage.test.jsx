@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -21,13 +22,13 @@ describe('VaultsPage', () => {
 
   it('render_WhileLoading_ShowsStatusMessage', () => {
     ownerApi.listVaults.mockImplementation(() => new Promise(() => {}))
-    render(<VaultsPage />)
+    render(<VaultsPage />, { wrapper: MemoryRouter })
 
     expect(screen.getByRole('status')).toHaveTextContent(/đang tải/i)
   })
 
   it('render_AfterLoad_ShowsHeadingAndEveryVaultWithStatus', async () => {
-    render(<VaultsPage />)
+    render(<VaultsPage />, { wrapper: MemoryRouter })
 
     expect(await screen.findByRole('heading', { level: 1, name: /két số của bạn/i })).toBeInTheDocument()
     expect(await screen.findByRole('heading', { name: 'Két gia đình' })).toBeInTheDocument()
@@ -37,7 +38,7 @@ describe('VaultsPage', () => {
   })
 
   it('render_ClosedVault_HasNoEditOrCloseActions', async () => {
-    render(<VaultsPage />)
+    render(<VaultsPage />, { wrapper: MemoryRouter })
     await screen.findByRole('heading', { name: 'Két cũ' })
 
     expect(within(item('Két cũ')).queryByRole('button', { name: /sửa/i })).not.toBeInTheDocument()
@@ -47,7 +48,7 @@ describe('VaultsPage', () => {
 
   it('render_NoVaults_ShowsEmptyStateWithCreateButton', async () => {
     ownerApi.listVaults.mockResolvedValue(page([]))
-    render(<VaultsPage />)
+    render(<VaultsPage />, { wrapper: MemoryRouter })
 
     expect(await screen.findByText(/chưa có két nào/i)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Tạo két mới' })).toBeInTheDocument()
@@ -55,7 +56,7 @@ describe('VaultsPage', () => {
 
   it('render_LoadFails_ShowsVietnameseErrorAndRetryReloads', async () => {
     ownerApi.listVaults.mockRejectedValueOnce(apiError(null)).mockResolvedValueOnce(page([active]))
-    render(<VaultsPage />)
+    render(<VaultsPage />, { wrapper: MemoryRouter })
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/không kết nối được/i)
     await userEvent.click(screen.getByRole('button', { name: 'Thử lại' }))
@@ -66,7 +67,7 @@ describe('VaultsPage', () => {
 
   describe('create', () => {
     it('createButton_Click_OpensFormWithNameAndDescriptionFields', async () => {
-      render(<VaultsPage />)
+      render(<VaultsPage />, { wrapper: MemoryRouter })
       await screen.findByRole('heading', { name: 'Két gia đình' })
 
       await userEvent.click(screen.getByRole('button', { name: 'Tạo két mới' }))
@@ -77,7 +78,7 @@ describe('VaultsPage', () => {
     })
 
     it('submit_EmptyName_ShowsErrorAndSkipsRequest', async () => {
-      render(<VaultsPage />)
+      render(<VaultsPage />, { wrapper: MemoryRouter })
       await screen.findByRole('heading', { name: 'Két gia đình' })
       await userEvent.click(screen.getByRole('button', { name: 'Tạo két mới' }))
 
@@ -90,7 +91,7 @@ describe('VaultsPage', () => {
 
     it('submit_ValidForm_CreatesVaultReloadsListAndShowsNotice', async () => {
       ownerApi.createVault.mockResolvedValue({ vaultId: 5, name: 'Két mới', description: null, status: 'Active' })
-      render(<VaultsPage />)
+      render(<VaultsPage />, { wrapper: MemoryRouter })
       await screen.findByRole('heading', { name: 'Két gia đình' })
       await userEvent.click(screen.getByRole('button', { name: 'Tạo két mới' }))
 
@@ -105,7 +106,7 @@ describe('VaultsPage', () => {
 
     it('submit_SubscriptionExpired_ShowsReadOnlyMessageAndKeepsForm', async () => {
       ownerApi.createVault.mockRejectedValue(apiError(403, 'SUBSCRIPTION_EXPIRED'))
-      render(<VaultsPage />)
+      render(<VaultsPage />, { wrapper: MemoryRouter })
       await screen.findByRole('heading', { name: 'Két gia đình' })
       await userEvent.click(screen.getByRole('button', { name: 'Tạo két mới' }))
 
@@ -120,7 +121,7 @@ describe('VaultsPage', () => {
     it('submit_Pending_DisablesButtonAndPreventsDoubleSubmit', async () => {
       let resolve
       ownerApi.createVault.mockImplementation(() => new Promise((r) => (resolve = r)))
-      render(<VaultsPage />)
+      render(<VaultsPage />, { wrapper: MemoryRouter })
       await screen.findByRole('heading', { name: 'Két gia đình' })
       await userEvent.click(screen.getByRole('button', { name: 'Tạo két mới' }))
       await userEvent.type(screen.getByLabelText('Tên két'), 'A')
@@ -134,7 +135,7 @@ describe('VaultsPage', () => {
     })
 
     it('cancelButton_Click_ClosesFormWithoutRequest', async () => {
-      render(<VaultsPage />)
+      render(<VaultsPage />, { wrapper: MemoryRouter })
       await screen.findByRole('heading', { name: 'Két gia đình' })
       await userEvent.click(screen.getByRole('button', { name: 'Tạo két mới' }))
 
@@ -147,7 +148,7 @@ describe('VaultsPage', () => {
 
   describe('edit', () => {
     it('editButton_Click_ShowsFormPrefilledWithCurrentValues', async () => {
-      render(<VaultsPage />)
+      render(<VaultsPage />, { wrapper: MemoryRouter })
       await screen.findByRole('heading', { name: 'Két gia đình' })
 
       await userEvent.click(within(item('Két gia đình')).getByRole('button', { name: /sửa/i }))
@@ -159,7 +160,7 @@ describe('VaultsPage', () => {
 
     it('submit_ChangedName_UpdatesVaultAndShowsNewNameInPlace', async () => {
       ownerApi.updateVault.mockResolvedValue({ ...active, name: 'Két đã đổi tên' })
-      render(<VaultsPage />)
+      render(<VaultsPage />, { wrapper: MemoryRouter })
       await screen.findByRole('heading', { name: 'Két gia đình' })
       await userEvent.click(within(item('Két gia đình')).getByRole('button', { name: /sửa/i }))
 
@@ -175,7 +176,7 @@ describe('VaultsPage', () => {
 
     it('submit_UpdateFails404_ShowsNotFoundMessage', async () => {
       ownerApi.updateVault.mockRejectedValue(apiError(404))
-      render(<VaultsPage />)
+      render(<VaultsPage />, { wrapper: MemoryRouter })
       await screen.findByRole('heading', { name: 'Két gia đình' })
       await userEvent.click(within(item('Két gia đình')).getByRole('button', { name: /sửa/i }))
 
@@ -187,7 +188,7 @@ describe('VaultsPage', () => {
 
   describe('close', () => {
     it('closeButton_Click_AsksForConfirmationBeforeCalling', async () => {
-      render(<VaultsPage />)
+      render(<VaultsPage />, { wrapper: MemoryRouter })
       await screen.findByRole('heading', { name: 'Két gia đình' })
 
       await userEvent.click(within(item('Két gia đình')).getByRole('button', { name: /đóng két/i }))
@@ -201,7 +202,7 @@ describe('VaultsPage', () => {
       ownerApi.listVaults
         .mockResolvedValueOnce(page([active, closed]))
         .mockResolvedValueOnce(page([{ ...active, status: 'Closed' }, closed]))
-      render(<VaultsPage />)
+      render(<VaultsPage />, { wrapper: MemoryRouter })
       await screen.findByRole('heading', { name: 'Két gia đình' })
       await userEvent.click(within(item('Két gia đình')).getByRole('button', { name: /đóng két/i }))
 
@@ -212,7 +213,7 @@ describe('VaultsPage', () => {
     })
 
     it('cancelButton_Click_KeepsVaultOpenWithoutRequest', async () => {
-      render(<VaultsPage />)
+      render(<VaultsPage />, { wrapper: MemoryRouter })
       await screen.findByRole('heading', { name: 'Két gia đình' })
       await userEvent.click(within(item('Két gia đình')).getByRole('button', { name: /đóng két/i }))
 
@@ -224,7 +225,7 @@ describe('VaultsPage', () => {
 
     it('confirmButton_CloseFails_ShowsErrorAndKeepsVaultActive', async () => {
       ownerApi.closeVault.mockRejectedValue(apiError(409))
-      render(<VaultsPage />)
+      render(<VaultsPage />, { wrapper: MemoryRouter })
       await screen.findByRole('heading', { name: 'Két gia đình' })
       await userEvent.click(within(item('Két gia đình')).getByRole('button', { name: /đóng két/i }))
 
@@ -239,7 +240,7 @@ describe('VaultsPage', () => {
     const fullPage = Array.from({ length: 20 }, (_, index) => ({ vaultId: 100 + index, name: `Két ${index}`, description: null, status: 'Active' }))
 
     it('nextButton_FewerItemsThanPageSize_IsDisabled', async () => {
-      render(<VaultsPage />)
+      render(<VaultsPage />, { wrapper: MemoryRouter })
       await screen.findByRole('heading', { name: 'Két gia đình' })
 
       expect(screen.getByRole('button', { name: 'Trang sau' })).toBeDisabled()
@@ -248,7 +249,7 @@ describe('VaultsPage', () => {
 
     it('nextButton_FullPage_LoadsNextPage', async () => {
       ownerApi.listVaults.mockResolvedValueOnce(page(fullPage)).mockResolvedValueOnce(page([active], 2))
-      render(<VaultsPage />)
+      render(<VaultsPage />, { wrapper: MemoryRouter })
       await screen.findByRole('heading', { name: 'Két 0' })
 
       await userEvent.click(screen.getByRole('button', { name: 'Trang sau' }))

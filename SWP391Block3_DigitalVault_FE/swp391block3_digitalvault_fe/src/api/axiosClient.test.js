@@ -110,6 +110,21 @@ describe('axiosClient', () => {
     })
   })
 
+  it('request_BeneficiaryDocumentReturnsExpiredOtpAsBlob_RequestsVerificationAgain', async () => {
+    const path = '/beneficiary/handovers/42/documents/2/content'
+    const detail = 'Verify beneficiary identity using OTP first.'
+    server.use(http.get(`${ORIGIN}/api${path}`, () => HttpResponse.json({ detail }, { status: 403 })))
+    const client = await loadClient()
+    const onOtpRequired = vi.fn()
+    window.addEventListener('lv:beneficiary-otp-required', onOtpRequired)
+    try {
+      await expect(client.get(path, { responseType: 'blob' })).rejects.toMatchObject({ status: 403, message: detail })
+      expect(onOtpRequired).toHaveBeenCalledTimes(1)
+    } finally {
+      window.removeEventListener('lv:beneficiary-otp-required', onOtpRequired)
+    }
+  })
+
   it('request_NetworkFails_RejectsWithConnectionMessage', async () => {
     server.use(http.get(`${ORIGIN}/api/ping`, () => HttpResponse.error()))
     const client = await loadClient()
