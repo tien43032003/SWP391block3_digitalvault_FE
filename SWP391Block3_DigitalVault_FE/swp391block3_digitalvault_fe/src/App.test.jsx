@@ -36,13 +36,14 @@ describe('App Owner area', () => {
     expect(screen.getByRole('heading', { level: 1, name: /chào mừng bạn quay lại/i })).toBeInTheDocument()
   })
 
-  it('render_OwnerVaultsPathAsOwner_ShowsVaultsPageInsideOwnerAreaAndSharedLayout', async () => {
+  it('render_OwnerVaultsPathAsOwner_ShowsVaultsPageInsideOwnerAreaWithoutPublicLayout', async () => {
     renderAt('/owner/vaults', { isAuthenticated: true, user: { fullName: 'An', roles: ['Owner'] } })
 
     expect(await screen.findByRole('heading', { level: 1, name: /két số của bạn/i })).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: /khu vực chủ sở hữu/i })).toBeInTheDocument()
-    expect(screen.getByRole('banner')).toBeInTheDocument()
-    expect(screen.getByRole('contentinfo')).toBeInTheDocument()
+    // Khu Owner có khung riêng, không dùng header và footer của trang giới thiệu
+    expect(screen.queryByRole('banner')).not.toBeInTheDocument()
+    expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument()
   })
 
   it('render_OwnerAssetsPathAsOwner_ShowsAssetsPageInsideOwnerArea', async () => {
