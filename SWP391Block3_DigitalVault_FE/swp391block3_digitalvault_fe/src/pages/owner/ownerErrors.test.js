@@ -51,3 +51,11 @@ describe('ownerErrorMessage', () => {
     expect(message).not.toMatch(/operation/i)
   })
 })
+
+describe('ownerErrorMessage với lý do từ BE', () => {
+  it('ownerErrorMessage_Status503WithVietnameseDetail_ShowsDetail', () => {
+    const error = Object.assign(new Error('x'), { status: 503, response: { data: { detail: 'Hiện chưa có người thi hành phù hợp.' } } })
+
+    expect(ownerErrorMessage(error)).toBe('Hiện chưa có người thi hành phù hợp.')
+  })
+})

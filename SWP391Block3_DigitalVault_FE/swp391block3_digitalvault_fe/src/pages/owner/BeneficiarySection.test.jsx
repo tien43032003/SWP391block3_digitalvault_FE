@@ -108,6 +108,15 @@ describe('BeneficiarySection', () => {
     expect(screen.getByLabelText('Email người thụ hưởng')).toHaveValue('moi@example.com')
   })
 
+  it('assign_Conflict409WithVietnameseDetail_ShowsDetail', async () => {
+    ownerApi.assignBeneficiary.mockRejectedValue(Object.assign(new Error('x'), { status: 409, response: { data: { detail: 'Người này đã được gán cho tài sản.' } } }))
+    await renderSection()
+
+    await submitNew('b@example.com', '10')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Người này đã được gán cho tài sản.')
+  })
+
   it.each([
     [400, /chính mình/i],
     [409, /đã được gán.*bàn giao/i],

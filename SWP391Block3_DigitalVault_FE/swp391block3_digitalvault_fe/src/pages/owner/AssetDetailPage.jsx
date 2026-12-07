@@ -8,14 +8,14 @@ import AssetDocuments from './AssetDocuments'
 import AssetForm from './AssetForm'
 import BeneficiarySection from './BeneficiarySection'
 import { STATUS_LABELS } from './assetStatus'
-import { ownerErrorMessage } from './ownerErrors'
+import { ownerErrorMessage, vietnameseDetail } from './ownerErrors'
 import '../auth/auth.css'
 import './owner.css'
 import './catalog.css'
 
 // 409 khi sửa/thu hồi thường do két đang có hồ sơ bàn giao nên cần nói rõ hơn thông báo chung
 const changeErrorMessage = (error) =>
-  error?.status === 409
+  error?.status === 409 && !vietnameseDetail(error)
     ? 'Không thể thay đổi. Két có thể đang có hồ sơ bàn giao, hoặc dữ liệu vừa đổi ở nơi khác. Hãy tải lại rồi thử lại.'
     : ownerErrorMessage(error)
 
