@@ -40,16 +40,16 @@ describe('Luồng hồ sơ trong giao diện mới', () => {
     ownerApi.getVault.mockResolvedValue(vault)
     ownerApi.listAssets.mockResolvedValue(page([]))
     ownerApi.createAsset.mockResolvedValue({ assetId: 19 })
-    renderPortal('/owner/vaults/8', ['Owner'])
+    renderPortal('/owner/vaults', ['Owner'])
 
     const user = userEvent.setup()
-    await user.click(await screen.findByRole('button', { name: 'Thêm tài sản' }))
+    await user.click(await screen.findByRole('button', { name: 'Thêm tài sản mới' }))
     await user.type(screen.getByLabelText('Tên tài sản'), 'Tài liệu gia đình')
     await user.type(screen.getByLabelText(/Loại tài sản/), 'Document')
     await user.click(screen.getByRole('button', { name: 'Lưu tài sản' }))
 
     expect(await screen.findByText('Đã thêm tài sản "Tài liệu gia đình".')).toBeInTheDocument()
-    expect(ownerApi.listAssets).toHaveBeenCalledWith({ vaultId: 8, page: 1, pageSize: 20 })
+    expect(ownerApi.listAssets).toHaveBeenCalledWith({ vaultId: 8, page: 1, pageSize: 100 })
     expect(ownerApi.createAsset).toHaveBeenCalledWith({
       vaultId: 8, name: 'Tài liệu gia đình', type: 'Document', description: null,
     })

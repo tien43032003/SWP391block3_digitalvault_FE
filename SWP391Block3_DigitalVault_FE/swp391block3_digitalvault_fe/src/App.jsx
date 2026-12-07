@@ -21,14 +21,14 @@ import ExecutorAssignmentsPage from './pages/handovers/ExecutorAssignmentsPage'
 import HandoverDetailPage from './pages/handovers/HandoverDetailPage'
 import HandoverListPage from './pages/handovers/HandoverListPage'
 import LandingPage from './pages/landing/LandingPage'
+import AssetCatalogPage from './pages/owner/AssetCatalogPage'
 import AssetDetailPage from './pages/owner/AssetDetailPage'
-import AssetsPage from './pages/owner/AssetsPage'
 import BeneficiariesPage from './pages/owner/BeneficiariesPage'
 import LifeConfirmationPage from './pages/owner/LifeConfirmationPage'
 import OwnerAccountPage from './pages/owner/OwnerAccountPage'
 import OwnerArea from './pages/owner/OwnerArea'
-import VaultDetailPage from './pages/owner/VaultDetailPage'
-import VaultsPage from './pages/owner/VaultsPage'
+import CreateHandover from './pages/owner/CreateHandover'
+import ExecutorPage from './pages/owner/ExecutorPage'
 import PaymentReturnPage from './pages/payment/PaymentReturnPage'
 import PlansPage from './pages/payment/PlansPage'
 import TransactionsPage from './pages/payment/TransactionsPage'
@@ -65,15 +65,14 @@ export default function App() {
     <Routes>
       {/* Khu Chủ sở hữu có khung riêng, không nằm trong PublicLayout */}
       <Route path="/owner" element={<ProtectedRoute allowedRoles={['Owner']}><OwnerArea /></ProtectedRoute>}>
-        <Route index element={<Navigate to="vaults" replace />} />
-        <Route path="vaults" element={<VaultsPage />}>
-          <Route path=":vaultId" element={<VaultDetailPage />} />
-        </Route>
-        <Route path="assets" element={<AssetsPage />}>
-          <Route path=":assetId" element={<AssetDetailPage />} />
-        </Route>
+        <Route index element={<Navigate to="assets" replace />} />
+        {/* Đường dẫn két cũ chuyển về trang danh mục */}
+        <Route path="vaults/*" element={<Navigate to="/owner/assets" replace />} />
+        <Route path="assets" element={<AssetCatalogPage />} />
+        <Route path="assets/:assetId" element={<AssetDetailPage />} />
+        <Route path="executor" element={<ExecutorPage />} />
         <Route path="beneficiaries" element={<BeneficiariesPage />} />
-        <Route path="handovers" element={<HandoverListPage title="Hồ sơ bàn giao" kicker="Chủ sở hữu" path="/owner/handovers" detailBase="/owner/handovers" filter />} />
+        <Route path="handovers" element={<><HandoverListPage title="Hồ sơ bàn giao" kicker="Chủ sở hữu" path="/owner/handovers" detailBase="/owner/handovers" filter /><CreateHandover /></>} />
         <Route path="handovers/:requestId" element={<HandoverDetailPage role="Owner" />} />
         <Route path="proof-of-life" element={<LifeConfirmationPage />} />
         <Route path="notifications" element={<NotificationsPage />} />

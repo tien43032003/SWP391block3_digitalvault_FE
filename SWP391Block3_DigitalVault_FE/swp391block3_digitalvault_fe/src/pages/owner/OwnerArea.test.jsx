@@ -54,9 +54,9 @@ describe('OwnerArea', () => {
     renderArea()
 
     const links = {
-      'Két số': '/owner/vaults',
       'Danh mục tài sản số': '/owner/assets',
       'Người thụ hưởng': '/owner/beneficiaries',
+      'Người thi hành (Executor)': '/owner/executor',
       'Hồ sơ bàn giao': '/owner/handovers',
       'Gói dịch vụ': '/owner/plans',
       'Giao dịch': '/owner/transactions',
@@ -70,17 +70,11 @@ describe('OwnerArea', () => {
     }
   })
 
-  it('render_Always_ShowsExecutorItemDisabledAsComingSoon', () => {
-    renderArea()
-
-    expect(within(menu()).getByRole('button', { name: /người thi hành.*sắp có/i })).toBeDisabled()
-  })
-
   it('render_OnAssetsPage_MarksOnlyThatLinkAsCurrent', () => {
     renderArea('/owner/assets')
 
     expect(within(menu()).getByRole('link', { name: 'Danh mục tài sản số' })).toHaveAttribute('aria-current', 'page')
-    expect(within(menu()).getByRole('link', { name: 'Két số' })).not.toHaveAttribute('aria-current')
+    expect(within(menu()).getByRole('link', { name: 'Người thụ hưởng' })).not.toHaveAttribute('aria-current')
   })
 
   it('render_UnreadNotifications_ShowsUnreadCountBadge', async () => {

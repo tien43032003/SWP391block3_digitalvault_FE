@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useOutletContext, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import * as ownerApi from '../../api/ownerApi'
 import AssetDocuments from './AssetDocuments'
 import AssetForm from './AssetForm'
@@ -17,9 +17,6 @@ const changeErrorMessage = (error) =>
 
 // Chi tiết một tài sản: thông tin chung (sửa, thu hồi), người thụ hưởng và giấy tờ.
 function AssetDetail({ assetId }) {
-  // Có context nghĩa là đang nằm cạnh danh sách: tiêu đề hạ xuống h2 và báo danh sách tải lại khi đổi
-  const outlet = useOutletContext()
-  const Title = outlet ? 'h2' : 'h1'
   const [asset, setAsset] = useState(null)
   const [loadError, setLoadError] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
@@ -66,7 +63,6 @@ function AssetDetail({ assetId }) {
     try {
       const updated = await ownerApi.updateAsset(asset.assetId, { name, type, description })
       setAsset(updated)
-      outlet?.onAssetChanged()
     } catch (error) {
       setActionError(changeErrorMessage(error))
       return false
@@ -83,7 +79,6 @@ function AssetDetail({ assetId }) {
     try {
       await ownerApi.revokeAsset(asset.assetId)
       setAsset((current) => ({ ...current, status: 'Revoked' }))
-      outlet?.onAssetChanged()
       setNotice('Đã thu hồi tài sản.')
     } catch (error) {
       setActionError(changeErrorMessage(error))
@@ -128,7 +123,7 @@ function AssetDetail({ assetId }) {
       <div className="lv-page-head">
         <div>
           <p className="lv-kicker">{asset.type}</p>
-          <Title id="asset-title">{asset.name}</Title>
+          <h1 id="asset-title">{asset.name}</h1>
         </div>
         <span className={`lv-badge${asset.status === 'Active' ? ' lv-on' : ''}`}>
           {STATUS_LABELS[asset.status] ?? asset.status}

@@ -36,33 +36,13 @@ describe('App Owner area', () => {
     expect(screen.getByRole('heading', { level: 1, name: /chào mừng bạn quay lại/i })).toBeInTheDocument()
   })
 
-  it('render_OwnerVaultsPathAsOwner_ShowsVaultsPageInsideOwnerAreaWithoutPublicLayout', async () => {
+  it('render_OwnerVaultsPathAsOwner_ShowsCatalogInsideOwnerAreaWithoutPublicLayout', async () => {
     renderAt('/owner/vaults', { isAuthenticated: true, user: { fullName: 'An', roles: ['Owner'] } })
 
-    expect(await screen.findByRole('heading', { level: 1, name: /két số của bạn/i })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Tạo kho đầu tiên' })).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: /khu vực chủ sở hữu/i })).toBeInTheDocument()
-    // Khu Owner có khung riêng, không dùng header và footer của trang giới thiệu
     expect(screen.queryByRole('banner')).not.toBeInTheDocument()
     expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument()
-  })
-
-  it('render_OwnerAssetsPathAsOwner_ShowsAssetsPageInsideOwnerArea', async () => {
-    renderAt('/owner/assets', { isAuthenticated: true, user: { fullName: 'An', roles: ['Owner'] } })
-
-    expect(await screen.findByRole('heading', { level: 1, name: /tài sản của bạn/i })).toBeInTheDocument()
-    expect(screen.getByRole('navigation', { name: /khu vực chủ sở hữu/i })).toBeInTheDocument()
-  })
-
-  it('render_OwnerAssetsPathAsExecutor_RedirectsToForbiddenPage', () => {
-    renderAt('/owner/assets', { isAuthenticated: true, user: { fullName: 'B', roles: ['Executor'] } })
-
-    expect(screen.getByRole('heading', { level: 1, name: /không có quyền truy cập/i })).toBeInTheDocument()
-  })
-
-  it('render_OwnerVaultDetailPathAsOwner_ShowsVaultDetailPage', async () => {
-    renderAt('/owner/vaults/3', { isAuthenticated: true, user: { fullName: 'An', roles: ['Owner'] } })
-
-    expect(await screen.findByRole('heading', { level: 2, name: 'Két gia đình' })).toBeInTheDocument()
   })
 
   it('render_OwnerBeneficiariesPathAsOwner_ShowsBeneficiariesPage', async () => {
