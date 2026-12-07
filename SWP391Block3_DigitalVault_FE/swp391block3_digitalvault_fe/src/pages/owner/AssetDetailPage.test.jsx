@@ -152,6 +152,15 @@ describe('AssetDetailPage', () => {
       expect(screen.getByRole('status')).toHaveTextContent('Đã lưu tài sản')
     })
 
+    it('submit_Conflict409WithVietnameseDetail_ShowsDetail', async () => {
+      ownerApi.updateAsset.mockRejectedValue(Object.assign(new Error('x'), { status: 409, response: { data: { detail: 'Tài sản không còn hoạt động.' } } }))
+      const form = await openEdit()
+
+      await userEvent.click(within(form).getByRole('button', { name: 'Lưu' }))
+
+      expect(await screen.findByRole('alert')).toHaveTextContent('Tài sản không còn hoạt động.')
+    })
+
     it('submit_Conflict409_ExplainsHandoverLockAndKeepsForm', async () => {
       ownerApi.updateAsset.mockRejectedValue(apiError(409))
       const form = await openEdit()

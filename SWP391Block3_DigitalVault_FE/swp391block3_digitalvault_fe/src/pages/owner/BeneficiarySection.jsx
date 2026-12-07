@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from 'react'
 import * as ownerApi from '../../api/ownerApi'
-import { ownerErrorMessage } from './ownerErrors'
+import { ownerErrorMessage, vietnameseDetail } from './ownerErrors'
 import { parseAllocation, validateAllocation, validateBeneficiary } from './ownerValidation'
 
 // Làm tròn 2 chữ số để cộng số thập phân không ra 39.99999
@@ -14,7 +14,7 @@ function allocationErrorMessage(error, assigning) {
   if (assigning && error?.status === 400) {
     return 'Không gán được: bạn không thể chỉ định chính mình. Kiểm tra lại email và tỷ lệ.'
   }
-  if (error?.status === 409) {
+  if (error?.status === 409 && !vietnameseDetail(error)) {
     return 'Không thực hiện được: người này đã được gán, tổng tỷ lệ vượt 100%, hoặc két đang có hồ sơ bàn giao.'
   }
   return ownerErrorMessage(error)
