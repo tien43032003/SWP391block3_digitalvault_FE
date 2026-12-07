@@ -46,14 +46,21 @@ describe('OwnerArea', () => {
     expect(screen.getByRole('link', { name: 'Người thụ hưởng' })).toHaveAttribute('href', '/owner/beneficiaries')
   })
 
-  it('render_Always_ListsUpcomingFeaturesAsNotClickable', () => {
+  it('render_Always_ListsEveryOwnerFeatureAsLink', () => {
     renderArea()
 
-    for (const name of ['Giấy tờ', 'Người thực thi', 'Bàn giao', 'Xác nhận còn sống', 'Gói dịch vụ', 'Tài khoản']) {
-      expect(screen.getByText(name)).toBeInTheDocument()
-      expect(screen.queryByRole('link', { name: new RegExp(name) })).not.toBeInTheDocument()
+    const links = {
+      'Hồ sơ bàn giao': '/owner/handovers',
+      'Xác nhận còn sống': '/owner/proof-of-life',
+      'Thông báo': '/owner/notifications',
+      'Gói dịch vụ': '/owner/plans',
+      'Giao dịch': '/owner/transactions',
+      'Nhật ký': '/owner/activity-log',
+      'Bảo mật': '/owner/security',
     }
-    expect(screen.getAllByText('Sắp có')).toHaveLength(6)
+    for (const [name, href] of Object.entries(links)) {
+      expect(screen.getByRole('link', { name })).toHaveAttribute('href', href)
+    }
   })
 
   it('render_OnVaultsPage_MarksVaultsLinkAsCurrent', () => {

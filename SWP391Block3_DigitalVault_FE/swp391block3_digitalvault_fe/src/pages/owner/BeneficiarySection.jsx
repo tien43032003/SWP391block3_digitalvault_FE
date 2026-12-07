@@ -127,7 +127,7 @@ function EditRow({ item, max, onSubmit, onCancel }) {
 
 // Người thụ hưởng của một tài sản: tổng tỷ lệ, gán mới, sửa và thu hồi.
 // editable = false khi tài sản đã thu hồi (chỉ xem)
-function BeneficiarySection({ assetId, editable }) {
+function BeneficiarySection({ assetId, editable, onChanged }) {
   const [items, setItems] = useState(null)
   const [loadError, setLoadError] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
@@ -176,6 +176,7 @@ function BeneficiarySection({ assetId, editable }) {
     setMode({ type: 'view' })
     setNotice(message)
     reload()
+    onChanged?.()
     return true
   }
 

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useOutletContext, useParams } from 'react-router-dom'
 import * as ownerApi from '../../api/ownerApi'
+import AssetDocuments from './AssetDocuments'
 import AssetForm from './AssetForm'
 import BeneficiarySection from './BeneficiarySection'
 import { STATUS_LABELS } from './assetStatus'
@@ -14,8 +15,7 @@ const changeErrorMessage = (error) =>
     ? 'Không thể thay đổi. Két có thể đang có hồ sơ bàn giao, hoặc dữ liệu vừa đổi ở nơi khác. Hãy tải lại rồi thử lại.'
     : ownerErrorMessage(error)
 
-// Chi tiết một tài sản: thông tin chung (sửa, thu hồi) và danh sách tài liệu (chỉ xem).
-// Trạng thái chữ ký do BE xác minh khi tải tài liệu lên
+// Chi tiết một tài sản: thông tin chung (sửa, thu hồi), người thụ hưởng và giấy tờ.
 function AssetDetail({ assetId }) {
   // Có context nghĩa là đang nằm cạnh danh sách: tiêu đề hạ xuống h2 và báo danh sách tải lại khi đổi
   const outlet = useOutletContext()
@@ -27,6 +27,8 @@ function AssetDetail({ assetId }) {
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [actionError, setActionError] = useState('')
+  // Đổi phân bổ thì làm mới phần giấy tờ vì ô chọn người nhận phụ thuộc vào nó
+  const [allocationsVersion, setAllocationsVersion] = useState(0)
 
   useEffect(() => {
     let active = true
@@ -63,8 +65,7 @@ function AssetDetail({ assetId }) {
     setActionError('')
     try {
       const updated = await ownerApi.updateAsset(asset.assetId, { name, type, description })
-      // BE trả tài liệu thiếu trạng thái chữ ký nên giữ danh sách tài liệu đang có
-      setAsset((current) => ({ ...updated, documents: current.documents }))
+      setAsset(updated)
       outlet?.onAssetChanged()
     } catch (error) {
       setActionError(changeErrorMessage(error))
@@ -120,8 +121,6 @@ function AssetDetail({ assetId }) {
       </section>
     )
   }
-
-  const documents = asset.documents ?? []
 
   return (
     <section className="lv-owner-page" aria-labelledby="asset-title">
@@ -186,29 +185,17 @@ function AssetDetail({ assetId }) {
         </div>
       )}
 
-      <BeneficiarySection assetId={asset.assetId} editable={asset.status === 'Active'} />
+      <BeneficiarySection
+        assetId={asset.assetId}
+        editable={asset.status === 'Active'}
+        onChanged={() => setAllocationsVersion((value) => value + 1)}
+      />
 
-      <h2 className="lv-section-title">Tài liệu</h2>
-      {documents.length === 0 ? (
-        <p className="lv-empty">Tài sản này chưa có tài liệu nào.</p>
-      ) : (
-        <ul className="lv-doc-list" aria-label="Tài liệu">
-          {documents.map((doc) => (
-            <li key={doc.documentId} className="lv-doc-item">
-              <div>
-                <b>{doc.fileName}</b>
-                <span className="lv-doc-type">{doc.fileType}</span>
-              </div>
-              <div className="lv-doc-tags">
-                {doc.isEncrypted && <span className="lv-badge lv-on">Đã mã hoá</span>}
-                <span className={`lv-badge${doc.signatureValid ? ' lv-on' : ''}`}>
-                  {doc.signatureValid ? 'Chữ ký hợp lệ' : 'Chữ ký không hợp lệ'}
-                </span>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
+      <AssetDocuments
+        key={allocationsVersion}
+        path={'/owner/assets/' + asset.assetId}
+        editable={asset.status === 'Active'}
+      />
     </section>
   )
 }

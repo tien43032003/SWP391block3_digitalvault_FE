@@ -3,6 +3,8 @@ import { Link, useOutletContext, useParams } from 'react-router-dom'
 import * as ownerApi from '../../api/ownerApi'
 import AssetForm from './AssetForm'
 import AssetList from './AssetList'
+import VaultExecutor from './VaultExecutor'
+import VaultHandover from './VaultHandover'
 import { STATUS_LABELS } from './assetStatus'
 import { ownerErrorMessage } from './ownerErrors'
 import '../auth/auth.css'
@@ -132,6 +134,11 @@ function VaultDetail({ vaultId }) {
         </div>
       )}
       {creating && <AssetForm initial={{ vaultId }} onSubmit={handleCreate} onCancel={() => setCreating(false)} />}
+
+      <div className="lv-work-grid lv-vault-extra">
+        <VaultExecutor path={'/owner/vaults/' + vaultId} vaultId={vaultId} active={isActive} />
+        {isActive && <VaultHandover vaultId={vaultId} />}
+      </div>
 
       <h2 className="lv-section-title">Tài sản trong két</h2>
       {assets.length === 0 && page === 1 ? (

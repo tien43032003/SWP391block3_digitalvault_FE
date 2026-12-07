@@ -21,6 +21,14 @@ const renderPage = () =>
     </MemoryRouter>,
   )
 
+// Phần giấy tờ và người thi hành gọi API riêng
+vi.mock('../../api/workspaceApi', async (importOriginal) => ({
+  ...(await importOriginal()),
+  get: async () => ({ items: [] }),
+  getOptional: async () => null,
+  post: vi.fn(),
+}))
+
 describe('VaultDetailPage', () => {
   beforeEach(() => {
     vi.resetAllMocks()

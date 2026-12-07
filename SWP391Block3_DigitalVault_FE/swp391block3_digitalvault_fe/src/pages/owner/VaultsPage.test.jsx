@@ -1,7 +1,7 @@
+import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
 import * as ownerApi from '../../api/ownerApi'
 import VaultsPage from './VaultsPage'
 

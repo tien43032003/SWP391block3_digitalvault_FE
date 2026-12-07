@@ -35,6 +35,14 @@ const renderAt = (path) =>
 // Khung chi tiết là một region mang tên mục đang chọn (tiêu đề trong danh sách cũng là h2)
 const detail = (name) => screen.findByRole('region', { name })
 
+// Phần giấy tờ và người thi hành gọi API riêng
+vi.mock('../../api/workspaceApi', async (importOriginal) => ({
+  ...(await importOriginal()),
+  get: async () => ({ items: [] }),
+  getOptional: async () => null,
+  post: vi.fn(),
+}))
+
 describe('Owner list and detail side by side', () => {
   beforeEach(() => {
     vi.resetAllMocks()

@@ -12,6 +12,14 @@ vi.mock('./api/ownerApi', () => ({
   listAssets: vi.fn().mockResolvedValue({ page: 1, pageSize: 20, items: [] }),
 }))
 
+// Phần giấy tờ và người thi hành gọi API riêng
+vi.mock('./api/workspaceApi', async (importOriginal) => ({
+  ...(await importOriginal()),
+  get: async () => ({ items: [] }),
+  getOptional: async () => null,
+  post: vi.fn(),
+}))
+
 describe('App Owner area', () => {
   const renderAt = (path, auth) =>
     render(

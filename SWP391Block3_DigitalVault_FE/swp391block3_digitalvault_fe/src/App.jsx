@@ -1,6 +1,11 @@
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import ProtectedRoute from './components/ProtectedRoute'
 import PublicLayout from './components/layout/PublicLayout'
+import WorkspaceArea from './components/workspace/WorkspaceArea'
+import AdminPlansPage from './pages/admin/AdminPlansPage'
+import AdminSecurityPage from './pages/admin/AdminSecurityPage'
+import AdminSubscriptionsPage from './pages/admin/AdminSubscriptionsPage'
+import AdminUsersPage from './pages/admin/AdminUsersPage'
 import ForgotPasswordPage from './pages/auth/ForgotPasswordPage'
 import GoogleCallbackPage from './pages/auth/GoogleCallbackPage'
 import GoogleOtpPage from './pages/auth/GoogleOtpPage'
@@ -9,18 +14,53 @@ import RegisterPage from './pages/auth/RegisterPage'
 import RegisterVerifyPage from './pages/auth/RegisterVerifyPage'
 import ResetPasswordPage from './pages/auth/ResetPasswordPage'
 import TwoFactorPage from './pages/auth/TwoFactorPage'
+import BeneficiaryGate from './pages/beneficiary/BeneficiaryGate'
+import { BeneficiaryHandoverPage, BeneficiaryListPage, InheritedAssetPage } from './pages/beneficiary/BeneficiaryPages'
 import ForbiddenPage from './pages/errors/ForbiddenPage'
+import ExecutorAssignmentsPage from './pages/handovers/ExecutorAssignmentsPage'
+import HandoverDetailPage from './pages/handovers/HandoverDetailPage'
+import HandoverListPage from './pages/handovers/HandoverListPage'
 import LandingPage from './pages/landing/LandingPage'
-import OwnerArea from './pages/owner/OwnerArea'
 import AssetDetailPage from './pages/owner/AssetDetailPage'
 import AssetsPage from './pages/owner/AssetsPage'
 import BeneficiariesPage from './pages/owner/BeneficiariesPage'
+import LifeConfirmationPage from './pages/owner/LifeConfirmationPage'
+import OwnerAccountPage from './pages/owner/OwnerAccountPage'
+import OwnerArea from './pages/owner/OwnerArea'
 import VaultDetailPage from './pages/owner/VaultDetailPage'
 import VaultsPage from './pages/owner/VaultsPage'
+import PaymentReturnPage from './pages/payment/PaymentReturnPage'
+import PlansPage from './pages/payment/PlansPage'
+import TransactionsPage from './pages/payment/TransactionsPage'
+import ActivityPage from './pages/workspace/ActivityPage'
+import NotificationsPage from './pages/workspace/NotificationsPage'
 
-// Component gốc: khai báo các route. Các trang công khai nằm trong PublicLayout (header + footer chung).
-// Khu vực theo vai trò nằm trong ProtectedRoute (chưa đăng nhập về /login, sai vai trò sang /403) và được thêm dần.
-function App() {
+const EXECUTOR_LINKS = [
+  ['/executor/handovers', 'Hồ sơ được giao'],
+  ['/executor/overview', 'Tổng quan hồ sơ'],
+  ['/executor/assignments', 'Két được phân công'],
+  ['/executor/notifications', 'Thông báo'],
+]
+const LEGAL_LINKS = [
+  ['/verifier/handovers', 'Hồ sơ thẩm định'],
+  ['/verifier/notifications', 'Thông báo'],
+]
+const BENEFICIARY_LINKS = [
+  ['/beneficiary/handovers', 'Hồ sơ thụ hưởng'],
+  ['/beneficiary/assets', 'Tài sản'],
+  ['/beneficiary/notifications', 'Thông báo'],
+]
+const ADMIN_LINKS = [
+  ['/admin/users', 'Người dùng'],
+  ['/admin/handovers', 'Hồ sơ bàn giao'],
+  ['/admin/plans', 'Gói dịch vụ'],
+  ['/admin/subscriptions', 'Đăng ký gói'],
+  ['/admin/transactions', 'Giao dịch'],
+  ['/admin/audit-logs', 'Nhật ký hệ thống'],
+  ['/admin/security', 'An ninh'],
+]
+
+export default function App() {
   return (
     <Routes>
       <Route element={<PublicLayout />}>
@@ -34,25 +74,75 @@ function App() {
         <Route path="/auth/google/callback" element={<GoogleCallbackPage />} />
         <Route path="/auth/google/otp" element={<GoogleOtpPage />} />
         <Route path="/403" element={<ForbiddenPage />} />
-        <Route
-          element={
-            <ProtectedRoute allowedRoles={['Owner']}>
-              <OwnerArea />
-            </ProtectedRoute>
-          }
-        >
-          <Route path="/owner/vaults" element={<VaultsPage />}>
+        <Route path="/payment/vnpay-return" element={<PaymentReturnPage />} />
+        <Route path="/payment-result" element={<PaymentReturnPage />} />
+
+        <Route path="/owner" element={<ProtectedRoute allowedRoles={['Owner']}><OwnerArea /></ProtectedRoute>}>
+          <Route index element={<Navigate to="vaults" replace />} />
+          <Route path="vaults" element={<VaultsPage />}>
             <Route path=":vaultId" element={<VaultDetailPage />} />
           </Route>
-          <Route path="/owner/assets" element={<AssetsPage />}>
+          <Route path="assets" element={<AssetsPage />}>
             <Route path=":assetId" element={<AssetDetailPage />} />
           </Route>
-          <Route path="/owner/beneficiaries" element={<BeneficiariesPage />} />
+          <Route path="beneficiaries" element={<BeneficiariesPage />} />
+          <Route path="handovers" element={<HandoverListPage title="Hồ sơ bàn giao" kicker="Chủ sở hữu" path="/owner/handovers" detailBase="/owner/handovers" filter />} />
+          <Route path="handovers/:requestId" element={<HandoverDetailPage role="Owner" />} />
+          <Route path="proof-of-life" element={<LifeConfirmationPage />} />
+          <Route path="notifications" element={<NotificationsPage />} />
+          <Route path="activity-log" element={<ActivityPage />} />
+          <Route path="security" element={<OwnerAccountPage />} />
+          <Route path="plans" element={<PlansPage />} />
+          <Route path="transactions" element={<TransactionsPage />} />
+        </Route>
+
+        <Route path="/executor" element={<ProtectedRoute allowedRoles={['Executor']}>
+          <WorkspaceArea label="Khu vực Người thi hành" links={EXECUTOR_LINKS} />
+        </ProtectedRoute>}>
+          <Route index element={<Navigate to="handovers" replace />} />
+          <Route path="handovers" element={<HandoverListPage title="Hồ sơ được giao" kicker="Người thi hành" path="/executor/handovers" detailBase="/executor/handovers" />} />
+          <Route path="handovers/:requestId" element={<HandoverDetailPage role="Executor" />} />
+          <Route path="overview" element={<HandoverListPage title="Tổng quan hồ sơ" kicker="Người thi hành" path="/executor/handovers/overview" detailBase="/executor/handovers" filter />} />
+          <Route path="assignments" element={<ExecutorAssignmentsPage />} />
+          <Route path="notifications" element={<NotificationsPage />} />
+        </Route>
+
+        <Route path="/verifier" element={<ProtectedRoute allowedRoles={['LegalVerifier']}>
+          <WorkspaceArea label="Khu vực Người thẩm định" links={LEGAL_LINKS} />
+        </ProtectedRoute>}>
+          <Route index element={<Navigate to="handovers" replace />} />
+          <Route path="handovers" element={<HandoverListPage title="Hồ sơ thẩm định" kicker="Người thẩm định" path="/legal/handovers" detailBase="/verifier/handovers" filter legalOnly />} />
+          <Route path="handovers/:requestId" element={<HandoverDetailPage role="LegalVerifier" />} />
+          <Route path="notifications" element={<NotificationsPage />} />
+        </Route>
+
+        <Route path="/beneficiary" element={<ProtectedRoute allowedRoles={['Beneficiary']}>
+          <WorkspaceArea label="Khu vực Người thụ hưởng" links={BENEFICIARY_LINKS} />
+        </ProtectedRoute>}>
+          <Route index element={<Navigate to="handovers" replace />} />
+          <Route element={<BeneficiaryGate />}>
+            <Route path="handovers" element={<BeneficiaryListPage />} />
+            <Route path="handovers/:handoverId" element={<BeneficiaryHandoverPage />} />
+            <Route path="assets" element={<BeneficiaryListPage assets />} />
+            <Route path="assets/:assetId" element={<InheritedAssetPage />} />
+          </Route>
+          <Route path="notifications" element={<NotificationsPage />} />
+        </Route>
+
+        <Route path="/admin" element={<ProtectedRoute allowedRoles={['Admin']}>
+          <WorkspaceArea label="Khu vực Quản trị" links={ADMIN_LINKS} />
+        </ProtectedRoute>}>
+          <Route index element={<Navigate to="users" replace />} />
+          <Route path="users" element={<AdminUsersPage />} />
+          <Route path="handovers" element={<HandoverListPage title="Hồ sơ bàn giao" kicker="Quản trị" path="/admin/handovers" filter />} />
+          <Route path="plans" element={<AdminPlansPage />} />
+          <Route path="subscriptions" element={<AdminSubscriptionsPage />} />
+          <Route path="transactions" element={<TransactionsPage admin />} />
+          <Route path="security" element={<AdminSecurityPage />} />
+          <Route path="audit-logs" element={<ActivityPage admin />} />
         </Route>
         <Route path="*" element={<p className="lv-wrap lv-notfound">Không tìm thấy trang.</p>} />
       </Route>
     </Routes>
   )
 }
-
-export default App

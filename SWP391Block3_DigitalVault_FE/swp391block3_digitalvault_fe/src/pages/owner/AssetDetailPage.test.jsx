@@ -3,9 +3,16 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import * as ownerApi from '../../api/ownerApi'
+import * as workspaceApi from '../../api/workspaceApi'
 import AssetDetailPage from './AssetDetailPage'
 
 vi.mock('../../api/ownerApi')
+vi.mock('../../api/workspaceApi', async (importOriginal) => ({
+  ...(await importOriginal()),
+  get: vi.fn().mockResolvedValue({ items: [] }),
+  getOptional: vi.fn().mockResolvedValue(null),
+  post: vi.fn(),
+}))
 
 const apiError = (status) => Object.assign(new Error('x'), { status, response: { data: {} } })
 const asset = {
@@ -33,6 +40,9 @@ describe('AssetDetailPage', () => {
   beforeEach(() => {
     vi.resetAllMocks()
     ownerApi.getAsset.mockResolvedValue(asset)
+    // Giấy tờ giờ tải từ endpoint riêng
+    workspaceApi.get.mockImplementation(async (path) => ({ items: path.endsWith('/documents') ? asset.documents : [] }))
+    workspaceApi.getOptional.mockResolvedValue(null)
     ownerApi.listAllocations.mockResolvedValue({ page: 1, pageSize: 100, items: [] })
   })
 
@@ -55,15 +65,21 @@ describe('AssetDetailPage', () => {
 
   it('render_WithDocuments_ListsEachWithEncryptionAndSignatureState', async () => {
     renderAt()
-    await screen.findByRole('heading', { level: 1, name: 'Sổ tiết kiệm' })
 
-    const items = within(screen.getByRole('list', { name: 'Tài liệu' })).getAllByRole('listitem')
-    expect(items).toHaveLength(2)
-    expect(within(items[0]).getByText('so.pdf')).toBeInTheDocument()
-    expect(within(items[0]).getByText('Đã mã hoá')).toBeInTheDocument()
-    expect(within(items[0]).getByText('Chữ ký hợp lệ')).toBeInTheDocument()
-    expect(within(items[1]).getByText('Chữ ký không hợp lệ')).toBeInTheDocument()
-    expect(within(items[1]).queryByText('Đã mã hoá')).not.toBeInTheDocument()
+    const first = (await screen.findByText('so.pdf')).closest('li')
+    const second = screen.getByText('anh.png').closest('li')
+    expect(first).toHaveTextContent('Đã mã hoá')
+    expect(first).toHaveTextContent('Chữ ký hợp lệ')
+    expect(second).toHaveTextContent('Chữ ký không hợp lệ')
+    expect(second).not.toHaveTextContent('Đã mã hoá')
+    expect(workspaceApi.get).toHaveBeenCalledWith('/owner/assets/7/documents', { page: 1, pageSize: 20 })
+  })
+
+  it('render_ActiveAsset_OffersUploadWithRequiredSignature', async () => {
+    renderAt()
+
+    expect(await screen.findByRole('form', { name: 'Tải giấy tờ lên' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Chữ ký rời (.sig)')).toBeRequired()
   })
 
   it('render_AfterLoad_ShowsBeneficiarySectionOfThisAsset', async () => {
@@ -74,10 +90,10 @@ describe('AssetDetailPage', () => {
   })
 
   it('render_NoDocuments_ShowsEmptyMessage', async () => {
-    ownerApi.getAsset.mockResolvedValue({ ...asset, documents: [] })
+    workspaceApi.get.mockResolvedValue({ items: [] })
     renderAt()
 
-    expect(await screen.findByText(/chưa có tài liệu nào/i)).toBeInTheDocument()
+    expect(await screen.findByText('Chưa có giấy tờ.')).toBeInTheDocument()
   })
 
   it('render_NotFound_ShowsVietnameseErrorAndBackLink', async () => {
@@ -105,8 +121,7 @@ describe('AssetDetailPage', () => {
       expect(within(form).queryByLabelText('Két chứa')).not.toBeInTheDocument()
     })
 
-    it('submit_ValidChange_SavesAndKeepsSignatureStateOfDocuments', async () => {
-      // BE trả tài liệu thiếu trạng thái chữ ký sau khi sửa
+    it('submit_ValidChange_SavesAndShowsNewName', async () => {
       ownerApi.updateAsset.mockResolvedValue({ ...asset, name: 'Sổ mới', documents: [] })
       const form = await openEdit()
 
@@ -116,7 +131,6 @@ describe('AssetDetailPage', () => {
 
       expect(ownerApi.updateAsset).toHaveBeenCalledWith(7, { name: 'Sổ mới', type: 'Bank', description: 'Vietcombank' })
       expect(await screen.findByRole('heading', { level: 1, name: 'Sổ mới' })).toBeInTheDocument()
-      expect(screen.getByText('Chữ ký hợp lệ')).toBeInTheDocument()
       expect(screen.getByRole('status')).toHaveTextContent('Đã lưu tài sản')
     })
 

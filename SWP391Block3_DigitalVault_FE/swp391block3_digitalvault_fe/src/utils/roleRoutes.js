@@ -1,11 +1,11 @@
 // Trang chủ theo vai trò, xếp theo thứ tự ưu tiên khi một người có nhiều vai trò.
 // Tên vai trò khớp với BE: Admin, Owner, Executor, Beneficiary, LegalVerifier
 const ROLE_HOMES = [
-  ['Admin', '/admin/users'],
-  ['LegalVerifier', '/verifier/handovers'],
-  ['Owner', '/owner/vaults'],
-  ['Executor', '/executor/handovers'],
-  ['Beneficiary', '/beneficiary/handovers'],
+  ['Admin', '/admin/users', 'Quản trị'],
+  ['LegalVerifier', '/verifier/handovers', 'Người thẩm định'],
+  ['Owner', '/owner/vaults', 'Chủ sở hữu'],
+  ['Executor', '/executor/handovers', 'Người thi hành'],
+  ['Beneficiary', '/beneficiary/handovers', 'Người thụ hưởng'],
 ]
 
 // Vai trò không có trong danh sách trên về trang gốc
@@ -15,6 +15,10 @@ export function homeForRoles(roles) {
     if (owned.includes(role)) return path
   }
   return '/'
+}
+
+export function workspacesForRoles(roles) {
+  return ROLE_HOMES.filter(([role]) => roles?.includes(role))
 }
 
 // Chỉ chấp nhận đường dẫn nội bộ để quay lại sau khi đăng nhập; loại URL ngoài và các trang đăng nhập (tránh vòng lặp)

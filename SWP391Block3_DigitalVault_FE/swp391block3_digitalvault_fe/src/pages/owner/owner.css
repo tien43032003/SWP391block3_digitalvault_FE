@@ -453,3 +453,14 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Sau khi gộp với main: bộ chuyển vai trò chiếm trọn hàng, menu trái không xuống cột */
+.lv-app .lv-shell .lv-work-roles {
+  grid-column: 1 / -1;
+}
+.lv-app .lv-shell .lv-subnav {
+  flex-wrap: nowrap;
+}
+.lv-app .lv-vault-extra {
+  margin-bottom: 32px;
+}

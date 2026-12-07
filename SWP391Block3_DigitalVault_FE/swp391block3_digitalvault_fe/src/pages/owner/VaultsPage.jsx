@@ -250,10 +250,11 @@ function VaultsPage() {
         <p className="lv-loading" role="status">
           <span className="lv-spinner" aria-hidden="true" /> Đang tải danh sách két...
         </p>
-      ) : vaults.length === 0 ? (
+      ) : vaults.length === 0 && page === 1 ? (
         <p className="lv-empty">Bạn chưa có két nào. Hãy tạo két đầu tiên để bắt đầu lưu trữ tài sản số.</p>
       ) : (
         <>
+          {vaults.length === 0 && <p className="lv-empty">Không có két trên trang này.</p>}
           <ul className="lv-vault-list" aria-label="Danh sách két">
             {vaults.map((vault) => {
               const isActive = vault.status === 'Active'
