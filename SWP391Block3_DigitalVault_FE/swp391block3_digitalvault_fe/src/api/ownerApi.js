@@ -25,3 +25,23 @@ export async function updateVault(vaultId, { name, description }) {
 export async function closeVault(vaultId) {
   await axiosClient.post(`/owner/vaults/${vaultId}/close`)
 }
+
+// Danh sách tài sản của tôi; truyền vaultId để chỉ lấy tài sản trong một két
+export async function listAssets({ vaultId, page = 1, pageSize = 20 } = {}) {
+  const params = { page, pageSize }
+  if (vaultId) params.vaultId = vaultId
+  const response = await axiosClient.get('/owner/assets', { params })
+  return response.data
+}
+
+// Chi tiết một tài sản kèm danh sách tài liệu, trả về AssetDto
+export async function getAsset(assetId) {
+  const response = await axiosClient.get(`/owner/assets/${assetId}`)
+  return response.data
+}
+
+// Tạo tài sản trong một két. BE từ chối trường lạ nên chỉ gửi đúng bốn trường
+export async function createAsset({ vaultId, name, type, description }) {
+  const response = await axiosClient.post('/owner/assets', { vaultId, name, type, description })
+  return response.data
+}

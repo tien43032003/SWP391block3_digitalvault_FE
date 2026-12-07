@@ -7,6 +7,7 @@ import { AuthContext } from './contexts/authContextValue'
 // Trang Owner gọi API nên thay bằng bản giả
 vi.mock('./api/ownerApi', () => ({
   listVaults: vi.fn().mockResolvedValue({ page: 1, pageSize: 20, items: [] }),
+  listAssets: vi.fn().mockResolvedValue({ page: 1, pageSize: 20, items: [] }),
 }))
 
 describe('App Owner area', () => {
@@ -32,6 +33,19 @@ describe('App Owner area', () => {
     expect(screen.getByRole('navigation', { name: /khu vực chủ sở hữu/i })).toBeInTheDocument()
     expect(screen.getByRole('banner')).toBeInTheDocument()
     expect(screen.getByRole('contentinfo')).toBeInTheDocument()
+  })
+
+  it('render_OwnerAssetsPathAsOwner_ShowsAssetsPageInsideOwnerArea', async () => {
+    renderAt('/owner/assets', { isAuthenticated: true, user: { fullName: 'An', roles: ['Owner'] } })
+
+    expect(await screen.findByRole('heading', { level: 1, name: /tài sản của bạn/i })).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: /khu vực chủ sở hữu/i })).toBeInTheDocument()
+  })
+
+  it('render_OwnerAssetsPathAsExecutor_RedirectsToForbiddenPage', () => {
+    renderAt('/owner/assets', { isAuthenticated: true, user: { fullName: 'B', roles: ['Executor'] } })
+
+    expect(screen.getByRole('heading', { level: 1, name: /không có quyền truy cập/i })).toBeInTheDocument()
   })
 
   it('render_OwnerVaultsPathAsExecutor_RedirectsToForbiddenPage', () => {

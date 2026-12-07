@@ -34,6 +34,12 @@ describe('OwnerArea', () => {
     expect(screen.getByRole('link', { name: 'Két số' })).toHaveAttribute('href', '/owner/vaults')
   })
 
+  it('render_Always_ShowsAssetsLinkToAssetsPage', () => {
+    renderArea()
+
+    expect(screen.getByRole('link', { name: 'Tài sản' })).toHaveAttribute('href', '/owner/assets')
+  })
+
   it('render_OnVaultsPage_MarksVaultsLinkAsCurrent', () => {
     renderArea('/owner/vaults')
 

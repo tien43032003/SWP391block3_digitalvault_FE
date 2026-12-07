@@ -12,6 +12,7 @@ function OwnerArea() {
       <div className="lv-wrap">
         <nav className="lv-subnav" aria-label="Khu vực Chủ sở hữu">
           <NavLink to="/owner/vaults">Két số</NavLink>
+          <NavLink to="/owner/assets">Tài sản</NavLink>
         </nav>
         <Outlet context={layoutContext} />
       </div>

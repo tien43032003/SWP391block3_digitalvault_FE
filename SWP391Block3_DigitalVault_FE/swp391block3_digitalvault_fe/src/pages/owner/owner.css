@@ -192,3 +192,103 @@
   width: 22px;
   height: 22px;
 }
+
+/* Ô chọn (select) dùng chung kiểu với ô nhập */
+.lv-app .lv-field select,
+.lv-app .lv-filter select {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: 2px;
+  border: 1px solid #b9bdc1;
+  background: var(--lv-field);
+  color: var(--lv-ink);
+  font: inherit;
+}
+.lv-app .lv-field select:focus-visible,
+.lv-app .lv-filter select:focus-visible {
+  outline: 2px solid var(--lv-ink);
+  outline-offset: 0;
+  border-color: var(--lv-ink);
+}
+.lv-app .lv-field select[aria-invalid='true'] {
+  border-color: var(--lv-danger);
+}
+.lv-app .lv-hint-text {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--lv-mute);
+}
+
+/* Bộ lọc theo két */
+.lv-app .lv-filter {
+  max-width: 320px;
+  margin: 0 0 24px;
+}
+.lv-app .lv-filter label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--lv-ink);
+}
+
+/* Tên tài sản là liên kết sang trang chi tiết */
+.lv-app .lv-vault-main h2 a {
+  color: var(--lv-ink);
+  border-bottom: 1px solid transparent;
+}
+.lv-app .lv-vault-main h2 a:hover {
+  border-bottom-color: var(--lv-ink);
+}
+.lv-app .lv-doc-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Trang chi tiết tài sản */
+.lv-app .lv-backlink {
+  display: inline-block;
+  margin-bottom: 20px;
+  font-size: 14px;
+  color: var(--lv-ink2);
+  border-bottom: 1px solid var(--lv-line);
+}
+.lv-app .lv-backlink:hover {
+  color: var(--lv-ink);
+  border-bottom-color: var(--lv-ink);
+}
+.lv-app .lv-asset-desc {
+  max-width: 70ch;
+  margin: 0 0 32px;
+  color: var(--lv-ink2);
+}
+.lv-app .lv-section-title {
+  margin: 0 0 16px;
+  font-size: 22px;
+}
+.lv-app .lv-doc-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--lv-line);
+}
+.lv-app .lv-doc-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--lv-line);
+}
+.lv-app .lv-doc-item b {
+  display: block;
+  font-weight: 600;
+  color: var(--lv-ink);
+}
+.lv-app .lv-doc-type {
+  font-size: 13px;
+  color: var(--lv-mute);
+}

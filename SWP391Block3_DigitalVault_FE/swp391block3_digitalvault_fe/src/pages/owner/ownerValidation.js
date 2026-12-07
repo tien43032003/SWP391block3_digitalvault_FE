@@ -13,3 +13,29 @@ export function validateVault({ name, description }) {
 
   return errors
 }
+
+const MAX_ASSET_NAME_LENGTH = 100
+const MAX_ASSET_TYPE_LENGTH = 50
+const MAX_ASSET_DESCRIPTION_LENGTH = 4000
+// BE lưu loại tài sản dạng varchar nên chỉ nhận ký tự ASCII in được
+const PRINTABLE_ASCII = /^[\x20-\x7E]+$/
+
+// Kiểm tra form tài sản (khớp BE: tên ≤100, loại ≤50 và chỉ ASCII, mô tả ≤4000, bắt buộc chọn két)
+export function validateAsset({ vaultId, name, type, description }) {
+  const errors = {}
+  const trimmedName = name.trim()
+  const trimmedType = type.trim()
+
+  if (!vaultId) errors.vaultId = 'Chọn két chứa tài sản'
+
+  if (!trimmedName) errors.name = 'Nhập tên tài sản'
+  else if (trimmedName.length > MAX_ASSET_NAME_LENGTH) errors.name = 'Tên tài sản tối đa 100 ký tự'
+
+  if (!trimmedType) errors.type = 'Nhập loại tài sản'
+  else if (trimmedType.length > MAX_ASSET_TYPE_LENGTH) errors.type = 'Loại tài sản tối đa 50 ký tự'
+  else if (!PRINTABLE_ASCII.test(trimmedType)) errors.type = 'Loại tài sản chỉ dùng chữ không dấu, số và ký hiệu thường'
+
+  if ((description ?? '').length > MAX_ASSET_DESCRIPTION_LENGTH) errors.description = 'Mô tả tối đa 4000 ký tự'
+
+  return errors
+}
