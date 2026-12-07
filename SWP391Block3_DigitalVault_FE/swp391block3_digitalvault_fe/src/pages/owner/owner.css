@@ -299,3 +299,33 @@
 .lv-app .lv-actions.lv-asset-actions .lv-btn {
   flex: 0 0 auto;
 }
+
+/* Người thụ hưởng: thanh tổng tỷ lệ và form sửa trong dòng */
+.lv-app .lv-beneficiaries {
+  margin-bottom: 40px;
+}
+.lv-app .lv-alloc-total {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: var(--lv-ink2);
+}
+.lv-app .lv-alloc-bar {
+  height: 6px;
+  margin-bottom: 20px;
+  background: var(--lv-line);
+}
+.lv-app .lv-alloc-bar span {
+  display: block;
+  height: 100%;
+  background: var(--lv-gold);
+}
+.lv-app .lv-alloc-edit {
+  width: 100%;
+  max-width: 360px;
+}
+.lv-app .lv-alloc-add {
+  margin: 20px 0 0;
+}
+.lv-app .lv-doc-item .lv-actions .lv-btn {
+  flex: 0 0 auto;
+}

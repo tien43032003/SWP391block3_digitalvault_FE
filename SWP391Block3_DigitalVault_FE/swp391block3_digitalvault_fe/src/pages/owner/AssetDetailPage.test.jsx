@@ -33,6 +33,7 @@ describe('AssetDetailPage', () => {
   beforeEach(() => {
     vi.resetAllMocks()
     ownerApi.getAsset.mockResolvedValue(asset)
+    ownerApi.listAllocations.mockResolvedValue({ page: 1, pageSize: 100, items: [] })
   })
 
   it('render_WhileLoading_ShowsStatusMessage', () => {
@@ -63,6 +64,13 @@ describe('AssetDetailPage', () => {
     expect(within(items[0]).getByText('Chữ ký hợp lệ')).toBeInTheDocument()
     expect(within(items[1]).getByText('Chữ ký không hợp lệ')).toBeInTheDocument()
     expect(within(items[1]).queryByText('Đã mã hoá')).not.toBeInTheDocument()
+  })
+
+  it('render_AfterLoad_ShowsBeneficiarySectionOfThisAsset', async () => {
+    renderAt()
+
+    expect(await screen.findByRole('heading', { name: 'Người thụ hưởng' })).toBeInTheDocument()
+    expect(ownerApi.listAllocations).toHaveBeenCalledWith(7)
   })
 
   it('render_NoDocuments_ShowsEmptyMessage', async () => {

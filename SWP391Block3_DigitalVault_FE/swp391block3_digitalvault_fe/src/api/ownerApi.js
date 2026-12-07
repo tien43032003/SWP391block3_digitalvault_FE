@@ -62,3 +62,32 @@ export async function updateAsset(assetId, { name, type, description }) {
 export async function revokeAsset(assetId) {
   await axiosClient.post(`/owner/assets/${assetId}/revoke`)
 }
+
+// Các phân bổ thụ hưởng của một tài sản (kể cả đã thu hồi); lấy tối đa 100 dòng để tính đúng tổng
+export async function listAllocations(assetId) {
+  const response = await axiosClient.get(`/owner/assets/${assetId}/allocations`, { params: { page: 1, pageSize: 100 } })
+  return response.data
+}
+
+// Gán người thụ hưởng bằng email. Email chưa có tài khoản thì BE gửi thư mời rồi trả 404
+export async function assignBeneficiary(assetId, { email, allocation }) {
+  const response = await axiosClient.post(`/owner/assets/${assetId}/beneficiaries`, { email, allocation })
+  return response.data
+}
+
+// Đổi tỷ lệ của một phân bổ
+export async function changeAllocation(assetId, assignmentId, allocation) {
+  const response = await axiosClient.put(`/owner/assets/${assetId}/allocations/${assignmentId}`, { allocation })
+  return response.data
+}
+
+// Thu hồi một phân bổ
+export async function revokeAllocation(assetId, assignmentId) {
+  await axiosClient.post(`/owner/assets/${assetId}/allocations/${assignmentId}/revoke`)
+}
+
+// Người thụ hưởng trên mọi tài sản của tôi
+export async function listBeneficiaries({ page = 1, pageSize = 20 } = {}) {
+  const response = await axiosClient.get('/owner/beneficiaries', { params: { page, pageSize } })
+  return response.data
+}

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import * as ownerApi from '../../api/ownerApi'
 import AssetForm from './AssetForm'
+import BeneficiarySection from './BeneficiarySection'
 import { STATUS_LABELS } from './assetStatus'
 import { ownerErrorMessage } from './ownerErrors'
 import '../auth/auth.css'
@@ -180,6 +181,8 @@ function AssetDetailPage() {
           </div>
         </div>
       )}
+
+      <BeneficiarySection assetId={asset.assetId} editable={asset.status === 'Active'} />
 
       <h2 className="lv-section-title">Tài liệu</h2>
       {documents.length === 0 ? (

@@ -8,6 +8,7 @@ import { AuthContext } from './contexts/authContextValue'
 vi.mock('./api/ownerApi', () => ({
   listVaults: vi.fn().mockResolvedValue({ page: 1, pageSize: 20, items: [] }),
   getVault: vi.fn().mockResolvedValue({ vaultId: 3, name: 'Két gia đình', description: null, status: 'Active' }),
+  listBeneficiaries: vi.fn().mockResolvedValue({ page: 1, pageSize: 20, items: [] }),
   listAssets: vi.fn().mockResolvedValue({ page: 1, pageSize: 20, items: [] }),
 }))
 
@@ -53,6 +54,12 @@ describe('App Owner area', () => {
     renderAt('/owner/vaults/3', { isAuthenticated: true, user: { fullName: 'An', roles: ['Owner'] } })
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Két gia đình' })).toBeInTheDocument()
+  })
+
+  it('render_OwnerBeneficiariesPathAsOwner_ShowsBeneficiariesPage', async () => {
+    renderAt('/owner/beneficiaries', { isAuthenticated: true, user: { fullName: 'An', roles: ['Owner'] } })
+
+    expect(await screen.findByRole('heading', { level: 1, name: /người thụ hưởng của bạn/i })).toBeInTheDocument()
   })
 
   it('render_OwnerVaultsPathAsExecutor_RedirectsToForbiddenPage', () => {

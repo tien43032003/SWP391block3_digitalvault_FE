@@ -14,6 +14,7 @@ import LandingPage from './pages/landing/LandingPage'
 import OwnerArea from './pages/owner/OwnerArea'
 import AssetDetailPage from './pages/owner/AssetDetailPage'
 import AssetsPage from './pages/owner/AssetsPage'
+import BeneficiariesPage from './pages/owner/BeneficiariesPage'
 import VaultDetailPage from './pages/owner/VaultDetailPage'
 import VaultsPage from './pages/owner/VaultsPage'
 
@@ -44,6 +45,7 @@ function App() {
           <Route path="/owner/vaults/:vaultId" element={<VaultDetailPage />} />
           <Route path="/owner/assets" element={<AssetsPage />} />
           <Route path="/owner/assets/:assetId" element={<AssetDetailPage />} />
+          <Route path="/owner/beneficiaries" element={<BeneficiariesPage />} />
         </Route>
         <Route path="*" element={<p className="lv-wrap lv-notfound">Không tìm thấy trang.</p>} />
       </Route>
