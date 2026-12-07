@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from 'react'
+import { Link } from 'react-router-dom'
 import * as ownerApi from '../../api/ownerApi'
 import { ownerErrorMessage } from './ownerErrors'
 import { validateVault } from './ownerValidation'
@@ -263,7 +264,9 @@ function VaultsPage() {
                   ) : (
                     <>
                       <div className="lv-vault-main">
-                        <h2>{vault.name}</h2>
+                        <h2>
+                          <Link to={`/owner/vaults/${vault.vaultId}`}>{vault.name}</Link>
+                        </h2>
                         {vault.description && <p>{vault.description}</p>}
                         <span className={`lv-badge${isActive ? ' lv-on' : ''}`}>
                           {STATUS_LABELS[vault.status] ?? vault.status}

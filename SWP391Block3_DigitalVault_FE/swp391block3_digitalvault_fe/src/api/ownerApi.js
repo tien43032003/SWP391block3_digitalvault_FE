@@ -45,3 +45,20 @@ export async function createAsset({ vaultId, name, type, description }) {
   const response = await axiosClient.post('/owner/assets', { vaultId, name, type, description })
   return response.data
 }
+
+// Chi tiết một két, trả về VaultDto
+export async function getVault(vaultId) {
+  const response = await axiosClient.get(`/owner/vaults/${vaultId}`)
+  return response.data
+}
+
+// Sửa tài sản (không đổi được két chứa). BE từ chối trường lạ nên chỉ gửi đúng ba trường
+export async function updateAsset(assetId, { name, type, description }) {
+  const response = await axiosClient.put(`/owner/assets/${assetId}`, { name, type, description })
+  return response.data
+}
+
+// Thu hồi tài sản (BE trả 204, dữ liệu vẫn được giữ)
+export async function revokeAsset(assetId) {
+  await axiosClient.post(`/owner/assets/${assetId}/revoke`)
+}

@@ -1,7 +1,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
-import { closeVault, createAsset, createVault, getAsset, listAssets, listVaults, updateVault } from './ownerApi'
+import { closeVault, createAsset, createVault, getAsset, getVault, listAssets, listVaults, revokeAsset, updateAsset, updateVault } from './ownerApi'
 
 // Origin của trang giả lập trong jsdom (khai báo ở vite.config.js)
 const ORIGIN = 'http://localhost:5000'
@@ -167,5 +167,46 @@ describe('ownerApi assets', () => {
 
     expect(body).toEqual({ vaultId: 3, name: 'Sổ tiết kiệm', type: 'Bank', description: '' })
     expect(result).toEqual(asset)
+  })
+})
+
+describe('ownerApi asset changes and vault detail', () => {
+  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
+  afterEach(() => server.resetHandlers())
+  afterAll(() => server.close())
+
+  it('getVault_WithId_ReturnsVaultDto', async () => {
+    server.use(http.get(`${ORIGIN}/api/owner/vaults/3`, () => HttpResponse.json(vault)))
+
+    expect(await getVault(3)).toEqual(vault)
+  })
+
+  it('updateAsset_AnyCall_PutsOnlyNameTypeDescription', async () => {
+    let body = null
+    server.use(
+      http.put(`${ORIGIN}/api/owner/assets/7`, async ({ request }) => {
+        body = await request.json()
+        return HttpResponse.json(asset)
+      }),
+    )
+
+    const result = await updateAsset(7, { vaultId: 3, name: 'A', type: 'Bank', description: null })
+
+    expect(body).toEqual({ name: 'A', type: 'Bank', description: null })
+    expect(result).toEqual(asset)
+  })
+
+  it('revokeAsset_AnyCall_PostsToRevokeEndpoint', async () => {
+    let called = false
+    server.use(
+      http.post(`${ORIGIN}/api/owner/assets/7/revoke`, () => {
+        called = true
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+
+    await revokeAsset(7)
+
+    expect(called).toBe(true)
   })
 })

@@ -292,3 +292,10 @@
   font-size: 13px;
   color: var(--lv-mute);
 }
+.lv-app .lv-asset-actions {
+  margin-bottom: 32px;
+}
+/* Ở trang chi tiết, nút giữ đúng bề rộng nội dung thay vì giãn hết hàng */
+.lv-app .lv-actions.lv-asset-actions .lv-btn {
+  flex: 0 0 auto;
+}

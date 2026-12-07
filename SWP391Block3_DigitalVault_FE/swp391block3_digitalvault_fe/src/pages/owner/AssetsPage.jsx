@@ -1,128 +1,13 @@
 import { useEffect, useId, useState } from 'react'
-import { Link } from 'react-router-dom'
 import * as ownerApi from '../../api/ownerApi'
 import { ownerErrorMessage } from './ownerErrors'
-import { validateAsset } from './ownerValidation'
+import AssetForm from './AssetForm'
+import AssetList from './AssetList'
 import '../auth/auth.css'
 import './owner.css'
 
 const PAGE_SIZE = 20
 const VAULT_PAGE_SIZE = 50
-
-const STATUS_LABELS = { Active: 'Đang hoạt động', Closed: 'Đã đóng' }
-
-// Form thêm tài sản. Chỉ cho chọn két đang hoạt động. Thành công thì cha đóng form; thất bại thì form mở lại cho bấm tiếp
-function AssetForm({ vaults, onSubmit, onCancel }) {
-  const id = useId()
-  const [vaultId, setVaultId] = useState('')
-  const [name, setName] = useState('')
-  const [type, setType] = useState('')
-  const [description, setDescription] = useState('')
-  const [errors, setErrors] = useState({})
-  const [submitting, setSubmitting] = useState(false)
-
-  const handleSubmit = async (event) => {
-    event.preventDefault()
-    if (submitting) return
-
-    const found = validateAsset({ vaultId, name, type, description })
-    setErrors(found)
-    if (Object.keys(found).length > 0) return
-
-    setSubmitting(true)
-    const ok = await onSubmit({
-      vaultId: Number(vaultId),
-      name: name.trim(),
-      type: type.trim(),
-      description: description.trim() || null,
-    })
-    if (!ok) setSubmitting(false)
-  }
-
-  const describedBy = (field) => (errors[field] ? `${id}-${field}-error` : undefined)
-  const fieldError = (field) =>
-    errors[field] && (
-      <p id={`${id}-${field}-error`} className="lv-field-error">
-        {errors[field]}
-      </p>
-    )
-
-  return (
-    <form className="lv-vault-form" aria-label="Thêm tài sản" onSubmit={handleSubmit} noValidate>
-      <div className="lv-field">
-        <label htmlFor={`${id}-vaultId`}>Két chứa</label>
-        <select
-          id={`${id}-vaultId`}
-          value={vaultId}
-          onChange={(event) => setVaultId(event.target.value)}
-          disabled={submitting}
-          aria-invalid={Boolean(errors.vaultId)}
-          aria-describedby={describedBy('vaultId')}
-        >
-          <option value="">Chọn két...</option>
-          {vaults.map((vault) => (
-            <option key={vault.vaultId} value={vault.vaultId}>
-              {vault.name}
-            </option>
-          ))}
-        </select>
-        {fieldError('vaultId')}
-      </div>
-      <div className="lv-field">
-        <label htmlFor={`${id}-name`}>Tên tài sản</label>
-        <input
-          id={`${id}-name`}
-          type="text"
-          maxLength={100}
-          autoFocus
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          readOnly={submitting}
-          aria-invalid={Boolean(errors.name)}
-          aria-describedby={describedBy('name')}
-        />
-        {fieldError('name')}
-      </div>
-      <div className="lv-field">
-        <label htmlFor={`${id}-type`}>Loại tài sản</label>
-        <input
-          id={`${id}-type`}
-          type="text"
-          maxLength={50}
-          value={type}
-          onChange={(event) => setType(event.target.value)}
-          readOnly={submitting}
-          aria-invalid={Boolean(errors.type)}
-          aria-describedby={describedBy('type')}
-        />
-        <p className="lv-hint-text">Ví dụ: Bank, Crypto, Insurance. Chỉ dùng chữ không dấu.</p>
-        {fieldError('type')}
-      </div>
-      <div className="lv-field">
-        <label htmlFor={`${id}-description`}>Mô tả</label>
-        <textarea
-          id={`${id}-description`}
-          rows={3}
-          maxLength={4000}
-          value={description}
-          onChange={(event) => setDescription(event.target.value)}
-          readOnly={submitting}
-          aria-invalid={Boolean(errors.description)}
-          aria-describedby={describedBy('description')}
-        />
-        {fieldError('description')}
-      </div>
-      <div className="lv-actions">
-        <button type="submit" className="lv-btn lv-gold" disabled={submitting} aria-busy={submitting}>
-          {submitting ? 'Đang lưu...' : 'Lưu tài sản'}
-        </button>
-        <button type="button" className="lv-btn lv-ghost" onClick={onCancel} disabled={submitting}>
-          Huỷ
-        </button>
-      </div>
-    </form>
-  )
-}
 
 // Danh sách tài sản của Chủ sở hữu: lọc theo két, phân trang, thêm tài sản mới.
 // Header, footer, <main> do PublicLayout cấp; thanh điều hướng con do OwnerArea cấp
@@ -264,24 +149,7 @@ function AssetsPage() {
         <p className="lv-empty">Chưa có tài sản nào. Hãy thêm tài sản đầu tiên vào một két.</p>
       ) : (
         <>
-          <ul className="lv-vault-list" aria-label="Danh sách tài sản">
-            {assets.map((asset) => (
-              <li key={asset.assetId} className="lv-vault-item">
-                <div className="lv-vault-main">
-                  <h2>
-                    <Link to={`/owner/assets/${asset.assetId}`}>{asset.name}</Link>
-                  </h2>
-                  {asset.description && <p>{asset.description}</p>}
-                  <div className="lv-doc-tags">
-                    <span className="lv-badge">{asset.type}</span>
-                    <span className={`lv-badge${asset.status === 'Active' ? ' lv-on' : ''}`}>
-                      {STATUS_LABELS[asset.status] ?? asset.status}
-                    </span>
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ul>
+          <AssetList assets={assets} />
           <div className="lv-pager">
             <button type="button" className="lv-btn lv-ghost" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
               Trang trước

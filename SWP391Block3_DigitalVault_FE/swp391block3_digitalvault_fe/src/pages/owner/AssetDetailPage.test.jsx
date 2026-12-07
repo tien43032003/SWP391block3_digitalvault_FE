@@ -80,6 +80,87 @@ describe('AssetDetailPage', () => {
     expect(screen.getByRole('link', { name: /quay lại danh sách/i })).toBeInTheDocument()
   })
 
+  describe('edit', () => {
+    const openEdit = async () => {
+      renderAt()
+      await screen.findByRole('heading', { level: 1, name: 'Sổ tiết kiệm' })
+      await userEvent.click(screen.getByRole('button', { name: 'Sửa' }))
+      return screen.getByRole('form', { name: 'Sửa tài sản' })
+    }
+
+    it('openEdit_Always_PrefillsCurrentValuesWithoutVaultSelect', async () => {
+      const form = await openEdit()
+
+      expect(within(form).getByLabelText('Tên tài sản')).toHaveValue('Sổ tiết kiệm')
+      expect(within(form).getByLabelText('Loại tài sản')).toHaveValue('Bank')
+      expect(within(form).getByLabelText('Mô tả')).toHaveValue('Vietcombank')
+      expect(within(form).queryByLabelText('Két chứa')).not.toBeInTheDocument()
+    })
+
+    it('submit_ValidChange_SavesAndKeepsSignatureStateOfDocuments', async () => {
+      // BE trả tài liệu thiếu trạng thái chữ ký sau khi sửa
+      ownerApi.updateAsset.mockResolvedValue({ ...asset, name: 'Sổ mới', documents: [] })
+      const form = await openEdit()
+
+      await userEvent.clear(within(form).getByLabelText('Tên tài sản'))
+      await userEvent.type(within(form).getByLabelText('Tên tài sản'), 'Sổ mới')
+      await userEvent.click(within(form).getByRole('button', { name: 'Lưu' }))
+
+      expect(ownerApi.updateAsset).toHaveBeenCalledWith(7, { name: 'Sổ mới', type: 'Bank', description: 'Vietcombank' })
+      expect(await screen.findByRole('heading', { level: 1, name: 'Sổ mới' })).toBeInTheDocument()
+      expect(screen.getByText('Chữ ký hợp lệ')).toBeInTheDocument()
+      expect(screen.getByRole('status')).toHaveTextContent('Đã lưu tài sản')
+    })
+
+    it('submit_Conflict409_ExplainsHandoverLockAndKeepsForm', async () => {
+      ownerApi.updateAsset.mockRejectedValue(apiError(409))
+      const form = await openEdit()
+
+      await userEvent.click(within(form).getByRole('button', { name: 'Lưu' }))
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(/hồ sơ bàn giao/i)
+      expect(form).toBeInTheDocument()
+    })
+  })
+
+  describe('revoke', () => {
+    const askRevoke = async () => {
+      renderAt()
+      await screen.findByRole('heading', { level: 1, name: 'Sổ tiết kiệm' })
+      await userEvent.click(screen.getByRole('button', { name: 'Thu hồi tài sản' }))
+    }
+
+    it('revoke_FirstClick_AsksForConfirmationOnly', async () => {
+      await askRevoke()
+
+      expect(screen.getByRole('group', { name: 'Xác nhận thu hồi' })).toBeInTheDocument()
+      expect(ownerApi.revokeAsset).not.toHaveBeenCalled()
+    })
+
+    it('revoke_Confirm_MarksRevokedAndHidesActions', async () => {
+      ownerApi.revokeAsset.mockResolvedValue()
+      await askRevoke()
+
+      await userEvent.click(screen.getByRole('button', { name: 'Xác nhận thu hồi' }))
+
+      expect(ownerApi.revokeAsset).toHaveBeenCalledWith(7)
+      expect(await screen.findByText('Đã thu hồi')).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Sửa' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Thu hồi tài sản' })).not.toBeInTheDocument()
+    })
+
+    it('revoke_SubscriptionExpired_ShowsReadOnlyMessage', async () => {
+      ownerApi.revokeAsset.mockRejectedValue(
+        Object.assign(new Error('x'), { status: 403, response: { data: { code: 'SUBSCRIPTION_EXPIRED' } } }),
+      )
+      await askRevoke()
+
+      await userEvent.click(screen.getByRole('button', { name: 'Xác nhận thu hồi' }))
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(/chỉ xem/i)
+    })
+  })
+
   it('render_LoadFails_RetryReloadsAsset', async () => {
     ownerApi.getAsset.mockRejectedValueOnce(apiError(null)).mockResolvedValueOnce(asset)
     renderAt()

@@ -14,6 +14,7 @@ import LandingPage from './pages/landing/LandingPage'
 import OwnerArea from './pages/owner/OwnerArea'
 import AssetDetailPage from './pages/owner/AssetDetailPage'
 import AssetsPage from './pages/owner/AssetsPage'
+import VaultDetailPage from './pages/owner/VaultDetailPage'
 import VaultsPage from './pages/owner/VaultsPage'
 
 // Component gốc: khai báo các route. Các trang công khai nằm trong PublicLayout (header + footer chung).
@@ -40,6 +41,7 @@ function App() {
           }
         >
           <Route path="/owner/vaults" element={<VaultsPage />} />
+          <Route path="/owner/vaults/:vaultId" element={<VaultDetailPage />} />
           <Route path="/owner/assets" element={<AssetsPage />} />
           <Route path="/owner/assets/:assetId" element={<AssetDetailPage />} />
         </Route>
