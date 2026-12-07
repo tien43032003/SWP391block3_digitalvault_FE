@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Navigate, NavLink, Outlet, useMatch } from 'react-router-dom'
 import * as ownerApi from '../../api/ownerApi'
 import { ownerErrorMessage } from './ownerErrors'
 import { validateVault } from './ownerValidation'
@@ -96,6 +96,9 @@ function VaultsPage() {
   const [closingBusy, setClosingBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [actionError, setActionError] = useState('')
+  const selected = useMatch('/owner/vaults/:vaultId')
+  // Tăng khi két được sửa hoặc đóng để khung chi tiết tải lại
+  const [detailVersion, setDetailVersion] = useState(0)
 
   // Tải danh sách mỗi khi đổi trang hoặc cần tải lại. Danh sách cũ vẫn hiện trong lúc tải để không nhấp nháy
   useEffect(() => {
@@ -155,6 +158,7 @@ function VaultsPage() {
       return false
     }
     setEditingId(null)
+    setDetailVersion((v) => v + 1)
     setNotice(`Đã lưu két "${values.name}".`)
     return true
   }
@@ -166,6 +170,7 @@ function VaultsPage() {
     try {
       await ownerApi.closeVault(vault.vaultId)
       setClosingId(null)
+      setDetailVersion((v) => v + 1)
       setNotice(`Đã đóng két "${vault.name}".`)
       reload()
     } catch (error) {
@@ -197,6 +202,8 @@ function VaultsPage() {
   }
 
   return (
+    <div className="lv-master">
+    {!selected && vaults?.length > 0 && <Navigate replace to={`/owner/vaults/${vaults[0].vaultId}`} />}
     <section className="lv-owner-page" aria-labelledby="vaults-title">
       <div className="lv-page-head">
         <div>
@@ -265,7 +272,9 @@ function VaultsPage() {
                   ) : (
                     <>
                       <div className="lv-vault-main">
-                        <h2><Link className="lv-work-link" to={'/owner/vaults/' + vault.vaultId}>{vault.name}</Link></h2>
+                        <h2>
+                          <NavLink to={`/owner/vaults/${vault.vaultId}`}>{vault.name}</NavLink>
+                        </h2>
                         {vault.description && <p>{vault.description}</p>}
                         <span className={`lv-badge${isActive ? ' lv-on' : ''}`}>
                           {STATUS_LABELS[vault.status] ?? vault.status}
@@ -332,6 +341,10 @@ function VaultsPage() {
         </>
       )}
     </section>
+    <div className="lv-detail" key={detailVersion}>
+      <Outlet context={{ embedded: true }} />
+    </div>
+    </div>
   )
 }
 

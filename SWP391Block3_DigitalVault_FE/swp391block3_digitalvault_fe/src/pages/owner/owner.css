@@ -192,3 +192,275 @@
   width: 22px;
   height: 22px;
 }
+
+/* Ô chọn (select) dùng chung kiểu với ô nhập */
+.lv-app .lv-field select,
+.lv-app .lv-filter select {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: 2px;
+  border: 1px solid #b9bdc1;
+  background: var(--lv-field);
+  color: var(--lv-ink);
+  font: inherit;
+}
+.lv-app .lv-field select:focus-visible,
+.lv-app .lv-filter select:focus-visible {
+  outline: 2px solid var(--lv-ink);
+  outline-offset: 0;
+  border-color: var(--lv-ink);
+}
+.lv-app .lv-field select[aria-invalid='true'] {
+  border-color: var(--lv-danger);
+}
+.lv-app .lv-hint-text {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--lv-mute);
+}
+
+/* Bộ lọc theo két */
+.lv-app .lv-filter {
+  max-width: 320px;
+  margin: 0 0 24px;
+}
+.lv-app .lv-filter label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--lv-ink);
+}
+
+/* Tên tài sản là liên kết sang trang chi tiết */
+.lv-app .lv-vault-main h2 a {
+  color: var(--lv-ink);
+  border-bottom: 1px solid transparent;
+}
+.lv-app .lv-vault-main h2 a:hover {
+  border-bottom-color: var(--lv-ink);
+}
+.lv-app .lv-doc-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Trang chi tiết tài sản */
+.lv-app .lv-backlink {
+  display: inline-block;
+  margin-bottom: 20px;
+  font-size: 14px;
+  color: var(--lv-ink2);
+  border-bottom: 1px solid var(--lv-line);
+}
+.lv-app .lv-backlink:hover {
+  color: var(--lv-ink);
+  border-bottom-color: var(--lv-ink);
+}
+.lv-app .lv-asset-desc {
+  max-width: 70ch;
+  margin: 0 0 32px;
+  color: var(--lv-ink2);
+}
+.lv-app .lv-section-title {
+  margin: 0 0 16px;
+  font-size: 22px;
+}
+.lv-app .lv-doc-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--lv-line);
+}
+.lv-app .lv-doc-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--lv-line);
+}
+.lv-app .lv-doc-item b {
+  display: block;
+  font-weight: 600;
+  color: var(--lv-ink);
+}
+.lv-app .lv-doc-type {
+  font-size: 13px;
+  color: var(--lv-mute);
+}
+.lv-app .lv-asset-actions {
+  margin-bottom: 32px;
+}
+/* Ở trang chi tiết, nút giữ đúng bề rộng nội dung thay vì giãn hết hàng */
+.lv-app .lv-actions.lv-asset-actions .lv-btn {
+  flex: 0 0 auto;
+}
+
+/* Người thụ hưởng: thanh tổng tỷ lệ và form sửa trong dòng */
+.lv-app .lv-beneficiaries {
+  margin-bottom: 40px;
+}
+.lv-app .lv-alloc-total {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: var(--lv-ink2);
+}
+.lv-app .lv-alloc-bar {
+  height: 6px;
+  margin-bottom: 20px;
+  background: var(--lv-line);
+}
+.lv-app .lv-alloc-bar span {
+  display: block;
+  height: 100%;
+  background: var(--lv-gold);
+}
+.lv-app .lv-alloc-edit {
+  width: 100%;
+  max-width: 360px;
+}
+.lv-app .lv-alloc-add {
+  margin: 20px 0 0;
+}
+.lv-app .lv-doc-item .lv-actions .lv-btn {
+  flex: 0 0 auto;
+}
+
+/* Bố cục mới: menu chức năng bên trái, nội dung bên phải */
+.lv-app .lv-wrap.lv-shell {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  align-items: start;
+  gap: 32px;
+  max-width: 1360px;
+}
+.lv-app .lv-shell .lv-subnav {
+  position: sticky;
+  top: 90px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  border: 0;
+  border-right: 1px solid var(--lv-line);
+  padding-right: 16px;
+}
+.lv-app .lv-shell .lv-subnav a,
+.lv-app .lv-shell .lv-soon {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-left: 3px solid transparent;
+  font-size: 14.5px;
+}
+.lv-app .lv-shell .lv-subnav a[aria-current='page'] {
+  border-left-color: var(--lv-gold);
+  background: var(--lv-paper);
+  font-weight: 600;
+}
+.lv-app .lv-soon {
+  color: var(--lv-mute);
+}
+.lv-app .lv-soon small {
+  font-size: 11px;
+}
+
+/* Danh sách và chi tiết nằm cạnh nhau */
+.lv-app .lv-master {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+  align-items: start;
+  gap: 32px;
+}
+.lv-app .lv-master .lv-vault-list {
+  grid-template-columns: 1fr;
+}
+.lv-app .lv-master .lv-vault-item:has(a[aria-current='page']) {
+  border-color: var(--lv-ink);
+}
+.lv-app .lv-detail {
+  min-width: 0;
+}
+.lv-app .lv-detail .lv-page-head h2 {
+  margin: 0;
+  font-size: 30px;
+}
+/* Có danh sách bên cạnh thì không cần liên kết quay lại */
+.lv-app .lv-detail .lv-backlink {
+  display: none;
+}
+
+@media (max-width: 1100px) {
+  .lv-app .lv-master {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 760px) {
+  .lv-app .lv-wrap.lv-shell {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .lv-app .lv-shell .lv-subnav {
+    position: static;
+    flex-direction: row;
+    overflow-x: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--lv-line);
+    padding: 0;
+    white-space: nowrap;
+  }
+  .lv-app .lv-shell .lv-subnav a,
+  .lv-app .lv-shell .lv-soon {
+    flex: none;
+    gap: 8px;
+  }
+}
+.lv-app .lv-wrap.lv-shell {
+  grid-template-columns: 240px minmax(0, 1fr);
+}
+.lv-app .lv-pager span {
+  white-space: nowrap;
+}
+.lv-app .lv-master .lv-pager {
+  gap: 10px;
+}
+/* Form gán người thụ hưởng nằm gọn trên một hàng khi đủ chỗ */
+.lv-app .lv-alloc-add .lv-vault-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0 16px;
+}
+.lv-app .lv-alloc-add .lv-field {
+  flex: 1 1 200px;
+}
+.lv-app .lv-alloc-add .lv-actions {
+  margin-top: 28px;
+}
+.lv-app .lv-alloc-add .lv-actions .lv-btn {
+  flex: 0 0 auto;
+}
+@media (max-width: 760px) {
+  .lv-app .lv-wrap.lv-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Sau khi gộp với main: bộ chuyển vai trò chiếm trọn hàng, menu trái không xuống cột */
+.lv-app .lv-shell .lv-work-roles {
+  grid-column: 1 / -1;
+}
+.lv-app .lv-shell .lv-subnav {
+  flex-wrap: nowrap;
+}
+.lv-app .lv-vault-extra {
+  margin-bottom: 32px;
+}

@@ -37,6 +37,12 @@ describe('VaultsPage', () => {
     expect(within(item('Két cũ')).getByText('Đã đóng')).toBeInTheDocument()
   })
 
+  it('render_AfterLoad_LinksVaultNameToDetailPage', async () => {
+    render(<VaultsPage />, { wrapper: MemoryRouter })
+
+    expect(await screen.findByRole('link', { name: 'Két gia đình' })).toHaveAttribute('href', '/owner/vaults/3')
+  })
+
   it('render_ClosedVault_HasNoEditOrCloseActions', async () => {
     render(<VaultsPage />, { wrapper: MemoryRouter })
     await screen.findByRole('heading', { name: 'Két cũ' })

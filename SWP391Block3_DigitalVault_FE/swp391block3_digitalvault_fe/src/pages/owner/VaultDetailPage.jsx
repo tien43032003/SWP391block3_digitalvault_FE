@@ -1,154 +1,175 @@
-import { useCallback, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
-import { get, getOptional, post, put } from '../../api/workspaceApi'
-import { ActionForm, Badge, DataState, Feedback, Field, Page, Pager } from '../../components/workspace/WorkspaceUi'
-import { useApiData } from '../../components/workspace/workspaceData'
-import { useWorkspaceAction, useWorkspaceData } from '../../hooks/useWorkspaceData'
+import { useEffect, useState } from 'react'
+import { Link, useOutletContext, useParams } from 'react-router-dom'
+import * as ownerApi from '../../api/ownerApi'
+import AssetForm from './AssetForm'
+import AssetList from './AssetList'
+import VaultExecutor from './VaultExecutor'
+import VaultHandover from './VaultHandover'
+import { STATUS_LABELS } from './assetStatus'
+import { ownerErrorMessage } from './ownerErrors'
+import '../auth/auth.css'
+import './owner.css'
 
-import AssetFields from './AssetFields'
-import { assetInput } from './assetInput'
+const PAGE_SIZE = 20
 
-function VaultAssets({ vault, path }) {
+// Chi tiết một két: thông tin két và các tài sản nằm trong két; két đang hoạt động thì thêm được tài sản
+function VaultDetail({ vaultId }) {
+  const Title = useOutletContext() ? 'h2' : 'h1'
+  const [vault, setVault] = useState(null)
+  const [assets, setAssets] = useState(null)
+  const [loadError, setLoadError] = useState('')
   const [page, setPage] = useState(1)
+  const [reloadKey, setReloadKey] = useState(0)
   const [creating, setCreating] = useState(false)
-  const query = useApiData(path + '/assets', page)
-  const action = useWorkspaceAction(() => {
-    setPage(1)
-    query.reload()
+  const [notice, setNotice] = useState('')
+  const [actionError, setActionError] = useState('')
+
+  useEffect(() => {
+    let active = true
+    Promise.all([ownerApi.getVault(vaultId), ownerApi.listAssets({ vaultId, page, pageSize: PAGE_SIZE })])
+      .then(([vaultResult, assetPage]) => {
+        if (!active) return
+        setVault(vaultResult)
+        setAssets(assetPage.items)
+        setLoadError('')
+      })
+      .catch((error) => {
+        if (!active) return
+        setVault(null)
+        setLoadError(ownerErrorMessage(error))
+      })
+    return () => {
+      active = false
+    }
+  }, [vaultId, page, reloadKey])
+
+  const reload = () => setReloadKey((key) => key + 1)
+
+  const retry = () => {
+    setLoadError('')
+    reload()
+  }
+
+  const openCreate = () => {
+    setNotice('')
+    setActionError('')
+    setCreating(true)
+  }
+
+  const handleCreate = async (values) => {
+    setActionError('')
+    try {
+      await ownerApi.createAsset(values)
+    } catch (error) {
+      setActionError(ownerErrorMessage(error))
+      return false
+    }
     setCreating(false)
-  })
+    setNotice(`Đã thêm tài sản "${values.name}".`)
+    setPage(1)
+    reload()
+    return true
+  }
 
-  return (
-    <section className="lv-work-panel">
-      <h2>Tài sản trong két</h2>
-      <Feedback action={action} />
-      {vault.status === 'Active' && (
-        creating
-          ? <ActionForm label="Thêm tài sản" busy={action.busy} onSubmit={(form) => action.run(
-              () => post('/owner/assets', { vaultId: vault.vaultId, ...assetInput(form) }), 'Đã thêm tài sản.',
-            )}>
-              <AssetFields />
-              <button className="lv-btn lv-ghost me-2" type="button" onClick={() => setCreating(false)}>Hủy</button>
-            </ActionForm>
-          : <button className="lv-btn lv-gold" type="button" onClick={() => setCreating(true)}>Thêm tài sản</button>
-      )}
-      <DataState query={query}>{({ items }) => (
-        <>
-          {items.length ? (
-            <ul className="lv-work-list">
-              {items.map((asset) => (
-                <li key={asset.assetId}>
-                  <span><Link className="lv-work-link" to={'/owner/vaults/' + vault.vaultId + '/assets/' + asset.assetId}>{asset.name}</Link><small>{asset.type}</small></span>
-                  <Badge status={asset.status} />
-                </li>
-              ))}
-            </ul>
-          ) : <p className="lv-empty">Két này chưa có tài sản.</p>}
-          <Pager page={page} setPage={setPage} count={items.length} loading={query.loading} />
-        </>
-      )}</DataState>
-    </section>
+  const backLink = (
+    <Link className="lv-backlink" to="/owner/vaults">
+      ← Quay lại danh sách két
+    </Link>
   )
-}
 
-function VaultExecutor({ path, vaultId, active }) {
-  const [search, setSearch] = useState('')
-  const [page, setPage] = useState(1)
-  const [choosing, setChoosing] = useState(false)
-  const assigned = useWorkspaceData(useCallback(() => getOptional(path + '/executor'), [path]))
-  const options = useWorkspaceData(useCallback(
-    () => choosing ? get('/owner/executors', { vaultId, search, page, pageSize: 20 }) : Promise.resolve(null),
-    [vaultId, search, page, choosing],
-  ))
-  const action = useWorkspaceAction(() => {
-    assigned.reload()
-    setChoosing(false)
-  })
-
-  return (
-    <section className="lv-work-panel">
-      <h2>Người thi hành</h2>
-      <Feedback action={action} />
-      <DataState query={assigned}>{(executor) => (
-        <>
-          {executor ? (
-            <p>{executor.fullName} <Badge status={executor.status} /></p>
-          ) : <p className="lv-empty">Chưa có người thi hành được phân công.</p>}
-          {active && (
-            <div className="lv-actions lv-work-actions">
-              <button type="button" className="lv-btn lv-ghost" onClick={() => setChoosing(!choosing)} disabled={action.busy}>
-                {choosing ? 'Đóng danh sách' : 'Chọn người thi hành'}
-              </button>
-              {executor && ['Active', 'AutoAssigned'].includes(executor.status) && <button type="button" className="lv-btn lv-ghost" disabled={action.busy} onClick={() => {
-                if (window.confirm('Thu hồi phân công người thi hành của két này?')) {
-                  action.run(() => post(path + '/executor/revoke'), 'Đã thu hồi phân công.')
-                }
-              }}>Thu hồi phân công</button>}
-            </div>
-          )}
-        </>
-      )}</DataState>
-      {active && choosing && (
-        <>
-          <div className="mt-3">
-            <Field label="Tìm người thi hành theo tên" type="search" value={search} onChange={(event) => {
-              setSearch(event.target.value)
-              setPage(1)
-            }} />
-          </div>
-          <DataState query={options}>{(result) => result && (
-            <>
-              {result.items.length ? <ul className="lv-work-list">
-                {result.items.map((person) => <li key={person.userId}>
-                  <span>{person.fullName}</span>
-                  <button className="lv-btn lv-ghost" type="button" disabled={action.busy} onClick={() => action.run(
-                    () => put(path + '/executor', { executorId: person.userId }), 'Đã lưu phân công.',
-                  )}>Phân công {person.fullName}</button>
-                </li>)}
-              </ul> : <p className="lv-empty">Không tìm thấy người thi hành phù hợp.</p>}
-              <Pager page={page} setPage={setPage} count={result.items.length} loading={options.loading} />
-            </>
-          )}</DataState>
-        </>
-      )}
-    </section>
-  )
-}
-
-function VaultContents({ vault, path }) {
-  const navigate = useNavigate()
-  const active = vault.status === 'Active'
-  const action = useWorkspaceAction((request) => navigate('/owner/handovers/' + request.requestId))
-  return (
-    <>
-      <Page kicker="Két số" title={vault.name} back={{ to: '/owner/vaults', label: 'Tất cả két' }} controls={<Badge status={vault.status} />}>
-        {vault.description && <p>{vault.description}</p>}
-        <div className="lv-work-grid">
-          <VaultAssets vault={vault} path={path} />
-          <div className="lv-work-stack">
-            <VaultExecutor path={path} vaultId={vault.vaultId} active={active} />
-            {active && <section className="lv-work-panel">
-              <h2>Lập hồ sơ bàn giao</h2>
-              <p>Mỗi tài sản đang hoạt động cần có giấy tờ đã ký và phân bổ đủ 100%.</p>
-              <Feedback action={action} />
-              <button className="lv-btn lv-gold" type="button" disabled={action.busy} onClick={() => action.run(() => post(path + '/handovers'))}>
-                {action.busy ? 'Đang tạo…' : 'Tạo hồ sơ'}
-              </button>
-            </section>}
-          </div>
+  if (loadError) {
+    return (
+      <section className="lv-owner-page">
+        {backLink}
+        <div className="lv-alert" role="alert">
+          {loadError}{' '}
+          <button type="button" className="lv-linkbtn" onClick={retry}>
+            Thử lại
+          </button>
         </div>
-      </Page>
-    </>
-  )
-}
+      </section>
+    )
+  }
 
+  if (vault === null) {
+    return (
+      <section className="lv-owner-page">
+        <p className="lv-loading" role="status">
+          <span className="lv-spinner" aria-hidden="true" /> Đang tải két...
+        </p>
+      </section>
+    )
+  }
 
+  const isActive = vault.status === 'Active'
 
-export default function VaultDetailPage() {
-  const { vaultId } = useParams()
-  const path = '/owner/vaults/' + vaultId
-  const query = useApiData(path)
   return (
-    <DataState query={query}>{(vault) => <VaultContents key={vaultId} vault={vault} path={path} />}</DataState>
+    <section className="lv-owner-page" aria-labelledby="vault-title">
+      {backLink}
+      <div className="lv-page-head">
+        <div>
+          <p className="lv-kicker">Két số</p>
+          <Title id="vault-title">{vault.name}</Title>
+        </div>
+        <span className={`lv-badge${isActive ? ' lv-on' : ''}`}>{STATUS_LABELS[vault.status] ?? vault.status}</span>
+      </div>
+      {vault.description && <p className="lv-asset-desc">{vault.description}</p>}
+
+      {notice && (
+        <p className="lv-notice" role="status">
+          {notice}
+        </p>
+      )}
+      {actionError && (
+        <div className="lv-alert" role="alert">
+          {actionError}
+        </div>
+      )}
+
+      {isActive && !creating && (
+        <div className="lv-actions lv-asset-actions">
+          <button type="button" className="lv-btn lv-gold" onClick={openCreate}>
+            Thêm tài sản
+          </button>
+        </div>
+      )}
+      {creating && <AssetForm initial={{ vaultId }} onSubmit={handleCreate} onCancel={() => setCreating(false)} />}
+
+      <div className="lv-work-grid lv-vault-extra">
+        <VaultExecutor path={'/owner/vaults/' + vaultId} vaultId={vaultId} active={isActive} />
+        {isActive && <VaultHandover vaultId={vaultId} />}
+      </div>
+
+      <h2 className="lv-section-title">Tài sản trong két</h2>
+      {assets.length === 0 && page === 1 ? (
+        <p className="lv-empty">Két này chưa có tài sản nào.</p>
+      ) : (
+        <>
+          <AssetList assets={assets} />
+          <div className="lv-pager">
+            <button type="button" className="lv-btn lv-ghost" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+              Trang trước
+            </button>
+            <span aria-live="polite">Trang {page}</span>
+            <button
+              type="button"
+              className="lv-btn lv-ghost"
+              disabled={assets.length < PAGE_SIZE}
+              onClick={() => setPage((p) => p + 1)}
+            >
+              Trang sau
+            </button>
+          </div>
+        </>
+      )}
+    </section>
   )
 }
+
+// key theo mã két để đổi két là làm mới toàn bộ trạng thái
+function VaultDetailPage() {
+  const vaultId = Number(useParams().vaultId)
+  return <VaultDetail key={vaultId} vaultId={vaultId} />
+}
+
+export default VaultDetailPage

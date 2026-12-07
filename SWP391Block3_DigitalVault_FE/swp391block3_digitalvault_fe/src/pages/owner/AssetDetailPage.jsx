@@ -1,183 +1,209 @@
-import { useCallback, useState } from 'react'
-import { useParams } from 'react-router-dom'
-import { download, fileForm, get, post, put } from '../../api/workspaceApi'
-import { ActionForm, Badge, DataState, DocumentFields, Feedback, Field, Page, Pager } from '../../components/workspace/WorkspaceUi'
-import { useApiData } from '../../components/workspace/workspaceData'
-import { useWorkspaceAction, useWorkspaceData } from '../../hooks/useWorkspaceData'
-import AssetFields from './AssetFields'
-import { assetInput } from './assetInput'
+import { useEffect, useState } from 'react'
+import { Link, useOutletContext, useParams } from 'react-router-dom'
+import * as ownerApi from '../../api/ownerApi'
+import AssetDocuments from './AssetDocuments'
+import AssetForm from './AssetForm'
+import BeneficiarySection from './BeneficiarySection'
+import { STATUS_LABELS } from './assetStatus'
+import { ownerErrorMessage } from './ownerErrors'
+import '../auth/auth.css'
+import './owner.css'
 
-function AllocationFields({ allocation }) {
-  return <Field label="Tỷ lệ phân bổ (%)" name="allocation" type="number" min="0.01" max="100" step="0.01" defaultValue={allocation} required />
-}
+// 409 khi sửa/thu hồi thường do két đang có hồ sơ bàn giao nên cần nói rõ hơn thông báo chung
+const changeErrorMessage = (error) =>
+  error?.status === 409
+    ? 'Không thể thay đổi. Két có thể đang có hồ sơ bàn giao, hoặc dữ liệu vừa đổi ở nơi khác. Hãy tải lại rồi thử lại.'
+    : ownerErrorMessage(error)
 
-function AssetAllocations({ path, editable, onChanged }) {
-  const [page, setPage] = useState(1)
-  const [editing, setEditing] = useState(null)
-  const query = useApiData(path + '/allocations', page)
-  const action = useWorkspaceAction(() => {
-    query.reload()
-    setEditing(null)
-    onChanged()
-  })
-
-  return (
-    <section className="lv-work-panel">
-      <h2>Phân bổ thụ hưởng</h2>
-      <Feedback action={action} />
-      <DataState query={query}>{({ items }) => (
-        <>
-          {items.length ? <ul className="lv-work-list">
-            {items.map((assignment) => {
-              const endpoint = path + '/allocations/' + assignment.assignmentId
-              return (
-                <li key={assignment.assignmentId}>
-                  <span>{assignment.fullName}<small>{assignment.allocation}% · <Badge status={assignment.status} /></small></span>
-                  {editable && assignment.status === 'Active' && (
-                    editing === assignment.assignmentId
-                      ? <ActionForm label={'Lưu tỷ lệ cho ' + assignment.fullName} busy={action.busy} onSubmit={(form) => action.run(
-                        () => put(endpoint, { allocation: Number(form.get('allocation')) }), 'Đã cập nhật phân bổ.',
-                      )}>
-                          <AllocationFields allocation={assignment.allocation} />
-                          <button type="button" className="lv-btn lv-ghost me-2" onClick={() => setEditing(null)}>Hủy</button>
-                        </ActionForm>
-                      : <div className="lv-actions lv-work-actions">
-                          <button type="button" className="lv-btn lv-ghost" onClick={() => setEditing(assignment.assignmentId)}>Sửa tỷ lệ</button>
-                          <button type="button" className="lv-btn lv-ghost" disabled={action.busy} onClick={() => {
-                            if (window.confirm('Thu hồi phân bổ cho ' + assignment.fullName + '?')) {
-                              action.run(() => post(endpoint + '/revoke'), 'Đã thu hồi phân bổ.')
-                            }
-                          }}>Thu hồi</button>
-                        </div>
-                  )}
-                </li>
-              )
-            })}
-          </ul> : <p className="lv-empty">Chưa có người thụ hưởng.</p>}
-          <Pager page={page} setPage={setPage} count={items.length} loading={query.loading} />
-        </>
-      )}</DataState>
-      {editable && <ActionForm label="Thêm người thụ hưởng" busy={action.busy} onSubmit={(form) => action.run(
-        () => post(path + '/beneficiaries', { email: form.get('email').trim(), allocation: Number(form.get('allocation')) }),
-        'Đã thêm người thụ hưởng.',
-      )}>
-        <Field label="Email tài khoản người thụ hưởng" type="email" name="email" maxLength={150} required />
-        <AllocationFields />
-      </ActionForm>}
-    </section>
-  )
-}
-
-function AssetDocuments({ path, editable }) {
-  const [page, setPage] = useState(1)
-  const query = useApiData(path + '/documents', page)
-  const options = useWorkspaceData(useCallback(async () => {
-    if (!editable) return []
-    const active = []
-    const pageSize = 100
-    let page = 1
-    while (true) {
-      const { items } = await get(path + '/allocations', { page, pageSize })
-      active.push(...items.filter((item) => item.status === 'Active'))
-      if (items.length < pageSize) return active
-      page += 1
-    }
-  }, [path, editable]))
-  const action = useWorkspaceAction(query.reload)
-  const downloadAction = useWorkspaceAction()
-
-  return (
-    <section className="lv-work-panel">
-      <h2>Giấy tờ tài sản</h2>
-      <Feedback action={action} />
-      <Feedback action={downloadAction} />
-      <DataState query={query}>{({ items }) => (
-        <>
-          {items.length ? <ul className="lv-work-list">
-            {items.map((doc) => {
-              const endpoint = path + '/documents/' + doc.documentId
-              return (
-                <li key={doc.documentId}>
-                  <span>{doc.fileName}<small><Badge status={doc.status} /></small></span>
-                  <div className="lv-actions lv-work-actions">
-                    {doc.status !== 'Revoked' && <button type="button" className="lv-btn lv-ghost" disabled={downloadAction.busy} onClick={() => downloadAction.run(
-                      () => download(endpoint + '/content', doc.fileName),
-                    )}>Tải xuống</button>}
-                    {editable && doc.status !== 'Revoked' && <button type="button" className="lv-btn lv-ghost" disabled={action.busy} onClick={() => {
-                      if (window.confirm('Thu hồi tệp ' + doc.fileName + '?')) action.run(() => post(endpoint + '/revoke'), 'Đã thu hồi tệp.')
-                    }}>Thu hồi</button>}
-                  </div>
-                </li>
-              )
-            })}
-          </ul> : <p className="lv-empty">Chưa có giấy tờ.</p>}
-          <Pager page={page} setPage={setPage} count={items.length} loading={query.loading} />
-        </>
-      )}</DataState>
-      {editable && <ActionForm label="Tải giấy tờ lên" busy={action.busy} onSubmit={(form) => action.run(
-        () => post(path + '/documents', fileForm({
-          File: form.get('File'), Signature: form.get('Signature'), BeneficiaryId: form.get('BeneficiaryId'),
-        })),
-        'Đã tải giấy tờ lên.',
-      )}>
-        <DocumentFields signatureRequired />
-        {options.error && <p role="status">Không tải được danh sách người thụ hưởng. <button className="lv-linkbtn" type="button" onClick={options.reload}>Thử lại</button></p>}
-        <Field label="Người thụ hưởng nhận tệp (tùy chọn)" name="BeneficiaryId" as="select">
-          <option value="">Dùng chung cho tài sản</option>
-          {options.data?.map((item) => (
-            <option key={item.beneficiaryId} value={item.beneficiaryId}>{item.fullName}</option>
-          ))}
-        </Field>
-      </ActionForm>}
-    </section>
-  )
-}
-
-function AssetContents({ asset, vault, query }) {
-  const [editing, setEditing] = useState(false)
+// Chi tiết một tài sản: thông tin chung (sửa, thu hồi), người thụ hưởng và giấy tờ.
+function AssetDetail({ assetId }) {
+  // Có context nghĩa là đang nằm cạnh danh sách: tiêu đề hạ xuống h2 và báo danh sách tải lại khi đổi
+  const outlet = useOutletContext()
+  const Title = outlet ? 'h2' : 'h1'
+  const [asset, setAsset] = useState(null)
+  const [loadError, setLoadError] = useState('')
+  const [reloadKey, setReloadKey] = useState(0)
+  const [mode, setMode] = useState('view') // view | edit | revoke
+  const [busy, setBusy] = useState(false)
+  const [notice, setNotice] = useState('')
+  const [actionError, setActionError] = useState('')
+  // Đổi phân bổ thì làm mới phần giấy tờ vì ô chọn người nhận phụ thuộc vào nó
   const [allocationsVersion, setAllocationsVersion] = useState(0)
-  const path = '/owner/assets/' + asset.assetId
-  const editable = asset.status === 'Active' && vault.status === 'Active'
-  const action = useWorkspaceAction(() => {
-    setEditing(false)
-    query.reload()
-  })
-  return (
-    <Page kicker={vault.name} title={asset.name} back={{ to: '/owner/vaults/' + vault.vaultId, label: 'Quay lại két' }} controls={<Badge status={asset.status} />}>
-      <div className="lv-work-stack">
-        <section className="lv-work-panel">
-          <h2>Thông tin tài sản</h2>
-          <p>{asset.type}{asset.description && ' · ' + asset.description}</p>
-          <Feedback action={action} />
-          {editable && (editing
-            ? <ActionForm label="Lưu thông tin tài sản" busy={action.busy} onSubmit={(form) => action.run(
-              () => put(path, assetInput(form)), 'Đã lưu tài sản.',
-            )}>
-              <AssetFields asset={asset} />
-              <button type="button" className="lv-btn lv-ghost me-2" onClick={() => setEditing(false)}>Hủy</button>
-            </ActionForm>
-            : <div className="lv-actions lv-work-actions">
-                <button type="button" className="lv-btn lv-ghost" onClick={() => setEditing(true)}>Sửa tài sản</button>
-                <button type="button" className="lv-btn lv-ghost" disabled={action.busy} onClick={() => {
-                  if (window.confirm('Thu hồi tài sản ' + asset.name + '?')) action.run(() => post(path + '/revoke'), 'Đã thu hồi tài sản.')
-                }}>Thu hồi tài sản</button>
-              </div>)}
-        </section>
-        <div className="lv-work-grid">
-          <AssetAllocations path={path} editable={editable} onChanged={() => setAllocationsVersion((value) => value + 1)} />
-          <AssetDocuments key={allocationsVersion} path={path} editable={editable} />
+
+  useEffect(() => {
+    let active = true
+    ownerApi
+      .getAsset(assetId)
+      .then((result) => {
+        if (!active) return
+        setAsset(result)
+        setLoadError('')
+      })
+      .catch((error) => {
+        if (!active) return
+        setAsset(null)
+        setLoadError(ownerErrorMessage(error))
+      })
+    return () => {
+      active = false
+    }
+  }, [assetId, reloadKey])
+
+  const retry = () => {
+    setLoadError('')
+    setAsset(null)
+    setReloadKey((key) => key + 1)
+  }
+
+  const openMode = (next) => {
+    setNotice('')
+    setActionError('')
+    setMode(next)
+  }
+
+  const handleUpdate = async ({ name, type, description }) => {
+    setActionError('')
+    try {
+      const updated = await ownerApi.updateAsset(asset.assetId, { name, type, description })
+      setAsset(updated)
+      outlet?.onAssetChanged()
+    } catch (error) {
+      setActionError(changeErrorMessage(error))
+      return false
+    }
+    setMode('view')
+    setNotice('Đã lưu tài sản.')
+    return true
+  }
+
+  const handleRevoke = async () => {
+    if (busy) return
+    setActionError('')
+    setBusy(true)
+    try {
+      await ownerApi.revokeAsset(asset.assetId)
+      setAsset((current) => ({ ...current, status: 'Revoked' }))
+      outlet?.onAssetChanged()
+      setNotice('Đã thu hồi tài sản.')
+    } catch (error) {
+      setActionError(changeErrorMessage(error))
+    }
+    setMode('view')
+    setBusy(false)
+  }
+
+  const backLink = (
+    <Link className="lv-backlink" to="/owner/assets">
+      ← Quay lại danh sách tài sản
+    </Link>
+  )
+
+  if (loadError) {
+    return (
+      <section className="lv-owner-page">
+        {backLink}
+        <div className="lv-alert" role="alert">
+          {loadError}{' '}
+          <button type="button" className="lv-linkbtn" onClick={retry}>
+            Thử lại
+          </button>
         </div>
+      </section>
+    )
+  }
+
+  if (asset === null) {
+    return (
+      <section className="lv-owner-page">
+        <p className="lv-loading" role="status">
+          <span className="lv-spinner" aria-hidden="true" /> Đang tải tài sản...
+        </p>
+      </section>
+    )
+  }
+
+  return (
+    <section className="lv-owner-page" aria-labelledby="asset-title">
+      {backLink}
+      <div className="lv-page-head">
+        <div>
+          <p className="lv-kicker">{asset.type}</p>
+          <Title id="asset-title">{asset.name}</Title>
+        </div>
+        <span className={`lv-badge${asset.status === 'Active' ? ' lv-on' : ''}`}>
+          {STATUS_LABELS[asset.status] ?? asset.status}
+        </span>
       </div>
-    </Page>
+      {asset.description && <p className="lv-asset-desc">{asset.description}</p>}
+
+      {notice && (
+        <p className="lv-notice" role="status">
+          {notice}
+        </p>
+      )}
+      {actionError && (
+        <div className="lv-alert" role="alert">
+          {actionError}
+        </div>
+      )}
+
+      {asset.status === 'Active' && mode === 'view' && (
+        <div className="lv-actions lv-asset-actions">
+          <button type="button" className="lv-btn lv-ghost" onClick={() => openMode('edit')}>
+            Sửa
+          </button>
+          <button type="button" className="lv-btn lv-ghost" onClick={() => openMode('revoke')}>
+            Thu hồi tài sản
+          </button>
+        </div>
+      )}
+      {mode === 'edit' && (
+        <AssetForm
+          label="Sửa tài sản"
+          submitLabel="Lưu"
+          initial={{
+            vaultId: 'current',
+            name: asset.name,
+            type: asset.type,
+            description: asset.description ?? '',
+          }}
+          onSubmit={handleUpdate}
+          onCancel={() => openMode('view')}
+        />
+      )}
+      {mode === 'revoke' && (
+        <div className="lv-confirm lv-asset-actions" role="group" aria-label="Xác nhận thu hồi">
+          <p>Thu hồi tài sản này? Sau khi thu hồi bạn không thể sửa hay gán người thụ hưởng cho nó.</p>
+          <div className="lv-actions">
+            <button type="button" className="lv-btn lv-gold" onClick={handleRevoke} disabled={busy}>
+              Xác nhận thu hồi
+            </button>
+            <button type="button" className="lv-btn lv-ghost" onClick={() => openMode('view')} disabled={busy}>
+              Không thu hồi
+            </button>
+          </div>
+        </div>
+      )}
+
+      <BeneficiarySection
+        assetId={asset.assetId}
+        editable={asset.status === 'Active'}
+        onChanged={() => setAllocationsVersion((value) => value + 1)}
+      />
+
+      <AssetDocuments
+        key={allocationsVersion}
+        path={'/owner/assets/' + asset.assetId}
+        editable={asset.status === 'Active'}
+      />
+    </section>
   )
 }
 
-export default function AssetDetailPage() {
-  const { vaultId, assetId } = useParams()
-  const path = '/owner/vaults/' + vaultId
-  const vault = useApiData(path)
-  const query = useApiData(path + '/assets/' + assetId)
-  return <DataState query={vault}>{(info) => (
-    <DataState query={query}>{(asset) => <AssetContents key={vaultId + ':' + assetId} asset={asset} vault={info} query={query} />}</DataState>
-  )}</DataState>
+// key theo mã tài sản để đổi tài sản là làm mới toàn bộ trạng thái
+function AssetDetailPage() {
+  const { assetId } = useParams()
+  return <AssetDetail key={assetId} assetId={assetId} />
 }
+
+export default AssetDetailPage

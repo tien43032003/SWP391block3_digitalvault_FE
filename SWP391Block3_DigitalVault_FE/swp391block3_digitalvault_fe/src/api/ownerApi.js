@@ -25,3 +25,69 @@ export async function updateVault(vaultId, { name, description }) {
 export async function closeVault(vaultId) {
   await axiosClient.post(`/owner/vaults/${vaultId}/close`)
 }
+
+// Danh sách tài sản của tôi; truyền vaultId để chỉ lấy tài sản trong một két
+export async function listAssets({ vaultId, page = 1, pageSize = 20 } = {}) {
+  const params = { page, pageSize }
+  if (vaultId) params.vaultId = vaultId
+  const response = await axiosClient.get('/owner/assets', { params })
+  return response.data
+}
+
+// Chi tiết một tài sản kèm danh sách tài liệu, trả về AssetDto
+export async function getAsset(assetId) {
+  const response = await axiosClient.get(`/owner/assets/${assetId}`)
+  return response.data
+}
+
+// Tạo tài sản trong một két. BE từ chối trường lạ nên chỉ gửi đúng bốn trường
+export async function createAsset({ vaultId, name, type, description }) {
+  const response = await axiosClient.post('/owner/assets', { vaultId, name, type, description })
+  return response.data
+}
+
+// Chi tiết một két, trả về VaultDto
+export async function getVault(vaultId) {
+  const response = await axiosClient.get(`/owner/vaults/${vaultId}`)
+  return response.data
+}
+
+// Sửa tài sản (không đổi được két chứa). BE từ chối trường lạ nên chỉ gửi đúng ba trường
+export async function updateAsset(assetId, { name, type, description }) {
+  const response = await axiosClient.put(`/owner/assets/${assetId}`, { name, type, description })
+  return response.data
+}
+
+// Thu hồi tài sản (BE trả 204, dữ liệu vẫn được giữ)
+export async function revokeAsset(assetId) {
+  await axiosClient.post(`/owner/assets/${assetId}/revoke`)
+}
+
+// Các phân bổ thụ hưởng của một tài sản (kể cả đã thu hồi); lấy tối đa 100 dòng để tính đúng tổng
+export async function listAllocations(assetId) {
+  const response = await axiosClient.get(`/owner/assets/${assetId}/allocations`, { params: { page: 1, pageSize: 100 } })
+  return response.data
+}
+
+// Gán người thụ hưởng bằng email. Email chưa có tài khoản thì BE gửi thư mời rồi trả 404
+export async function assignBeneficiary(assetId, { email, allocation }) {
+  const response = await axiosClient.post(`/owner/assets/${assetId}/beneficiaries`, { email, allocation })
+  return response.data
+}
+
+// Đổi tỷ lệ của một phân bổ
+export async function changeAllocation(assetId, assignmentId, allocation) {
+  const response = await axiosClient.put(`/owner/assets/${assetId}/allocations/${assignmentId}`, { allocation })
+  return response.data
+}
+
+// Thu hồi một phân bổ
+export async function revokeAllocation(assetId, assignmentId) {
+  await axiosClient.post(`/owner/assets/${assetId}/allocations/${assignmentId}/revoke`)
+}
+
+// Người thụ hưởng trên mọi tài sản của tôi
+export async function listBeneficiaries({ page = 1, pageSize = 20 } = {}) {
+  const response = await axiosClient.get('/owner/beneficiaries', { params: { page, pageSize } })
+  return response.data
+}

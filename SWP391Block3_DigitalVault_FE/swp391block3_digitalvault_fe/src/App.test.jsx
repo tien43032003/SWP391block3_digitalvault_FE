@@ -7,6 +7,17 @@ import { AuthContext } from './contexts/authContextValue'
 // Trang Owner gọi API nên thay bằng bản giả
 vi.mock('./api/ownerApi', () => ({
   listVaults: vi.fn().mockResolvedValue({ page: 1, pageSize: 20, items: [] }),
+  getVault: vi.fn().mockResolvedValue({ vaultId: 3, name: 'Két gia đình', description: null, status: 'Active' }),
+  listBeneficiaries: vi.fn().mockResolvedValue({ page: 1, pageSize: 20, items: [] }),
+  listAssets: vi.fn().mockResolvedValue({ page: 1, pageSize: 20, items: [] }),
+}))
+
+// Phần giấy tờ và người thi hành gọi API riêng
+vi.mock('./api/workspaceApi', async (importOriginal) => ({
+  ...(await importOriginal()),
+  get: async () => ({ items: [] }),
+  getOptional: async () => null,
+  post: vi.fn(),
 }))
 
 describe('App Owner area', () => {
@@ -32,6 +43,31 @@ describe('App Owner area', () => {
     expect(screen.getByRole('navigation', { name: /khu vực chủ sở hữu/i })).toBeInTheDocument()
     expect(screen.getByRole('banner')).toBeInTheDocument()
     expect(screen.getByRole('contentinfo')).toBeInTheDocument()
+  })
+
+  it('render_OwnerAssetsPathAsOwner_ShowsAssetsPageInsideOwnerArea', async () => {
+    renderAt('/owner/assets', { isAuthenticated: true, user: { fullName: 'An', roles: ['Owner'] } })
+
+    expect(await screen.findByRole('heading', { level: 1, name: /tài sản của bạn/i })).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: /khu vực chủ sở hữu/i })).toBeInTheDocument()
+  })
+
+  it('render_OwnerAssetsPathAsExecutor_RedirectsToForbiddenPage', () => {
+    renderAt('/owner/assets', { isAuthenticated: true, user: { fullName: 'B', roles: ['Executor'] } })
+
+    expect(screen.getByRole('heading', { level: 1, name: /không có quyền truy cập/i })).toBeInTheDocument()
+  })
+
+  it('render_OwnerVaultDetailPathAsOwner_ShowsVaultDetailPage', async () => {
+    renderAt('/owner/vaults/3', { isAuthenticated: true, user: { fullName: 'An', roles: ['Owner'] } })
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'Két gia đình' })).toBeInTheDocument()
+  })
+
+  it('render_OwnerBeneficiariesPathAsOwner_ShowsBeneficiariesPage', async () => {
+    renderAt('/owner/beneficiaries', { isAuthenticated: true, user: { fullName: 'An', roles: ['Owner'] } })
+
+    expect(await screen.findByRole('heading', { level: 1, name: /người thụ hưởng của bạn/i })).toBeInTheDocument()
   })
 
   it('render_OwnerVaultsPathAsExecutor_RedirectsToForbiddenPage', () => {

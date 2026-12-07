@@ -22,6 +22,8 @@ import HandoverDetailPage from './pages/handovers/HandoverDetailPage'
 import HandoverListPage from './pages/handovers/HandoverListPage'
 import LandingPage from './pages/landing/LandingPage'
 import AssetDetailPage from './pages/owner/AssetDetailPage'
+import AssetsPage from './pages/owner/AssetsPage'
+import BeneficiariesPage from './pages/owner/BeneficiariesPage'
 import LifeConfirmationPage from './pages/owner/LifeConfirmationPage'
 import OwnerAccountPage from './pages/owner/OwnerAccountPage'
 import OwnerArea from './pages/owner/OwnerArea'
@@ -77,9 +79,13 @@ export default function App() {
 
         <Route path="/owner" element={<ProtectedRoute allowedRoles={['Owner']}><OwnerArea /></ProtectedRoute>}>
           <Route index element={<Navigate to="vaults" replace />} />
-          <Route path="vaults" element={<VaultsPage />} />
-          <Route path="vaults/:vaultId" element={<VaultDetailPage />} />
-          <Route path="vaults/:vaultId/assets/:assetId" element={<AssetDetailPage />} />
+          <Route path="vaults" element={<VaultsPage />}>
+            <Route path=":vaultId" element={<VaultDetailPage />} />
+          </Route>
+          <Route path="assets" element={<AssetsPage />}>
+            <Route path=":assetId" element={<AssetDetailPage />} />
+          </Route>
+          <Route path="beneficiaries" element={<BeneficiariesPage />} />
           <Route path="handovers" element={<HandoverListPage title="Hồ sơ bàn giao" kicker="Chủ sở hữu" path="/owner/handovers" detailBase="/owner/handovers" filter />} />
           <Route path="handovers/:requestId" element={<HandoverDetailPage role="Owner" />} />
           <Route path="proof-of-life" element={<LifeConfirmationPage />} />

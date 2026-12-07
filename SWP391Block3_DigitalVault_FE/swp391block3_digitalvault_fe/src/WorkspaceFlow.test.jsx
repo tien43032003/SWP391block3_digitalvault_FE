@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { AuthContext } from './contexts/authContextValue'
 import * as api from './api/workspaceApi'
+import * as ownerApi from './api/ownerApi'
 
 vi.mock('./api/workspaceApi', async (importOriginal) => ({
   ...await importOriginal(),
@@ -12,6 +13,8 @@ vi.mock('./api/workspaceApi', async (importOriginal) => ({
   getOptional: vi.fn(),
   post: vi.fn(),
 }))
+
+vi.mock('./api/ownerApi')
 
 const page = (items) => ({ page: 1, pageSize: 20, items })
 
@@ -32,23 +35,22 @@ beforeEach(() => {
 
 describe('Luồng hồ sơ trong giao diện mới', () => {
   it('xem tài sản trong đúng két và tạo tài sản theo vaultId', async () => {
-    api.get.mockImplementation(async (path) => {
-      if (path === '/owner/vaults/8') return { vaultId: 8, name: 'Két gia đình', status: 'Active' }
-      if (path === '/owner/vaults/8/assets') return page([])
-      throw new Error(path)
-    })
-    api.post.mockResolvedValue({ assetId: 19 })
+    const vault = { vaultId: 8, name: 'Két gia đình', status: 'Active' }
+    ownerApi.listVaults.mockResolvedValue(page([vault]))
+    ownerApi.getVault.mockResolvedValue(vault)
+    ownerApi.listAssets.mockResolvedValue(page([]))
+    ownerApi.createAsset.mockResolvedValue({ assetId: 19 })
     renderPortal('/owner/vaults/8', ['Owner'])
 
     const user = userEvent.setup()
     await user.click(await screen.findByRole('button', { name: 'Thêm tài sản' }))
     await user.type(screen.getByLabelText('Tên tài sản'), 'Tài liệu gia đình')
     await user.type(screen.getByLabelText(/Loại tài sản/), 'Document')
-    await user.click(screen.getByRole('button', { name: 'Thêm tài sản' }))
+    await user.click(screen.getByRole('button', { name: 'Lưu tài sản' }))
 
-    expect(await screen.findByText('Đã thêm tài sản.')).toBeInTheDocument()
-    expect(api.get).toHaveBeenCalledWith('/owner/vaults/8/assets', { page: 1, pageSize: 20 })
-    expect(api.post).toHaveBeenCalledWith('/owner/assets', {
+    expect(await screen.findByText('Đã thêm tài sản "Tài liệu gia đình".')).toBeInTheDocument()
+    expect(ownerApi.listAssets).toHaveBeenCalledWith({ vaultId: 8, page: 1, pageSize: 20 })
+    expect(ownerApi.createAsset).toHaveBeenCalledWith({
       vaultId: 8, name: 'Tài liệu gia đình', type: 'Document', description: null,
     })
   })

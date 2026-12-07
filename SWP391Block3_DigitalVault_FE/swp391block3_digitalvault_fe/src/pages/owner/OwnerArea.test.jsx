@@ -34,6 +34,35 @@ describe('OwnerArea', () => {
     expect(screen.getByRole('link', { name: 'Két số' })).toHaveAttribute('href', '/owner/vaults')
   })
 
+  it('render_Always_ShowsAssetsLinkToAssetsPage', () => {
+    renderArea()
+
+    expect(screen.getByRole('link', { name: 'Tài sản' })).toHaveAttribute('href', '/owner/assets')
+  })
+
+  it('render_Always_ShowsBeneficiariesLink', () => {
+    renderArea()
+
+    expect(screen.getByRole('link', { name: 'Người thụ hưởng' })).toHaveAttribute('href', '/owner/beneficiaries')
+  })
+
+  it('render_Always_ListsEveryOwnerFeatureAsLink', () => {
+    renderArea()
+
+    const links = {
+      'Hồ sơ bàn giao': '/owner/handovers',
+      'Xác nhận còn sống': '/owner/proof-of-life',
+      'Thông báo': '/owner/notifications',
+      'Gói dịch vụ': '/owner/plans',
+      'Giao dịch': '/owner/transactions',
+      'Nhật ký': '/owner/activity-log',
+      'Bảo mật': '/owner/security',
+    }
+    for (const [name, href] of Object.entries(links)) {
+      expect(screen.getByRole('link', { name })).toHaveAttribute('href', href)
+    }
+  })
+
   it('render_OnVaultsPage_MarksVaultsLinkAsCurrent', () => {
     renderArea('/owner/vaults')
 
