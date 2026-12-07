@@ -1019,3 +1019,45 @@ body:has(.lv-page) {
     padding: 0 20px;
   }
 }
+
+/* Đồng bộ với khu Chủ sở hữu: góc bo, thẻ viền mảnh, dấu logo vuông bo, nhãn vàng nhạt.
+   Chỉ nhắm vào header, trang giới thiệu và trang xác thực để không đổi các khu vực vai trò khác */
+.lv-header .lv-logo i {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  transform: none;
+}
+.lv-header .lv-logo i::after {
+  inset: 10px;
+  border-radius: 3px;
+}
+:is(.lv-header, .lv-hero, .lv-band, .lv-roles, .lv-problem, .lv-faq, .lv-auth) .lv-btn {
+  border-radius: 8px;
+}
+.lv-hero .lv-kicker {
+  display: inline-flex;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: #f4eee2;
+  color: #6a5530;
+}
+.lv-hero .lv-kicker::before {
+  display: none;
+}
+.lv-page :is(.lv-card, .lv-role-card, .lv-dossier, .lv-mega) {
+  border: 1px solid var(--lv-line);
+  border-radius: 16px;
+}
+.lv-page .lv-dossier::before {
+  border-radius: 16px;
+}
+.lv-page :is(.lv-log, .lv-auth input) {
+  border-radius: 8px;
+}
+/* Thẻ vấn đề đã bo góc nên tách rời nhau thay cho lưới kẻ 1px */
+.lv-page .lv-problems {
+  gap: 18px;
+  background: none;
+  border: 0;
+}

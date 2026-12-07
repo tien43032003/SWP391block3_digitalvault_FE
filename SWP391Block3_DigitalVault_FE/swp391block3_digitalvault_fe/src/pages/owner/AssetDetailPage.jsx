@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { FileText, Pencil } from 'lucide-react'
 import * as ownerApi from '../../api/ownerApi'
+import OwnerModal from './OwnerModal'
+import { assetCode } from './catalog'
 import AssetDocuments from './AssetDocuments'
 import AssetForm from './AssetForm'
 import BeneficiarySection from './BeneficiarySection'
@@ -8,6 +11,7 @@ import { STATUS_LABELS } from './assetStatus'
 import { ownerErrorMessage } from './ownerErrors'
 import '../auth/auth.css'
 import './owner.css'
+import './catalog.css'
 
 // 409 khi sửa/thu hồi thường do két đang có hồ sơ bàn giao nên cần nói rõ hơn thông báo chung
 const changeErrorMessage = (error) =>
@@ -117,54 +121,66 @@ function AssetDetail({ assetId }) {
     )
   }
 
+  const active = asset.status === 'Active'
+
   return (
-    <section className="lv-owner-page" aria-labelledby="asset-title">
+    <section className="lv-owner-page lv-catalog" aria-labelledby="asset-title">
       {backLink}
-      <div className="lv-page-head">
-        <div>
-          <p className="lv-kicker">{asset.type}</p>
-          <h1 id="asset-title">{asset.name}</h1>
-        </div>
-        <span className={`lv-badge${asset.status === 'Active' ? ' lv-on' : ''}`}>
-          {STATUS_LABELS[asset.status] ?? asset.status}
-        </span>
-      </div>
-      {asset.description && <p className="lv-asset-desc">{asset.description}</p>}
 
       {notice && (
         <p className="lv-notice" role="status">
           {notice}
         </p>
       )}
-      {actionError && (
+      {actionError && mode !== 'edit' && (
         <div className="lv-alert" role="alert">
           {actionError}
         </div>
       )}
 
-      {asset.status === 'Active' && mode === 'view' && (
-        <div className="lv-actions lv-asset-actions">
-          <button type="button" className="lv-btn lv-ghost" onClick={() => openMode('edit')}>
-            Sửa
-          </button>
-          <button type="button" className="lv-btn lv-ghost" onClick={() => openMode('revoke')}>
-            Thu hồi tài sản
-          </button>
+      <section className="lv-panel lv-banner" aria-label="Thông tin tài sản">
+        <div className="lv-banner-info">
+          <span className="lv-banner-icon">
+            <FileText size={22} aria-hidden="true" />
+          </span>
+          <div>
+            <p className="lv-tags">
+              <span>{assetCode(asset)}</span>
+              <span>{asset.type}</span>
+              <span>{STATUS_LABELS[asset.status] ?? asset.status}</span>
+              <small>{`${asset.documents?.length ?? 0} giấy tờ`}</small>
+            </p>
+            <h1 id="asset-title">{asset.name}</h1>
+            {asset.description && <p>{asset.description}</p>}
+          </div>
         </div>
-      )}
+        {active && mode !== 'revoke' && (
+          <div className="lv-banner-actions">
+            <button type="button" className="lv-chip" onClick={() => openMode('edit')}>
+              <Pencil size={14} aria-hidden="true" /> Sửa
+            </button>
+            <button type="button" className="lv-textbtn" onClick={() => openMode('revoke')}>
+              Thu hồi tài sản
+            </button>
+          </div>
+        )}
+      </section>
+
       {mode === 'edit' && (
-        <AssetForm
-          label="Sửa tài sản"
-          submitLabel="Lưu"
-          initial={{
-            vaultId: 'current',
-            name: asset.name,
-            type: asset.type,
-            description: asset.description ?? '',
-          }}
-          onSubmit={handleUpdate}
-          onCancel={() => openMode('view')}
-        />
+        <OwnerModal title="Sửa tài sản" error={actionError} onClose={() => openMode('view')}>
+          <AssetForm
+            label="Sửa tài sản"
+            submitLabel="Lưu"
+            initial={{
+              vaultId: 'current',
+              name: asset.name,
+              type: asset.type,
+              description: asset.description ?? '',
+            }}
+            onSubmit={handleUpdate}
+            onCancel={() => openMode('view')}
+          />
+        </OwnerModal>
       )}
       {mode === 'revoke' && (
         <div className="lv-confirm lv-asset-actions" role="group" aria-label="Xác nhận thu hồi">
@@ -180,17 +196,21 @@ function AssetDetail({ assetId }) {
         </div>
       )}
 
+      <div className="lv-detail-grid">
+        <div className="lv-panel">
       <BeneficiarySection
         assetId={asset.assetId}
         editable={asset.status === 'Active'}
         onChanged={() => setAllocationsVersion((value) => value + 1)}
       />
+        </div>
 
       <AssetDocuments
         key={allocationsVersion}
         path={'/owner/assets/' + asset.assetId}
         editable={asset.status === 'Active'}
       />
+      </div>
     </section>
   )
 }

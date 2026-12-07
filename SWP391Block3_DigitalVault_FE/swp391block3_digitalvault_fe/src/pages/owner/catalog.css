@@ -46,3 +46,6 @@
 .lv-app .lv-modal-head h2 { margin: 0; font-size: 22px; }
 .lv-app .lv-modal-head button { width: 40px; height: 40px; border: 1px solid var(--lv-line); border-radius: 8px; background: var(--lv-paper); font-size: 20px; }
 .lv-app.lv-modal .lv-vault-form { margin: 0; padding: 0; border: 0; }
+.lv-app .lv-detail-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; gap: 20px; }
+.lv-app .lv-detail-grid .lv-beneficiaries { margin: 0; }
+@media (max-width: 1200px) { .lv-app .lv-detail-grid { grid-template-columns: minmax(0, 1fr); } }
