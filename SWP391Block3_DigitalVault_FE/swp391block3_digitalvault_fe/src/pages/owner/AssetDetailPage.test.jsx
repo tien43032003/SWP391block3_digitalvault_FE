@@ -63,6 +63,24 @@ describe('AssetDetailPage', () => {
     expect(screen.getByRole('link', { name: /quay lại danh sách/i })).toHaveAttribute('href', '/owner/assets')
   })
 
+  it('render_AfterLoad_ShowsHeaderCardWithCodeAndDocumentCount', async () => {
+    renderAt()
+
+    const header = await screen.findByRole('region', { name: 'Thông tin tài sản' })
+    expect(header).toHaveTextContent('AST-0007')
+    expect(header).toHaveTextContent('2 giấy tờ')
+    expect(within(header).getByRole('button', { name: 'Sửa' })).toBeInTheDocument()
+  })
+
+  it('openEdit_Always_ShowsFormInsideDialog', async () => {
+    renderAt()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Sửa' }))
+
+    const dialog = screen.getByRole('dialog', { name: 'Sửa tài sản' })
+    expect(within(dialog).getByRole('form', { name: 'Sửa tài sản' })).toBeInTheDocument()
+  })
+
   it('render_WithDocuments_ListsEachWithEncryptionAndSignatureState', async () => {
     renderAt()
 

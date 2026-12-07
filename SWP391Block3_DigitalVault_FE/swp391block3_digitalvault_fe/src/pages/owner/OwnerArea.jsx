@@ -1,6 +1,6 @@
 import { useContext, useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { Activity, Bell, ClipboardList, CreditCard, FolderLock, History, LogOut, Receipt, Settings, ShieldCheck, UserCog, Users, Vault } from 'lucide-react'
+import { Activity, Bell, ClipboardList, CreditCard, FolderLock, History, LogOut, Receipt, Settings, ShieldCheck, UserCog, Users } from 'lucide-react'
 import * as workspaceApi from '../../api/workspaceApi'
 import { AuthContext } from '../../contexts/authContextValue'
 import { useLayoutContext } from '../../hooks/useLayoutContext'
@@ -11,15 +11,13 @@ import './owner.css'
 import '../../components/workspace/workspace.css'
 import './ownerLayout.css'
 
-// Mục không có đường dẫn là chức năng chưa có trang: vẫn hiện theo thiết kế nhưng vô hiệu hoá
 const GROUPS = [
   [
     'KHO TÀI SẢN SỐ',
     [
-      ['Két số', Vault, '/owner/vaults'],
       ['Danh mục tài sản số', FolderLock, '/owner/assets'],
       ['Người thụ hưởng', Users, '/owner/beneficiaries'],
-      ['Người thi hành (Executor)', UserCog, null],
+      ['Người thi hành (Executor)', UserCog, '/owner/executor'],
       ['Hồ sơ bàn giao', ClipboardList, '/owner/handovers'],
       ['Gói dịch vụ', CreditCard, '/owner/plans'],
       ['Giao dịch', Receipt, '/owner/transactions'],
@@ -96,8 +94,7 @@ function OwnerArea() {
           {GROUPS.map(([title, items]) => (
             <div key={title} className="lv-side-group">
               <p>{title}</p>
-              {items.map(([label, Icon, to]) =>
-                to ? (
+              {items.map(([label, Icon, to]) => (
                   <NavLink key={label} to={to} className="lv-side-item" aria-label={label}>
                     <Icon size={16} aria-hidden="true" />
                     <span>{label}</span>
@@ -107,14 +104,7 @@ function OwnerArea() {
                       </b>
                     )}
                   </NavLink>
-                ) : (
-                  <button key={label} type="button" className="lv-side-item" disabled>
-                    <Icon size={16} aria-hidden="true" />
-                    <span>{label}</span>
-                    <small>Sắp có</small>
-                  </button>
-                ),
-              )}
+              ))}
             </div>
           ))}
         </nav>
