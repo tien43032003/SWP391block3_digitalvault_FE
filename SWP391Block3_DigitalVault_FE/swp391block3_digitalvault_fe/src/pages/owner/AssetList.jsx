@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { NavLink } from 'react-router-dom'
 import { STATUS_LABELS } from './assetStatus'
 
 // Danh sách thẻ tài sản, tên là liên kết sang trang chi tiết
@@ -9,7 +9,7 @@ function AssetList({ assets }) {
         <li key={asset.assetId} className="lv-vault-item">
           <div className="lv-vault-main">
             <h2>
-              <Link to={`/owner/assets/${asset.assetId}`}>{asset.name}</Link>
+              <NavLink to={`/owner/assets/${asset.assetId}`}>{asset.name}</NavLink>
             </h2>
             {asset.description && <p>{asset.description}</p>}
             <div className="lv-doc-tags">

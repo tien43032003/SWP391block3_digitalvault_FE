@@ -46,6 +46,16 @@ describe('OwnerArea', () => {
     expect(screen.getByRole('link', { name: 'Người thụ hưởng' })).toHaveAttribute('href', '/owner/beneficiaries')
   })
 
+  it('render_Always_ListsUpcomingFeaturesAsNotClickable', () => {
+    renderArea()
+
+    for (const name of ['Giấy tờ', 'Người thực thi', 'Bàn giao', 'Xác nhận còn sống', 'Gói dịch vụ', 'Tài khoản']) {
+      expect(screen.getByText(name)).toBeInTheDocument()
+      expect(screen.queryByRole('link', { name: new RegExp(name) })).not.toBeInTheDocument()
+    }
+    expect(screen.getAllByText('Sắp có')).toHaveLength(6)
+  })
+
   it('render_OnVaultsPage_MarksVaultsLinkAsCurrent', () => {
     renderArea('/owner/vaults')
 

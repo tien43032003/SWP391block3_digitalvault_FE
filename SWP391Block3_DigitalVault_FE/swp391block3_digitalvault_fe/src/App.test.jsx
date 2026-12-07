@@ -53,7 +53,7 @@ describe('App Owner area', () => {
   it('render_OwnerVaultDetailPathAsOwner_ShowsVaultDetailPage', async () => {
     renderAt('/owner/vaults/3', { isAuthenticated: true, user: { fullName: 'An', roles: ['Owner'] } })
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Két gia đình' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 2, name: 'Két gia đình' })).toBeInTheDocument()
   })
 
   it('render_OwnerBeneficiariesPathAsOwner_ShowsBeneficiariesPage', async () => {

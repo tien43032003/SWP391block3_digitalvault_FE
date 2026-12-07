@@ -41,10 +41,12 @@ function App() {
             </ProtectedRoute>
           }
         >
-          <Route path="/owner/vaults" element={<VaultsPage />} />
-          <Route path="/owner/vaults/:vaultId" element={<VaultDetailPage />} />
-          <Route path="/owner/assets" element={<AssetsPage />} />
-          <Route path="/owner/assets/:assetId" element={<AssetDetailPage />} />
+          <Route path="/owner/vaults" element={<VaultsPage />}>
+            <Route path=":vaultId" element={<VaultDetailPage />} />
+          </Route>
+          <Route path="/owner/assets" element={<AssetsPage />}>
+            <Route path=":assetId" element={<AssetDetailPage />} />
+          </Route>
           <Route path="/owner/beneficiaries" element={<BeneficiariesPage />} />
         </Route>
         <Route path="*" element={<p className="lv-wrap lv-notfound">Không tìm thấy trang.</p>} />

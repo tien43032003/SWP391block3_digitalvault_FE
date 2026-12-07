@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useOutletContext, useParams } from 'react-router-dom'
 import * as ownerApi from '../../api/ownerApi'
 import AssetForm from './AssetForm'
 import AssetList from './AssetList'
@@ -11,8 +11,8 @@ import './owner.css'
 const PAGE_SIZE = 20
 
 // Chi tiết một két: thông tin két và các tài sản nằm trong két; két đang hoạt động thì thêm được tài sản
-function VaultDetailPage() {
-  const vaultId = Number(useParams().vaultId)
+function VaultDetail({ vaultId }) {
+  const Title = useOutletContext() ? 'h2' : 'h1'
   const [vault, setVault] = useState(null)
   const [assets, setAssets] = useState(null)
   const [loadError, setLoadError] = useState('')
@@ -107,7 +107,7 @@ function VaultDetailPage() {
       <div className="lv-page-head">
         <div>
           <p className="lv-kicker">Két số</p>
-          <h1 id="vault-title">{vault.name}</h1>
+          <Title id="vault-title">{vault.name}</Title>
         </div>
         <span className={`lv-badge${isActive ? ' lv-on' : ''}`}>{STATUS_LABELS[vault.status] ?? vault.status}</span>
       </div>
@@ -157,6 +157,12 @@ function VaultDetailPage() {
       )}
     </section>
   )
+}
+
+// key theo mã két để đổi két là làm mới toàn bộ trạng thái
+function VaultDetailPage() {
+  const vaultId = Number(useParams().vaultId)
+  return <VaultDetail key={vaultId} vaultId={vaultId} />
 }
 
 export default VaultDetailPage

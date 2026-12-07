@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from 'react'
+import { Navigate, Outlet, useMatch } from 'react-router-dom'
 import * as ownerApi from '../../api/ownerApi'
 import { ownerErrorMessage } from './ownerErrors'
 import AssetForm from './AssetForm'
@@ -13,6 +14,7 @@ const VAULT_PAGE_SIZE = 50
 // Header, footer, <main> do PublicLayout cấp; thanh điều hướng con do OwnerArea cấp
 function AssetsPage() {
   const filterId = useId()
+  const selected = useMatch('/owner/assets/:assetId')
   const [vaults, setVaults] = useState([])
   const [assets, setAssets] = useState(null)
   const [loadError, setLoadError] = useState('')
@@ -96,6 +98,8 @@ function AssetsPage() {
   const activeVaults = vaults.filter((vault) => vault.status === 'Active')
 
   return (
+    <div className="lv-master">
+    {!selected && assets?.length > 0 && <Navigate replace to={`/owner/assets/${assets[0].assetId}`} />}
     <section className="lv-owner-page" aria-labelledby="assets-title">
       <div className="lv-page-head">
         <div>
@@ -167,6 +171,10 @@ function AssetsPage() {
         </>
       )}
     </section>
+    <div className="lv-detail">
+      <Outlet context={{ onAssetChanged: reload }} />
+    </div>
+    </div>
   )
 }
 

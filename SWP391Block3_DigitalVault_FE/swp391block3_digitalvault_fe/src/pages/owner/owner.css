@@ -329,3 +329,127 @@
 .lv-app .lv-doc-item .lv-actions .lv-btn {
   flex: 0 0 auto;
 }
+
+/* Bố cục mới: menu chức năng bên trái, nội dung bên phải */
+.lv-app .lv-wrap.lv-shell {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  align-items: start;
+  gap: 32px;
+  max-width: 1360px;
+}
+.lv-app .lv-shell .lv-subnav {
+  position: sticky;
+  top: 90px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  border: 0;
+  border-right: 1px solid var(--lv-line);
+  padding-right: 16px;
+}
+.lv-app .lv-shell .lv-subnav a,
+.lv-app .lv-shell .lv-soon {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-left: 3px solid transparent;
+  font-size: 14.5px;
+}
+.lv-app .lv-shell .lv-subnav a[aria-current='page'] {
+  border-left-color: var(--lv-gold);
+  background: var(--lv-paper);
+  font-weight: 600;
+}
+.lv-app .lv-soon {
+  color: var(--lv-mute);
+}
+.lv-app .lv-soon small {
+  font-size: 11px;
+}
+
+/* Danh sách và chi tiết nằm cạnh nhau */
+.lv-app .lv-master {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+  align-items: start;
+  gap: 32px;
+}
+.lv-app .lv-master .lv-vault-list {
+  grid-template-columns: 1fr;
+}
+.lv-app .lv-master .lv-vault-item:has(a[aria-current='page']) {
+  border-color: var(--lv-ink);
+}
+.lv-app .lv-detail {
+  min-width: 0;
+}
+.lv-app .lv-detail .lv-page-head h2 {
+  margin: 0;
+  font-size: 30px;
+}
+/* Có danh sách bên cạnh thì không cần liên kết quay lại */
+.lv-app .lv-detail .lv-backlink {
+  display: none;
+}
+
+@media (max-width: 1100px) {
+  .lv-app .lv-master {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 760px) {
+  .lv-app .lv-wrap.lv-shell {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .lv-app .lv-shell .lv-subnav {
+    position: static;
+    flex-direction: row;
+    overflow-x: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--lv-line);
+    padding: 0;
+    white-space: nowrap;
+  }
+  .lv-app .lv-shell .lv-subnav a,
+  .lv-app .lv-shell .lv-soon {
+    flex: none;
+    gap: 8px;
+  }
+}
+.lv-app .lv-wrap.lv-shell {
+  grid-template-columns: 240px minmax(0, 1fr);
+}
+.lv-app .lv-pager span {
+  white-space: nowrap;
+}
+.lv-app .lv-master .lv-pager {
+  gap: 10px;
+}
+/* Form gán người thụ hưởng nằm gọn trên một hàng khi đủ chỗ */
+.lv-app .lv-alloc-add .lv-vault-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0 16px;
+}
+.lv-app .lv-alloc-add .lv-field {
+  flex: 1 1 200px;
+}
+.lv-app .lv-alloc-add .lv-actions {
+  margin-top: 28px;
+}
+.lv-app .lv-alloc-add .lv-actions .lv-btn {
+  flex: 0 0 auto;
+}
+@media (max-width: 760px) {
+  .lv-app .lv-wrap.lv-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

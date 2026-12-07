@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useOutletContext, useParams } from 'react-router-dom'
 import * as ownerApi from '../../api/ownerApi'
 import AssetForm from './AssetForm'
 import BeneficiarySection from './BeneficiarySection'
@@ -16,8 +16,10 @@ const changeErrorMessage = (error) =>
 
 // Chi tiết một tài sản: thông tin chung (sửa, thu hồi) và danh sách tài liệu (chỉ xem).
 // Trạng thái chữ ký do BE xác minh khi tải tài liệu lên
-function AssetDetailPage() {
-  const { assetId } = useParams()
+function AssetDetail({ assetId }) {
+  // Có context nghĩa là đang nằm cạnh danh sách: tiêu đề hạ xuống h2 và báo danh sách tải lại khi đổi
+  const outlet = useOutletContext()
+  const Title = outlet ? 'h2' : 'h1'
   const [asset, setAsset] = useState(null)
   const [loadError, setLoadError] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
@@ -63,6 +65,7 @@ function AssetDetailPage() {
       const updated = await ownerApi.updateAsset(asset.assetId, { name, type, description })
       // BE trả tài liệu thiếu trạng thái chữ ký nên giữ danh sách tài liệu đang có
       setAsset((current) => ({ ...updated, documents: current.documents }))
+      outlet?.onAssetChanged()
     } catch (error) {
       setActionError(changeErrorMessage(error))
       return false
@@ -79,6 +82,7 @@ function AssetDetailPage() {
     try {
       await ownerApi.revokeAsset(asset.assetId)
       setAsset((current) => ({ ...current, status: 'Revoked' }))
+      outlet?.onAssetChanged()
       setNotice('Đã thu hồi tài sản.')
     } catch (error) {
       setActionError(changeErrorMessage(error))
@@ -125,7 +129,7 @@ function AssetDetailPage() {
       <div className="lv-page-head">
         <div>
           <p className="lv-kicker">{asset.type}</p>
-          <h1 id="asset-title">{asset.name}</h1>
+          <Title id="asset-title">{asset.name}</Title>
         </div>
         <span className={`lv-badge${asset.status === 'Active' ? ' lv-on' : ''}`}>
           {STATUS_LABELS[asset.status] ?? asset.status}
@@ -207,6 +211,12 @@ function AssetDetailPage() {
       )}
     </section>
   )
+}
+
+// key theo mã tài sản để đổi tài sản là làm mới toàn bộ trạng thái
+function AssetDetailPage() {
+  const { assetId } = useParams()
+  return <AssetDetail key={assetId} assetId={assetId} />
 }
 
 export default AssetDetailPage

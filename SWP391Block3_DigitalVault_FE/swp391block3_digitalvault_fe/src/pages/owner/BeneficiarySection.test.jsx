@@ -17,7 +17,6 @@ const renderSection = async (props) => {
 }
 
 const submitNew = async (email, allocation) => {
-  await userEvent.click(screen.getByRole('button', { name: 'Thêm người thụ hưởng' }))
   await userEvent.type(screen.getByLabelText('Email người thụ hưởng'), email)
   await userEvent.type(screen.getByLabelText('Tỷ lệ (%)'), allocation)
   await userEvent.click(screen.getByRole('button', { name: 'Gán' }))
@@ -48,7 +47,7 @@ describe('BeneficiarySection', () => {
     ownerApi.listAllocations.mockResolvedValue(page([{ ...binh, allocation: 100 }]))
     await renderSection()
 
-    expect(screen.queryByRole('button', { name: 'Thêm người thụ hưởng' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('form', { name: 'Gán người thụ hưởng' })).not.toBeInTheDocument()
   })
 
   it('render_LoadFails_ShowsErrorAndRetries', async () => {
@@ -59,6 +58,24 @@ describe('BeneficiarySection', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Thử lại' }))
 
     expect(await screen.findByText('Bình')).toBeInTheDocument()
+  })
+
+  it('render_CanStillAllocate_ShowsAssignFormWithoutStealingFocus', async () => {
+    await renderSection()
+
+    expect(screen.getByRole('form', { name: 'Gán người thụ hưởng' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Email người thụ hưởng')).not.toHaveFocus()
+  })
+
+  it('assign_Success_ClearsFormForNextPerson', async () => {
+    ownerApi.assignBeneficiary.mockResolvedValue({})
+    await renderSection()
+
+    await submitNew('b@example.com', '10')
+    await screen.findByRole('status')
+
+    expect(screen.getByLabelText('Email người thụ hưởng')).toHaveValue('')
+    expect(screen.getByRole('button', { name: 'Gán' })).toBeEnabled()
   })
 
   it('assign_OverRemaining_ShowsErrorAndSkipsRequest', async () => {

@@ -20,7 +20,7 @@ function allocationErrorMessage(error, assigning) {
   return ownerErrorMessage(error)
 }
 
-function AssignForm({ max, onSubmit, onCancel }) {
+function AssignForm({ max, onSubmit }) {
   const id = useId()
   const [email, setEmail] = useState('')
   const [allocation, setAllocation] = useState('')
@@ -62,14 +62,11 @@ function AssignForm({ max, onSubmit, onCancel }) {
 
   return (
     <form className="lv-vault-form" aria-label="Gán người thụ hưởng" onSubmit={handleSubmit} noValidate>
-      {field('email', 'Email người thụ hưởng', email, setEmail, { type: 'email', autoFocus: true })}
+      {field('email', 'Email người thụ hưởng', email, setEmail, { type: 'email' })}
       {field('allocation', 'Tỷ lệ (%)', allocation, setAllocation, { type: 'text', inputMode: 'decimal' })}
       <div className="lv-actions">
         <button type="submit" className="lv-btn lv-gold" disabled={submitting} aria-busy={submitting}>
           {submitting ? 'Đang gán...' : 'Gán'}
-        </button>
-        <button type="button" className="lv-btn lv-ghost" onClick={onCancel} disabled={submitting}>
-          Huỷ
         </button>
       </div>
     </form>
@@ -134,8 +131,9 @@ function BeneficiarySection({ assetId, editable }) {
   const [items, setItems] = useState(null)
   const [loadError, setLoadError] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
-  const [mode, setMode] = useState({ type: 'view' }) // view | add | edit | revoke
+  const [mode, setMode] = useState({ type: 'view' }) // view | edit | revoke
   const [busy, setBusy] = useState(false)
+  const [formVersion, setFormVersion] = useState(0)
   const [notice, setNotice] = useState('')
   const [actionError, setActionError] = useState('')
 
@@ -311,21 +309,18 @@ function BeneficiarySection({ assetId, editable }) {
             </ul>
           )}
 
-          {editable && remaining > 0 && mode.type !== 'add' && (
-            <div className="lv-actions lv-asset-actions lv-alloc-add">
-              <button type="button" className="lv-btn lv-gold" onClick={() => openMode({ type: 'add' })}>
-                Thêm người thụ hưởng
-              </button>
+          {editable && remaining > 0 && (
+            <div className="lv-alloc-add">
+              <AssignForm
+                key={formVersion}
+                max={remaining}
+                onSubmit={async (values) => {
+                  const ok = await run(() => ownerApi.assignBeneficiary(assetId, values), 'Đã gán người thụ hưởng.', true)
+                  if (ok) setFormVersion((v) => v + 1)
+                  return ok
+                }}
+              />
             </div>
-          )}
-          {editable && mode.type === 'add' && (
-            <AssignForm
-              max={remaining}
-              onSubmit={(values) =>
-                run(() => ownerApi.assignBeneficiary(assetId, values), 'Đã gán người thụ hưởng.', true)
-              }
-              onCancel={() => openMode({ type: 'view' })}
-            />
           )}
         </>
       )}
