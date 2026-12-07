@@ -63,6 +63,26 @@ const ADMIN_LINKS = [
 export default function App() {
   return (
     <Routes>
+      {/* Khu Chủ sở hữu có khung riêng, không nằm trong PublicLayout */}
+      <Route path="/owner" element={<ProtectedRoute allowedRoles={['Owner']}><OwnerArea /></ProtectedRoute>}>
+        <Route index element={<Navigate to="vaults" replace />} />
+        <Route path="vaults" element={<VaultsPage />}>
+          <Route path=":vaultId" element={<VaultDetailPage />} />
+        </Route>
+        <Route path="assets" element={<AssetsPage />}>
+          <Route path=":assetId" element={<AssetDetailPage />} />
+        </Route>
+        <Route path="beneficiaries" element={<BeneficiariesPage />} />
+        <Route path="handovers" element={<HandoverListPage title="Hồ sơ bàn giao" kicker="Chủ sở hữu" path="/owner/handovers" detailBase="/owner/handovers" filter />} />
+        <Route path="handovers/:requestId" element={<HandoverDetailPage role="Owner" />} />
+        <Route path="proof-of-life" element={<LifeConfirmationPage />} />
+        <Route path="notifications" element={<NotificationsPage />} />
+        <Route path="activity-log" element={<ActivityPage />} />
+        <Route path="security" element={<OwnerAccountPage />} />
+        <Route path="plans" element={<PlansPage />} />
+        <Route path="transactions" element={<TransactionsPage />} />
+      </Route>
+
       <Route element={<PublicLayout />}>
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
@@ -76,25 +96,6 @@ export default function App() {
         <Route path="/403" element={<ForbiddenPage />} />
         <Route path="/payment/vnpay-return" element={<PaymentReturnPage />} />
         <Route path="/payment-result" element={<PaymentReturnPage />} />
-
-        <Route path="/owner" element={<ProtectedRoute allowedRoles={['Owner']}><OwnerArea /></ProtectedRoute>}>
-          <Route index element={<Navigate to="vaults" replace />} />
-          <Route path="vaults" element={<VaultsPage />}>
-            <Route path=":vaultId" element={<VaultDetailPage />} />
-          </Route>
-          <Route path="assets" element={<AssetsPage />}>
-            <Route path=":assetId" element={<AssetDetailPage />} />
-          </Route>
-          <Route path="beneficiaries" element={<BeneficiariesPage />} />
-          <Route path="handovers" element={<HandoverListPage title="Hồ sơ bàn giao" kicker="Chủ sở hữu" path="/owner/handovers" detailBase="/owner/handovers" filter />} />
-          <Route path="handovers/:requestId" element={<HandoverDetailPage role="Owner" />} />
-          <Route path="proof-of-life" element={<LifeConfirmationPage />} />
-          <Route path="notifications" element={<NotificationsPage />} />
-          <Route path="activity-log" element={<ActivityPage />} />
-          <Route path="security" element={<OwnerAccountPage />} />
-          <Route path="plans" element={<PlansPage />} />
-          <Route path="transactions" element={<TransactionsPage />} />
-        </Route>
 
         <Route path="/executor" element={<ProtectedRoute allowedRoles={['Executor']}>
           <WorkspaceArea label="Khu vực Người thi hành" links={EXECUTOR_LINKS} />
