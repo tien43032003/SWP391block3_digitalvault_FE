@@ -268,3 +268,21 @@
 .lv-owner .lv-filter span { display: block; margin-bottom: 8px; font-size: 13.5px; font-weight: 600; }
 .lv-owner .lv-vault-extra { margin-top: 20px; }
 .lv-owner .modal-content { border: 0; border-radius: 16px; overflow: hidden; }
+
+/* Khoảng cách giữa các box trong khu Owner giảm một nửa. Chỉ áp dụng cho Owner, không đổi khoảng đệm bên trong box */
+.lv-owner .lv-app.lv-owner-main { padding: 14px; }
+.lv-owner .lv-app :is(.lv-catalog, .lv-detail-grid) { gap: 10px; }
+.lv-owner .lv-app .lv-banner { margin-bottom: 10px; }
+.lv-owner .lv-app .lv-stats { gap: 7px; margin-bottom: 10px; }
+.lv-owner .lv-app .lv-page-head { margin-bottom: 10px; }
+.lv-owner .lv-app .lv-vault-form { margin-bottom: 14px; }
+.lv-owner .lv-app .lv-vault-list { gap: 11px; }
+.lv-owner .lv-app :is(.lv-work-stack, .lv-work-grid) { gap: 11px; }
+.lv-owner .lv-app :is(.lv-asset-actions, .lv-asset-desc) { margin-bottom: 16px; }
+.lv-owner .lv-app .lv-vault-extra { margin-top: 10px; margin-bottom: 16px; }
+.lv-owner .lv-app .lv-beneficiaries { margin-bottom: 20px; }
+.lv-owner .lv-app .lv-detail-grid .lv-beneficiaries { margin: 0; }
+.lv-owner .lv-app .lv-master { gap: 16px; }
+.lv-owner .lv-app :is(.lv-alert, .lv-notice, .lv-backlink, .lv-work-back) { margin-bottom: 10px; }
+.lv-owner .lv-app .lv-filter { margin-bottom: 12px; }
+.lv-owner .lv-app .lv-pager { margin-top: 14px; }
