@@ -61,7 +61,7 @@ describe('OwnerArea', () => {
       'Gói dịch vụ': '/owner/plans',
       'Giao dịch': '/owner/transactions',
       'Thông báo': '/owner/notifications',
-      'Điểm danh sự sống': '/owner/proof-of-life',
+      'Vườn ký ức': '/owner/proof-of-life',
       'Nhật ký hoạt động': '/owner/activity-log',
       'Cài đặt bảo mật': '/owner/security',
     }

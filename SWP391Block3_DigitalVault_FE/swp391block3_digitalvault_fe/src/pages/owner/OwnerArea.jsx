@@ -1,6 +1,6 @@
 import { useContext, useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { Activity, Bell, ClipboardList, CreditCard, FolderLock, History, LogOut, Receipt, Settings, ShieldCheck, UserCog, Users } from 'lucide-react'
+import { Bell, ClipboardList, CreditCard, FolderLock, History, LogOut, Receipt, Settings, ShieldCheck, Sprout, UserCog, Users } from 'lucide-react'
 import * as workspaceApi from '../../api/workspaceApi'
 import { AuthContext } from '../../contexts/authContextValue'
 import { useLayoutContext } from '../../hooks/useLayoutContext'
@@ -27,7 +27,7 @@ const GROUPS = [
     'GIÁM SÁT & BẢO MẬT',
     [
       ['Thông báo', Bell, '/owner/notifications'],
-      ['Điểm danh sự sống', Activity, '/owner/proof-of-life'],
+      ['Vườn ký ức', Sprout, '/owner/proof-of-life'],
       ['Nhật ký hoạt động', History, '/owner/activity-log'],
       ['Cài đặt bảo mật', Settings, '/owner/security'],
     ],
