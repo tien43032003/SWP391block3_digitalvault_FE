@@ -4,6 +4,7 @@ import { getOptional, post } from '../../api/workspaceApi'
 import { ActionForm, Badge, DataState, DocumentFields, Documents, Feedback, Field, Page, Pager } from '../../components/workspace/WorkspaceUi'
 import { formatDate, useApiData } from '../../components/workspace/workspaceData'
 import { useWorkspaceAction, useWorkspaceData } from '../../hooks/useWorkspaceData'
+import { typeLabel, useAssetTypes } from '../owner/assetTypes'
 
 const HANDOVERS = '/beneficiary/handovers'
 const ASSETS = '/beneficiary/assets'
@@ -45,6 +46,7 @@ function BeneficiaryList({ assets }) {
 }
 
 export function InheritedAssetPage() {
+  const types = useAssetTypes()
   const { assetId } = useParams()
   const path = ASSETS + '/' + assetId
   const query = useApiData(path)
@@ -52,7 +54,7 @@ export function InheritedAssetPage() {
     <Page kicker="Tài sản thụ hưởng" title={asset.name} back={{ to: ASSETS, label: 'Danh sách tài sản' }}>
       <div className="lv-work-panel">
         <h2>Thông tin tài sản</h2>
-        <p>{asset.type}</p>
+        <p>{typeLabel(types, asset.type)}</p>
         {asset.description && <p>{asset.description}</p>}
         <Link className="lv-work-link" to={HANDOVERS + '/' + handoverId}>Xem hồ sơ thụ hưởng</Link>
         <h3 className="mt-4">Giấy tờ</h3>

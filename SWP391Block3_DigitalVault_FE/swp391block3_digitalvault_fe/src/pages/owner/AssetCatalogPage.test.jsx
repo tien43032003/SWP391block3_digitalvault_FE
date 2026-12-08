@@ -214,10 +214,10 @@ describe('AssetCatalogPage', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Thêm tài sản mới' }))
     await user.type(screen.getByLabelText('Tên tài sản'), 'Hợp đồng')
-    await user.type(screen.getByLabelText(/Loại tài sản/), 'Document')
+    await user.selectOptions(screen.getByLabelText(/Loại tài sản/), 'Will')
     await user.click(screen.getByRole('button', { name: 'Lưu tài sản' }))
 
-    expect(ownerApi.createAsset).toHaveBeenCalledWith({ vaultId: 3, name: 'Hợp đồng', type: 'Document', description: null })
+    expect(ownerApi.createAsset).toHaveBeenCalledWith({ vaultId: 3, name: 'Hợp đồng', type: 'Will', description: null })
     expect(await screen.findByText('Đã thêm tài sản "Hợp đồng".')).toBeInTheDocument()
   })
 
@@ -235,9 +235,10 @@ describe('AssetCatalogPage', () => {
     const user = renderPage()
 
     await user.click(within(await screen.findByRole('article', { name: 'Sổ tiết kiệm' })).getByRole('button', { name: 'Chỉnh sửa' }))
+    await user.selectOptions(screen.getByLabelText('Loại tài sản'), 'Will')
     await user.click(screen.getByRole('button', { name: 'Lưu' }))
 
-    expect(ownerApi.updateAsset).toHaveBeenCalledWith(7, { name: 'Sổ tiết kiệm', type: 'Bank', description: 'Sổ ngân hàng' })
+    expect(ownerApi.updateAsset).toHaveBeenCalledWith(7, { name: 'Sổ tiết kiệm', type: 'Will', description: 'Sổ ngân hàng' })
     expect(await screen.findByText('Đã lưu tài sản.')).toBeInTheDocument()
   })
 })

@@ -13,6 +13,7 @@ import { assetCode, buildStats, filterAssets, pad2, typeTabs } from './catalog'
 import { relationshipLabel } from './relationships'
 import { ownerErrorMessage } from './ownerErrors'
 import { useVaults } from './useVaults'
+import { typeLabel, useAssetTypes } from './assetTypes'
 import '../auth/auth.css'
 import './owner.css'
 import './catalog.css'
@@ -99,6 +100,7 @@ function Stats({ vaultId, assets }) {
 }
 
 function AssetCard({ asset, onEdit }) {
+  const types = useAssetTypes()
   const id = `asset-card-${asset.assetId}`
   const [first] = asset.documents ?? []
   const extra = (asset.documents?.length ?? 0) - 1
@@ -110,7 +112,7 @@ function AssetCard({ asset, onEdit }) {
       <div className="lv-asset-body">
         <p className="lv-tags">
           <span>{assetCode(asset)}</span>
-          <span>{asset.type}</span>
+          <span>{typeLabel(types, asset.type)}</span>
           <span>{first ? `Đã đính kèm ${asset.documents.length} file` : 'Chưa có giấy tờ'}</span>
           {asset.status !== 'Active' && <span>{statusLabel(asset.status)}</span>}
         </p>
@@ -144,6 +146,7 @@ function AssetCard({ asset, onEdit }) {
 }
 
 function AssetPanel({ assets, canChange, onAdd, onEdit }) {
+  const types = useAssetTypes()
   const [query, setQuery] = useState('')
   const [type, setType] = useState('')
   const [page, setPage] = useState(1)
@@ -188,7 +191,7 @@ function AssetPanel({ assets, canChange, onAdd, onEdit }) {
               setPage(1)
             }}
           >
-            {`${label} (${count})`}
+            {`${key ? typeLabel(types, key) : label} (${count})`}
           </button>
         ))}
       </div>

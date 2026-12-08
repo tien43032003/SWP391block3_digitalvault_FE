@@ -31,7 +31,7 @@ export function validateAsset({ vaultId, name, type, description }) {
   if (!trimmedName) errors.name = 'Nhập tên tài sản'
   else if (trimmedName.length > MAX_ASSET_NAME_LENGTH) errors.name = 'Tên tài sản tối đa 100 ký tự'
 
-  if (!trimmedType) errors.type = 'Nhập loại tài sản'
+  if (!trimmedType) errors.type = 'Chọn loại tài sản'
   else if (trimmedType.length > MAX_ASSET_TYPE_LENGTH) errors.type = 'Loại tài sản tối đa 50 ký tự'
   else if (!PRINTABLE_ASCII.test(trimmedType)) errors.type = 'Loại tài sản chỉ dùng chữ không dấu, số và ký hiệu thường'
 

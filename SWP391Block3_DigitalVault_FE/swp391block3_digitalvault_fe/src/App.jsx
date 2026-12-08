@@ -4,6 +4,7 @@ import PublicLayout from './components/layout/PublicLayout'
 import WorkspaceArea from './components/workspace/WorkspaceArea'
 import AdminPlansPage from './pages/admin/AdminPlansPage'
 import AdminSecurityPage from './pages/admin/AdminSecurityPage'
+import AdminAssetTypesPage from './pages/admin/AdminAssetTypesPage'
 import AdminSubscriptionsPage from './pages/admin/AdminSubscriptionsPage'
 import AdminUsersPage from './pages/admin/AdminUsersPage'
 import ForgotPasswordPage from './pages/auth/ForgotPasswordPage'
@@ -53,6 +54,7 @@ const BENEFICIARY_LINKS = [
 const ADMIN_LINKS = [
   ['/admin/users', 'Người dùng'],
   ['/admin/handovers', 'Hồ sơ bàn giao'],
+  ['/admin/asset-types', 'Loại tài sản'],
   ['/admin/plans', 'Gói dịch vụ'],
   ['/admin/subscriptions', 'Đăng ký gói'],
   ['/admin/transactions', 'Giao dịch'],
@@ -135,6 +137,7 @@ export default function App() {
           <Route index element={<Navigate to="users" replace />} />
           <Route path="users" element={<AdminUsersPage />} />
           <Route path="handovers" element={<HandoverListPage title="Hồ sơ bàn giao" kicker="Quản trị" path="/admin/handovers" filter />} />
+          <Route path="asset-types" element={<AdminAssetTypesPage />} />
           <Route path="plans" element={<AdminPlansPage />} />
           <Route path="subscriptions" element={<AdminSubscriptionsPage />} />
           <Route path="transactions" element={<TransactionsPage admin />} />

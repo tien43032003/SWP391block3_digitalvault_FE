@@ -47,7 +47,7 @@ describe('validateAsset', () => {
   })
 
   it('validateAsset_BlankType_AsksForType', () => {
-    expect(validateAsset({ ...valid, type: '' }).type).toBe('Nhập loại tài sản')
+    expect(validateAsset({ ...valid, type: '' }).type).toBe('Chọn loại tài sản')
   })
 
   it('validateAsset_TypeOver50Chars_ReportsTooLong', () => {

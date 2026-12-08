@@ -45,13 +45,13 @@ describe('Luồng hồ sơ trong giao diện mới', () => {
     const user = userEvent.setup()
     await user.click(await screen.findByRole('button', { name: 'Thêm tài sản mới' }))
     await user.type(screen.getByLabelText('Tên tài sản'), 'Tài liệu gia đình')
-    await user.type(screen.getByLabelText(/Loại tài sản/), 'Document')
+    await user.selectOptions(screen.getByLabelText(/Loại tài sản/), 'Will')
     await user.click(screen.getByRole('button', { name: 'Lưu tài sản' }))
 
     expect(await screen.findByText('Đã thêm tài sản "Tài liệu gia đình".')).toBeInTheDocument()
     expect(ownerApi.listAssets).toHaveBeenCalledWith({ vaultId: 8, page: 1, pageSize: 100 })
     expect(ownerApi.createAsset).toHaveBeenCalledWith({
-      vaultId: 8, name: 'Tài liệu gia đình', type: 'Document', description: null,
+      vaultId: 8, name: 'Tài liệu gia đình', type: 'Will', description: null,
     })
   })
 

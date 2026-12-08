@@ -91,3 +91,9 @@ export async function listBeneficiaries({ page = 1, pageSize = 20 } = {}) {
   const response = await axiosClient.get('/owner/beneficiaries', { params: { page, pageSize } })
   return response.data
 }
+
+// Loại tài sản đang được bật, do admin quản lý
+export async function listAssetTypes() {
+  const response = await axiosClient.get('/asset-types')
+  return response.data
+}

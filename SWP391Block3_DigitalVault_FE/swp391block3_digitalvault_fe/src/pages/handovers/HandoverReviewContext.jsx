@@ -3,6 +3,7 @@ import { post } from '../../api/workspaceApi'
 import { ActionForm, Badge, DataState, Documents, Feedback, Field, Pager } from '../../components/workspace/WorkspaceUi'
 import { formatDate, useApiData } from '../../components/workspace/workspaceData'
 import { useWorkspaceAction } from '../../hooks/useWorkspaceData'
+import { typeLabel, useAssetTypes } from '../owner/assetTypes'
 
 function HandoverChat({ requestId }) {
   const [page, setPage] = useState(1)
@@ -39,6 +40,7 @@ function HandoverChat({ requestId }) {
 }
 
 function LegalAssets({ path }) {
+  const types = useAssetTypes()
   const [page, setPage] = useState(1)
   const query = useApiData(path + '/assets', page)
   return (
@@ -49,7 +51,7 @@ function LegalAssets({ path }) {
           {items.length ? <div className="lv-work-stack">
             {items.map((asset) => <div key={asset.assetId}>
               <h3>{asset.name}</h3>
-              <p>{asset.type}{asset.description ? ' · ' + asset.description : ''}</p>
+              <p>{typeLabel(types, asset.type)}{asset.description ? ' · ' + asset.description : ''}</p>
               <Documents items={asset.documents} sealed />
             </div>)}
           </div> : <p className="lv-empty">Không có tài sản trên trang này.</p>}
