@@ -18,6 +18,7 @@ import ResetPasswordPage from './pages/auth/ResetPasswordPage'
 import TwoFactorPage from './pages/auth/TwoFactorPage'
 import BeneficiaryGate from './pages/beneficiary/BeneficiaryGate'
 import { BeneficiaryHandoverPage, BeneficiaryListPage, InheritedAssetPage } from './pages/beneficiary/BeneficiaryPages'
+import HandoverCertificatePage from './pages/beneficiary/HandoverCertificatePage'
 import ForbiddenPage from './pages/errors/ForbiddenPage'
 import ExecutorAssignmentsPage from './pages/handovers/ExecutorAssignmentsPage'
 import HandoverDetailPage from './pages/handovers/HandoverDetailPage'
@@ -127,6 +128,7 @@ export default function App() {
           <Route element={<BeneficiaryGate />}>
             <Route path="handovers" element={<BeneficiaryListPage />} />
             <Route path="handovers/:handoverId" element={<BeneficiaryHandoverPage />} />
+            <Route path="handovers/:handoverId/certificate" element={<HandoverCertificatePage />} />
             <Route path="assets" element={<BeneficiaryListPage assets />} />
             <Route path="assets/:assetId" element={<InheritedAssetPage />} />
           </Route>

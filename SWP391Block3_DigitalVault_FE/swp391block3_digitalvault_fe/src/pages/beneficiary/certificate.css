@@ -1,0 +1,11 @@
+.lv-certificate-hash { display: block; overflow-wrap: anywhere; font-size: 0.8rem; }
+.lv-certificate li > span:first-child { min-width: 0; }
+.lv-certificate-broken { color: #b42318; font-weight: 700; }
+
+/* Khi in chỉ giữ lại nội dung chứng nhận */
+@media print {
+  body:has(.lv-certificate) * { visibility: hidden; }
+  body:has(.lv-certificate) .lv-certificate,
+  body:has(.lv-certificate) .lv-certificate * { visibility: visible; color: #000; }
+  body:has(.lv-certificate) .lv-certificate { position: absolute; top: 0; left: 0; width: 100%; }
+}
