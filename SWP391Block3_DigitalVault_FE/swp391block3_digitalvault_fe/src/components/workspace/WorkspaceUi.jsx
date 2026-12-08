@@ -88,7 +88,9 @@ export function DocumentFields({ fileLabel = 'Tệp tài liệu', signatureRequi
   return (
     <>
       <Field label={fileLabel} type="file" name={fileName} accept=".pdf,.png,.jpg,.jpeg,.txt" required />
-      <Field label={'Chữ ký rời (.sig)' + (signatureRequired ? '' : ' · tùy chọn')} type="file" name="Signature" accept=".sig" required={signatureRequired} />
+      {/* Tạm thời không bắt buộc chữ ký để demo; BE quyết định theo Security:RequireSignature. Khôi phục: required={signatureRequired} */}
+      <Field label={'Chữ ký rời (.sig)' + (signatureRequired ? '' : ' · tùy chọn')} type="file" name="Signature" accept=".sig" />
+      {signatureRequired && <small>Tạm thời có thể bỏ trống ô chữ ký.</small>}
     </>
   )
 }

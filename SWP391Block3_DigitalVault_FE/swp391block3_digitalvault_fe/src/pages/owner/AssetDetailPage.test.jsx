@@ -93,11 +93,11 @@ describe('AssetDetailPage', () => {
     expect(workspaceApi.get).toHaveBeenCalledWith('/owner/assets/7/documents', { page: 1, pageSize: 20 })
   })
 
-  it('render_ActiveAsset_OffersUploadWithRequiredSignature', async () => {
+  it('render_ActiveAsset_OffersUploadWithOptionalSignature', async () => {
     renderAt()
 
     expect(await screen.findByRole('form', { name: 'Tải giấy tờ lên' })).toBeInTheDocument()
-    expect(screen.getByLabelText('Chữ ký rời (.sig)')).toBeRequired()
+    expect(screen.getByLabelText('Chữ ký rời (.sig)')).not.toBeRequired()
   })
 
   it('render_AfterLoad_ShowsBeneficiarySectionOfThisAsset', async () => {
