@@ -8,9 +8,9 @@ import BeneficiariesPage from './BeneficiariesPage'
 vi.mock('../../api/ownerApi')
 
 const rows = [
-  { assetId: 7, beneficiaryId: 9, fullName: 'Bình', allocation: 60, status: 'Active' },
-  { assetId: 99, beneficiaryId: 10, fullName: 'Chi', allocation: 20, status: 'Active' },
-  { assetId: 7, beneficiaryId: 8, fullName: 'Cũ', allocation: 40, status: 'Revoked' },
+  { assetId: 7, beneficiaryId: 9, fullName: 'Bình', relationship: 'Child', status: 'Active' },
+  { assetId: 99, beneficiaryId: 10, fullName: 'Chi', relationship: 'Sibling', status: 'Active' },
+  { assetId: 7, beneficiaryId: 8, fullName: 'Cũ', relationship: 'Spouse', status: 'Revoked' },
 ]
 const page = (items) => ({ page: 1, pageSize: 20, items })
 const renderPage = () => render(<BeneficiariesPage />, { wrapper: MemoryRouter })
@@ -29,7 +29,7 @@ describe('BeneficiariesPage', () => {
     expect(screen.queryByText('Cũ')).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Sổ tiết kiệm' })).toHaveAttribute('href', '/owner/assets/7')
     expect(screen.getByRole('link', { name: 'Tài sản #99' })).toHaveAttribute('href', '/owner/assets/99')
-    expect(screen.getByText('60%')).toBeInTheDocument()
+    expect(screen.getByText('Con')).toBeInTheDocument()
   })
 
   it('render_NoRows_ShowsEmptyMessage', async () => {

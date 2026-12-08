@@ -25,7 +25,7 @@ function BeneficiaryList({ assets }) {
                 {assets ? (
                   <span>
                     <Link className="lv-work-link" to={String(item.asset.assetId)}>{item.asset.name}</Link>
-                    <small>Phân bổ {item.allocation}%</small>
+                    <small>Đồng sở hữu</small>
                   </span>
                 ) : (
                   <span>
@@ -48,11 +48,11 @@ export function InheritedAssetPage() {
   const { assetId } = useParams()
   const path = ASSETS + '/' + assetId
   const query = useApiData(path)
-  return <DataState query={query}>{({ asset, allocation, handoverId }) => (
+  return <DataState query={query}>{({ asset, handoverId }) => (
     <Page kicker="Tài sản thụ hưởng" title={asset.name} back={{ to: ASSETS, label: 'Danh sách tài sản' }}>
       <div className="lv-work-panel">
         <h2>Thông tin tài sản</h2>
-        <p>{asset.type} · Phân bổ {allocation}%</p>
+        <p>{asset.type}</p>
         {asset.description && <p>{asset.description}</p>}
         <Link className="lv-work-link" to={HANDOVERS + '/' + handoverId}>Xem hồ sơ thụ hưởng</Link>
         <h3 className="mt-4">Giấy tờ</h3>

@@ -42,32 +42,15 @@ export function validateAsset({ vaultId, name, type, description }) {
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-// Đổi chuỗi người dùng nhập (chấp nhận dấu phẩy thập phân) thành số
-export function parseAllocation(value) {
-  return Number(String(value).trim().replace(',', '.'))
-}
-
-// Kiểm tra tỷ lệ phân bổ; max là phần trăm còn được phân bổ. Trả về chuỗi rỗng nếu hợp lệ
-export function validateAllocation(value, max) {
-  const text = String(value).trim().replace(',', '.')
-  if (!text) return 'Nhập tỷ lệ phần trăm'
-  const number = Number(text)
-  if (!(number > 0)) return 'Tỷ lệ phải là số lớn hơn 0'
-  if (!/^\d+(\.\d{1,2})?$/.test(text)) return 'Tỷ lệ tối đa 2 chữ số thập phân'
-  if (number > max) return `Chỉ còn phân bổ được tối đa ${max}%`
-  return ''
-}
-
-// Kiểm tra form gán người thụ hưởng (email ≤150 theo BE)
-export function validateBeneficiary({ email, allocation }, max) {
+// Kiểm tra form thêm người đồng sở hữu (email ≤150 theo BE)
+export function validateBeneficiary({ email, relationship }) {
   const errors = {}
   const trimmed = email.trim()
 
-  if (!trimmed) errors.email = 'Nhập email người thụ hưởng'
+  if (!trimmed) errors.email = 'Nhập email người đồng sở hữu'
   else if (trimmed.length > 150 || !EMAIL_PATTERN.test(trimmed)) errors.email = 'Email chưa đúng định dạng'
 
-  const allocationError = validateAllocation(allocation, max)
-  if (allocationError) errors.allocation = allocationError
+  if (!relationship) errors.relationship = 'Chọn quan hệ với bạn'
 
   return errors
 }

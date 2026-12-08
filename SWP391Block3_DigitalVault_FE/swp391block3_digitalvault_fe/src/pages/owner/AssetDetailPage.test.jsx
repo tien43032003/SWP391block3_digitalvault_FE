@@ -103,7 +103,7 @@ describe('AssetDetailPage', () => {
   it('render_AfterLoad_ShowsBeneficiarySectionOfThisAsset', async () => {
     renderAt()
 
-    expect(await screen.findByRole('heading', { name: 'Người thụ hưởng' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Người đồng sở hữu' })).toBeInTheDocument()
     expect(ownerApi.listAllocations).toHaveBeenCalledWith(7)
   })
 

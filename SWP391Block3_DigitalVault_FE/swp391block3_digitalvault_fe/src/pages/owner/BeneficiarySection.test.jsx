@@ -6,20 +6,20 @@ import BeneficiarySection from './BeneficiarySection'
 
 vi.mock('../../api/ownerApi')
 
-const binh = { assignmentId: 2, assetId: 7, beneficiaryId: 9, fullName: 'Bình', allocation: 60, status: 'Active' }
-const old = { assignmentId: 1, assetId: 7, beneficiaryId: 8, fullName: 'Cũ', allocation: 40, status: 'Revoked' }
+const binh = { assignmentId: 2, assetId: 7, beneficiaryId: 9, fullName: 'Bình', relationship: 'Child', status: 'Active' }
+const old = { assignmentId: 1, assetId: 7, beneficiaryId: 8, fullName: 'Cũ', relationship: 'Spouse', status: 'Revoked' }
 const page = (items) => ({ page: 1, pageSize: 100, items })
 const apiError = (status) => Object.assign(new Error('x'), { status, response: { data: {} } })
 
 const renderSection = async (props) => {
   render(<BeneficiarySection assetId={7} editable {...props} />)
-  await screen.findByText(/đã phân bổ/i)
+  await screen.findByRole('form', { name: 'Thêm người đồng sở hữu' }).catch(() => screen.findByText('Bình'))
 }
 
-const submitNew = async (email, allocation) => {
-  await userEvent.type(screen.getByLabelText('Email người thụ hưởng'), email)
-  await userEvent.type(screen.getByLabelText('Tỷ lệ (%)'), allocation)
-  await userEvent.click(screen.getByRole('button', { name: 'Gán' }))
+const submitNew = async (email, relationship = 'Child') => {
+  await userEvent.type(screen.getByLabelText('Email người đồng sở hữu'), email)
+  if (relationship) await userEvent.selectOptions(screen.getByLabelText('Quan hệ với bạn'), relationship)
+  await userEvent.click(screen.getByRole('button', { name: 'Thêm' }))
 }
 
 describe('BeneficiarySection', () => {
@@ -28,26 +28,19 @@ describe('BeneficiarySection', () => {
     ownerApi.listAllocations.mockResolvedValue(page([binh, old]))
   })
 
-  it('render_WithAllocations_ShowsActiveOnlyAndTotal', async () => {
+  it('render_WithCoOwners_ShowsActiveOnlyWithRelationship', async () => {
     await renderSection()
 
-    expect(screen.getByText('Bình')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Người đồng sở hữu' })).toBeInTheDocument()
+    expect(within(screen.getByRole('list', { name: 'Người đồng sở hữu' })).getByText('Con')).toBeInTheDocument()
     expect(screen.queryByText('Cũ')).not.toBeInTheDocument()
-    expect(screen.getByText('Đã phân bổ 60% · còn 40%')).toBeInTheDocument()
-    expect(screen.getByRole('progressbar', { name: 'Tổng tỷ lệ đã phân bổ' })).toHaveAttribute('aria-valuenow', '60')
+    expect(document.body.textContent).not.toMatch(/%|tỷ lệ/i)
   })
 
   it('render_NotEditable_HidesAllActions', async () => {
     await renderSection({ editable: false })
 
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
-  })
-
-  it('render_FullyAllocated_HidesAddButton', async () => {
-    ownerApi.listAllocations.mockResolvedValue(page([{ ...binh, allocation: 100 }]))
-    await renderSection()
-
-    expect(screen.queryByRole('form', { name: 'Gán người thụ hưởng' })).not.toBeInTheDocument()
   })
 
   it('render_LoadFails_ShowsErrorAndRetries', async () => {
@@ -60,41 +53,41 @@ describe('BeneficiarySection', () => {
     expect(await screen.findByText('Bình')).toBeInTheDocument()
   })
 
-  it('render_CanStillAllocate_ShowsAssignFormWithoutStealingFocus', async () => {
+  it('render_Editable_ShowsAssignFormWithoutStealingFocus', async () => {
     await renderSection()
 
-    expect(screen.getByRole('form', { name: 'Gán người thụ hưởng' })).toBeInTheDocument()
-    expect(screen.getByLabelText('Email người thụ hưởng')).not.toHaveFocus()
+    expect(screen.getByRole('form', { name: 'Thêm người đồng sở hữu' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Email người đồng sở hữu')).not.toHaveFocus()
   })
 
   it('assign_Success_ClearsFormForNextPerson', async () => {
     ownerApi.assignBeneficiary.mockResolvedValue({})
     await renderSection()
 
-    await submitNew('b@example.com', '10')
+    await submitNew('b@example.com')
     await screen.findByRole('status')
 
-    expect(screen.getByLabelText('Email người thụ hưởng')).toHaveValue('')
-    expect(screen.getByRole('button', { name: 'Gán' })).toBeEnabled()
+    expect(screen.getByLabelText('Email người đồng sở hữu')).toHaveValue('')
+    expect(screen.getByRole('button', { name: 'Thêm' })).toBeEnabled()
   })
 
-  it('assign_OverRemaining_ShowsErrorAndSkipsRequest', async () => {
+  it('assign_NoRelationship_ShowsErrorAndSkipsRequest', async () => {
     await renderSection()
 
-    await submitNew('b@example.com', '41')
+    await submitNew('b@example.com', '')
 
-    expect(screen.getByLabelText('Tỷ lệ (%)')).toHaveAccessibleDescription('Chỉ còn phân bổ được tối đa 40%')
+    expect(screen.getByLabelText('Quan hệ với bạn')).toHaveAccessibleDescription('Chọn quan hệ với bạn')
     expect(ownerApi.assignBeneficiary).not.toHaveBeenCalled()
   })
 
-  it('assign_Valid_SendsNumberAndReloads', async () => {
+  it('assign_Valid_SendsRelationshipAndReloads', async () => {
     ownerApi.assignBeneficiary.mockResolvedValue({})
     await renderSection()
 
-    await submitNew('b@example.com', '12,5')
+    await submitNew('b@example.com', 'Sibling')
 
-    expect(ownerApi.assignBeneficiary).toHaveBeenCalledWith(7, { email: 'b@example.com', allocation: 12.5 })
-    expect(await screen.findByRole('status')).toHaveTextContent('Đã gán người thụ hưởng')
+    expect(ownerApi.assignBeneficiary).toHaveBeenCalledWith(7, { email: 'b@example.com', relationship: 'Sibling' })
+    expect(await screen.findByRole('status')).toHaveTextContent('Đã thêm người đồng sở hữu')
     expect(ownerApi.listAllocations).toHaveBeenCalledTimes(2)
   })
 
@@ -102,17 +95,17 @@ describe('BeneficiarySection', () => {
     ownerApi.assignBeneficiary.mockRejectedValue(apiError(404))
     await renderSection()
 
-    await submitNew('moi@example.com', '10')
+    await submitNew('moi@example.com')
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/chưa có tài khoản.*email mời/i)
-    expect(screen.getByLabelText('Email người thụ hưởng')).toHaveValue('moi@example.com')
+    expect(screen.getByLabelText('Email người đồng sở hữu')).toHaveValue('moi@example.com')
   })
 
   it('assign_Conflict409WithVietnameseDetail_ShowsDetail', async () => {
     ownerApi.assignBeneficiary.mockRejectedValue(Object.assign(new Error('x'), { status: 409, response: { data: { detail: 'Người này đã được gán cho tài sản.' } } }))
     await renderSection()
 
-    await submitNew('b@example.com', '10')
+    await submitNew('b@example.com')
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Người này đã được gán cho tài sản.')
   })
@@ -124,32 +117,30 @@ describe('BeneficiarySection', () => {
     ownerApi.assignBeneficiary.mockRejectedValue(apiError(status))
     await renderSection()
 
-    await submitNew('b@example.com', '10')
+    await submitNew('b@example.com')
 
     expect(await screen.findByRole('alert')).toHaveTextContent(message)
   })
 
-  it('edit_NewValue_AllowsUpToOwnShareAndSaves', async () => {
-    ownerApi.changeAllocation.mockResolvedValue({})
+  it('edit_NewRelationship_Saves', async () => {
+    ownerApi.changeRelationship.mockResolvedValue({})
     await renderSection()
-    await userEvent.click(screen.getByRole('button', { name: 'Sửa tỷ lệ của Bình' }))
-    const input = screen.getByLabelText('Tỷ lệ mới của Bình (%)')
+    await userEvent.click(screen.getByRole('button', { name: 'Sửa quan hệ của Bình' }))
 
-    await userEvent.clear(input)
-    await userEvent.type(input, '100')
-    await userEvent.click(screen.getByRole('button', { name: 'Lưu tỷ lệ' }))
+    await userEvent.selectOptions(screen.getByLabelText('Quan hệ mới của Bình'), 'Spouse')
+    await userEvent.click(screen.getByRole('button', { name: 'Lưu' }))
 
-    expect(ownerApi.changeAllocation).toHaveBeenCalledWith(7, 2, 100)
-    expect(await screen.findByRole('status')).toHaveTextContent('Đã cập nhật tỷ lệ')
+    expect(ownerApi.changeRelationship).toHaveBeenCalledWith(7, 2, 'Spouse')
+    expect(await screen.findByRole('status')).toHaveTextContent('Đã cập nhật quan hệ')
   })
 
   it('revoke_Confirm_CallsApiAndReloads', async () => {
     ownerApi.revokeAllocation.mockResolvedValue({})
     await renderSection()
-    await userEvent.click(screen.getByRole('button', { name: 'Thu hồi phân bổ của Bình' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Xoá người đồng sở hữu Bình' }))
     expect(ownerApi.revokeAllocation).not.toHaveBeenCalled()
 
-    const confirm = screen.getByRole('group', { name: 'Xác nhận thu hồi phân bổ' })
+    const confirm = screen.getByRole('group', { name: 'Xác nhận xoá người đồng sở hữu' })
     await userEvent.click(within(confirm).getByRole('button', { name: 'Xác nhận' }))
 
     expect(ownerApi.revokeAllocation).toHaveBeenCalledWith(7, 2)

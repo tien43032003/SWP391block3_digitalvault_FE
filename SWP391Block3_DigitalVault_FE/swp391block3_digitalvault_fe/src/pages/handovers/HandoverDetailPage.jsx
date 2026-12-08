@@ -171,7 +171,7 @@ function HandoverContents({ portal, role, request, verification, path, query }) 
           {cases.length > 0 && <ul className="lv-work-list mt-3">
             {cases.map((item) => <li key={item.handoverId}>
               <span>{item.assetName || 'Tài sản #' + item.assetId}
-                {item.beneficiaryName && <small>{item.beneficiaryName}{item.allocationPercentage != null ? ' · ' + item.allocationPercentage + '%' : ''}</small>}
+                {item.beneficiaryName && <small>{item.beneficiaryName}</small>}
               </span>
               <Badge status={item.status} />
             </li>)}

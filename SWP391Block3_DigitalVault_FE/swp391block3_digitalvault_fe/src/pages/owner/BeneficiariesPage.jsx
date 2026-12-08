@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import * as ownerApi from '../../api/ownerApi'
 import { ownerErrorMessage } from './ownerErrors'
+import { relationshipLabel } from './relationships'
 import '../auth/auth.css'
 import './owner.css'
 
@@ -89,7 +90,7 @@ function BeneficiariesPage() {
                       {assetNames[row.assetId] ?? `Tài sản #${row.assetId}`}
                     </Link>
                   </div>
-                  <span className="lv-badge lv-on">{row.allocation}%</span>
+                  <span className="lv-badge lv-on">{relationshipLabel(row.relationship)}</span>
                 </li>
               ))}
             </ul>

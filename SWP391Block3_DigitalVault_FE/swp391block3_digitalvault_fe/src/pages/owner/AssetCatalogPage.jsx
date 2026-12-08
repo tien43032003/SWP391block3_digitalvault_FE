@@ -10,6 +10,7 @@ import AssetForm from './AssetForm'
 import OwnerModal from './OwnerModal'
 import VaultForm from './VaultForm'
 import { assetCode, buildStats, filterAssets, pad2, typeTabs } from './catalog'
+import { relationshipLabel } from './relationships'
 import { ownerErrorMessage } from './ownerErrors'
 import { useVaults } from './useVaults'
 import '../auth/auth.css'
@@ -119,7 +120,7 @@ function AssetCard({ asset, onEdit }) {
           Người thụ hưởng:{' '}
           <b>
             {asset.beneficiaries.length
-              ? asset.beneficiaries.map((person) => `${person.fullName} (${person.allocation}%)`).join(', ')
+              ? asset.beneficiaries.map((person) => `${person.fullName} (${relationshipLabel(person.relationship)})`).join(', ')
               : 'Chưa phân quyền'}
           </b>
         </p>

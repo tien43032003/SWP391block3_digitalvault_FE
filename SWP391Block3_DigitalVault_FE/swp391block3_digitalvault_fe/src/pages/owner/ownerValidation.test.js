@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { validateAllocation, validateAsset, validateBeneficiary, validateVault } from './ownerValidation'
+import { validateAsset, validateBeneficiary, validateVault } from './ownerValidation'
 
 describe('validateVault', () => {
   it('validateVault_NameOnly_ReturnsNoErrors', () => {
@@ -63,35 +63,15 @@ describe('validateAsset', () => {
   })
 })
 
-describe('validateAllocation', () => {
-  it('validateAllocation_WithinRemaining_ReturnsEmptyString', () => {
-    expect(validateAllocation('40', 40)).toBe('')
-  })
-
-  it('validateAllocation_CommaDecimal_IsAccepted', () => {
-    expect(validateAllocation('33,33', 100)).toBe('')
-  })
-
-  it.each([
-    ['', 100, 'Nhập tỷ lệ phần trăm'],
-    ['abc', 100, 'Tỷ lệ phải là số lớn hơn 0'],
-    ['0', 100, 'Tỷ lệ phải là số lớn hơn 0'],
-    ['10.123', 100, 'Tỷ lệ tối đa 2 chữ số thập phân'],
-    ['41', 40, 'Chỉ còn phân bổ được tối đa 40%'],
-  ])('validateAllocation_Input%s_ReturnsMessage', (value, max, message) => {
-    expect(validateAllocation(value, max)).toBe(message)
-  })
-})
-
 describe('validateBeneficiary', () => {
   it('validateBeneficiary_Valid_ReturnsNoErrors', () => {
-    expect(validateBeneficiary({ email: 'b@example.com', allocation: '50' }, 100)).toEqual({})
+    expect(validateBeneficiary({ email: 'b@example.com', relationship: 'Child' })).toEqual({})
   })
 
-  it('validateBeneficiary_BadEmailAndNoAllocation_ReportsBoth', () => {
-    expect(validateBeneficiary({ email: 'sai', allocation: '' }, 100)).toEqual({
+  it('validateBeneficiary_BadEmailAndNoRelationship_ReportsBoth', () => {
+    expect(validateBeneficiary({ email: 'sai', relationship: '' })).toEqual({
       email: 'Email chưa đúng định dạng',
-      allocation: 'Nhập tỷ lệ phần trăm',
+      relationship: 'Chọn quan hệ với bạn',
     })
   })
 })

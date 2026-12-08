@@ -1,7 +1,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
-import { assignBeneficiary, changeAllocation, closeVault, createAsset, createVault, getAsset, getVault, listAllocations, listAssets, listBeneficiaries, listVaults, revokeAllocation, revokeAsset, updateAsset, updateVault } from './ownerApi'
+import { assignBeneficiary, changeRelationship, closeVault, createAsset, createVault, getAsset, getVault, listAllocations, listAssets, listBeneficiaries, listVaults, revokeAllocation, revokeAsset, updateAsset, updateVault } from './ownerApi'
 
 // Origin của trang giả lập trong jsdom (khai báo ở vite.config.js)
 const ORIGIN = 'http://localhost:5000'
@@ -236,20 +236,20 @@ describe('ownerApi beneficiaries', () => {
     expect(seen.query.get('pageSize')).toBe('100')
   })
 
-  it('assignBeneficiary_AnyCall_PostsEmailAndAllocation', async () => {
+  it('assignBeneficiary_AnyCall_PostsEmailAndRelationship', async () => {
     const seen = capture('post', 'assets/7/beneficiaries')
 
-    await assignBeneficiary(7, { email: 'b@example.com', allocation: 40 })
+    await assignBeneficiary(7, { email: 'b@example.com', relationship: 'Child' })
 
-    expect(JSON.parse(seen.body)).toEqual({ email: 'b@example.com', allocation: 40 })
+    expect(JSON.parse(seen.body)).toEqual({ email: 'b@example.com', relationship: 'Child' })
   })
 
-  it('changeAllocation_AnyCall_PutsAllocationOnly', async () => {
+  it('changeRelationship_AnyCall_PutsRelationshipOnly', async () => {
     const seen = capture('put', 'assets/7/allocations/2')
 
-    await changeAllocation(7, 2, 55.5)
+    await changeRelationship(7, 2, 'Spouse')
 
-    expect(JSON.parse(seen.body)).toEqual({ allocation: 55.5 })
+    expect(JSON.parse(seen.body)).toEqual({ relationship: 'Spouse' })
   })
 
   it('revokeAllocation_AnyCall_PostsToRevokeEndpoint', async () => {
