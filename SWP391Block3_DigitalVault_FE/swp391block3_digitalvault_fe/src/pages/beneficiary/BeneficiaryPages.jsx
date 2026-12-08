@@ -102,6 +102,7 @@ export function BeneficiaryHandoverPage() {
         <section className="lv-work-panel">
           <h2>Tài liệu bàn giao</h2>
           <Link className="lv-work-link" to={ASSETS + '/' + item.assetId}>Xem tài sản</Link>
+          <p><Link className="lv-work-link" to="disputes">Khiếu nại</Link></p>
           {item.status === 'Completed' && <p><Link className="lv-work-link" to="certificate">Xem chứng nhận bàn giao</Link></p>}
           <DataState query={documents}>{(items) => <Documents items={items} path={path + '/documents'} />}</DataState>
         </section>

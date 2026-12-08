@@ -19,10 +19,12 @@ import TwoFactorPage from './pages/auth/TwoFactorPage'
 import BeneficiaryGate from './pages/beneficiary/BeneficiaryGate'
 import { BeneficiaryHandoverPage, BeneficiaryListPage, InheritedAssetPage } from './pages/beneficiary/BeneficiaryPages'
 import HandoverCertificatePage from './pages/beneficiary/HandoverCertificatePage'
+import BeneficiaryDisputePage from './pages/beneficiary/BeneficiaryDisputePage'
 import ForbiddenPage from './pages/errors/ForbiddenPage'
 import ExecutorAssignmentsPage from './pages/handovers/ExecutorAssignmentsPage'
 import HandoverDetailPage from './pages/handovers/HandoverDetailPage'
 import HandoverListPage from './pages/handovers/HandoverListPage'
+import LegalDisputesPage from './pages/handovers/LegalDisputesPage'
 import LandingPage from './pages/landing/LandingPage'
 import AssetCatalogPage from './pages/owner/AssetCatalogPage'
 import AssetDetailPage from './pages/owner/AssetDetailPage'
@@ -46,6 +48,7 @@ const EXECUTOR_LINKS = [
 ]
 const LEGAL_LINKS = [
   ['/verifier/handovers', 'Hồ sơ thẩm định'],
+  ['/verifier/disputes', 'Khiếu nại'],
   ['/verifier/notifications', 'Thông báo'],
 ]
 const BENEFICIARY_LINKS = [
@@ -118,6 +121,7 @@ export default function App() {
           <Route index element={<Navigate to="handovers" replace />} />
           <Route path="handovers" element={<HandoverListPage title="Hồ sơ thẩm định" kicker="Người thẩm định" path="/legal/handovers" detailBase="/verifier/handovers" filter legalOnly />} />
           <Route path="handovers/:requestId" element={<HandoverDetailPage role="LegalVerifier" />} />
+          <Route path="disputes" element={<LegalDisputesPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
         </Route>
 
@@ -129,6 +133,7 @@ export default function App() {
             <Route path="handovers" element={<BeneficiaryListPage />} />
             <Route path="handovers/:handoverId" element={<BeneficiaryHandoverPage />} />
             <Route path="handovers/:handoverId/certificate" element={<HandoverCertificatePage />} />
+            <Route path="handovers/:handoverId/disputes" element={<BeneficiaryDisputePage />} />
             <Route path="assets" element={<BeneficiaryListPage assets />} />
             <Route path="assets/:assetId" element={<InheritedAssetPage />} />
           </Route>
