@@ -18,7 +18,7 @@ const apiError = (status) => Object.assign(new Error('x'), { status, response: {
 const asset = {
   assetId: 7,
   name: 'Sổ tiết kiệm',
-  type: 'Bank',
+  type: 'Will',
   description: 'Vietcombank',
   status: 'Active',
   documents: [
@@ -58,7 +58,7 @@ describe('AssetDetailPage', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Sổ tiết kiệm' })).toBeInTheDocument()
     expect(ownerApi.getAsset).toHaveBeenCalledWith('7')
-    expect(screen.getByText('Bank')).toBeInTheDocument()
+    expect(screen.getByText('Di chúc')).toBeInTheDocument()
     expect(screen.getByText('Vietcombank')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /quay lại danh sách/i })).toHaveAttribute('href', '/owner/assets')
   })
@@ -103,7 +103,7 @@ describe('AssetDetailPage', () => {
   it('render_AfterLoad_ShowsBeneficiarySectionOfThisAsset', async () => {
     renderAt()
 
-    expect(await screen.findByRole('heading', { name: 'Người thụ hưởng' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Người đồng sở hữu' })).toBeInTheDocument()
     expect(ownerApi.listAllocations).toHaveBeenCalledWith(7)
   })
 
@@ -134,7 +134,7 @@ describe('AssetDetailPage', () => {
       const form = await openEdit()
 
       expect(within(form).getByLabelText('Tên tài sản')).toHaveValue('Sổ tiết kiệm')
-      expect(within(form).getByLabelText('Loại tài sản')).toHaveValue('Bank')
+      expect(within(form).getByLabelText('Loại tài sản')).toHaveValue('Will')
       expect(within(form).getByLabelText('Mô tả')).toHaveValue('Vietcombank')
       expect(within(form).queryByLabelText('Két chứa')).not.toBeInTheDocument()
     })
@@ -147,7 +147,7 @@ describe('AssetDetailPage', () => {
       await userEvent.type(within(form).getByLabelText('Tên tài sản'), 'Sổ mới')
       await userEvent.click(within(form).getByRole('button', { name: 'Lưu' }))
 
-      expect(ownerApi.updateAsset).toHaveBeenCalledWith(7, { name: 'Sổ mới', type: 'Bank', description: 'Vietcombank' })
+      expect(ownerApi.updateAsset).toHaveBeenCalledWith(7, { name: 'Sổ mới', type: 'Will', description: 'Vietcombank' })
       expect(await screen.findByRole('heading', { level: 1, name: 'Sổ mới' })).toBeInTheDocument()
       expect(screen.getByRole('status')).toHaveTextContent('Đã lưu tài sản')
     })

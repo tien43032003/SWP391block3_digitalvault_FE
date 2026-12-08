@@ -10,7 +10,7 @@ export default function VaultHandover({ vaultId }) {
   return (
     <section className="lv-work-panel">
       <h2>Lập hồ sơ bàn giao</h2>
-      <p>Mỗi tài sản đang hoạt động cần có giấy tờ đã ký và phân bổ đủ 100%.</p>
+      <p>Mỗi tài sản đang hoạt động cần có giấy tờ và ít nhất một người đồng sở hữu.</p>
       <Feedback action={action} />
       <button className="lv-btn lv-gold" type="button" disabled={action.busy} onClick={() => action.run(() => post('/owner/vaults/' + vaultId + '/handovers'))}>
         {action.busy ? 'Đang tạo…' : 'Tạo hồ sơ'}

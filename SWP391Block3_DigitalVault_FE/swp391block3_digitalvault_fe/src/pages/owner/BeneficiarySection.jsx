@@ -1,29 +1,33 @@
 import { useEffect, useId, useState } from 'react'
 import * as ownerApi from '../../api/ownerApi'
 import { ownerErrorMessage, vietnameseDetail } from './ownerErrors'
-import { parseAllocation, validateAllocation, validateBeneficiary } from './ownerValidation'
+import { validateBeneficiary } from './ownerValidation'
+import { RELATIONSHIPS, relationshipLabel } from './relationships'
 
-// Làm tròn 2 chữ số để cộng số thập phân không ra 39.99999
-const round = (value) => Math.round(value * 100) / 100
+const options = RELATIONSHIPS.map(([value, label]) => (
+  <option key={value} value={value}>
+    {label}
+  </option>
+))
 
 // Thông báo riêng cho việc gán/sửa/thu hồi vì mã lỗi của BE mang ý nghĩa khác thông báo chung
 function allocationErrorMessage(error, assigning) {
   if (assigning && error?.status === 404) {
-    return 'Email này chưa có tài khoản. Hệ thống đã gửi email mời đăng ký; hãy gán lại sau khi họ đăng ký xong.'
+    return 'Email này chưa có tài khoản. Hệ thống đã gửi email mời đăng ký; hãy thêm lại sau khi họ đăng ký xong.'
   }
   if (assigning && error?.status === 400) {
-    return 'Không gán được: bạn không thể chỉ định chính mình. Kiểm tra lại email và tỷ lệ.'
+    return 'Không thêm được: bạn không thể chỉ định chính mình. Kiểm tra lại email.'
   }
   if (error?.status === 409 && !vietnameseDetail(error)) {
-    return 'Không thực hiện được: người này đã được gán, tổng tỷ lệ vượt 100%, hoặc két đang có hồ sơ bàn giao.'
+    return 'Không thực hiện được: người này đã được gán, hoặc két đang có hồ sơ bàn giao.'
   }
   return ownerErrorMessage(error)
 }
 
-function AssignForm({ max, onSubmit }) {
+function AssignForm({ onSubmit }) {
   const id = useId()
   const [email, setEmail] = useState('')
-  const [allocation, setAllocation] = useState('')
+  const [relationship, setRelationship] = useState('')
   const [errors, setErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
 
@@ -31,91 +35,78 @@ function AssignForm({ max, onSubmit }) {
     event.preventDefault()
     if (submitting) return
 
-    const found = validateBeneficiary({ email, allocation }, max)
+    const found = validateBeneficiary({ email, relationship })
     setErrors(found)
     if (Object.keys(found).length > 0) return
 
     setSubmitting(true)
-    const ok = await onSubmit({ email: email.trim(), allocation: parseAllocation(allocation) })
+    const ok = await onSubmit({ email: email.trim(), relationship })
     if (!ok) setSubmitting(false)
   }
 
-  const field = (name, label, value, onChange, props) => (
-    <div className="lv-field">
-      <label htmlFor={`${id}-${name}`}>{label}</label>
-      <input
-        id={`${id}-${name}`}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        readOnly={submitting}
-        aria-invalid={Boolean(errors[name])}
-        aria-describedby={errors[name] ? `${id}-${name}-error` : undefined}
-        {...props}
-      />
-      {errors[name] && (
-        <p id={`${id}-${name}-error`} className="lv-field-error">
-          {errors[name]}
-        </p>
-      )}
-    </div>
-  )
+  const describe = (name) => ({
+    id: `${id}-${name}`,
+    'aria-invalid': Boolean(errors[name]),
+    'aria-describedby': errors[name] ? `${id}-${name}-error` : undefined,
+  })
+  const error = (name) =>
+    errors[name] && (
+      <p id={`${id}-${name}-error`} className="lv-field-error">
+        {errors[name]}
+      </p>
+    )
 
   return (
-    <form className="lv-vault-form" aria-label="Gán người thụ hưởng" onSubmit={handleSubmit} noValidate>
-      {field('email', 'Email người thụ hưởng', email, setEmail, { type: 'email' })}
-      {field('allocation', 'Tỷ lệ (%)', allocation, setAllocation, { type: 'text', inputMode: 'decimal' })}
+    <form className="lv-vault-form" aria-label="Thêm người đồng sở hữu" onSubmit={handleSubmit} noValidate>
+      <div className="lv-field">
+        <label htmlFor={`${id}-email`}>Email người đồng sở hữu</label>
+        <input {...describe('email')} type="email" value={email} onChange={(event) => setEmail(event.target.value)} readOnly={submitting} />
+        {error('email')}
+      </div>
+      <div className="lv-field">
+        <label htmlFor={`${id}-relationship`}>Quan hệ với bạn</label>
+        <select {...describe('relationship')} value={relationship} onChange={(event) => setRelationship(event.target.value)} disabled={submitting}>
+          <option value="" disabled>
+            Chọn quan hệ
+          </option>
+          {options}
+        </select>
+        {error('relationship')}
+      </div>
       <div className="lv-actions">
         <button type="submit" className="lv-btn lv-gold" disabled={submitting} aria-busy={submitting}>
-          {submitting ? 'Đang gán...' : 'Gán'}
+          {submitting ? 'Đang thêm...' : 'Thêm'}
         </button>
       </div>
     </form>
   )
 }
 
-function EditRow({ item, max, onSubmit, onCancel }) {
+function EditRow({ item, onSubmit, onCancel }) {
   const id = useId()
-  const [value, setValue] = useState(String(item.allocation))
-  const [error, setError] = useState('')
+  const [value, setValue] = useState(item.relationship ?? 'Other')
   const [submitting, setSubmitting] = useState(false)
 
   const handleSubmit = async (event) => {
     event.preventDefault()
     if (submitting) return
 
-    const found = validateAllocation(value, max)
-    setError(found)
-    if (found) return
-
     setSubmitting(true)
-    const ok = await onSubmit(parseAllocation(value))
+    const ok = await onSubmit(value)
     if (!ok) setSubmitting(false)
   }
 
   return (
     <form className="lv-alloc-edit" onSubmit={handleSubmit} noValidate>
       <div className="lv-field">
-        <label htmlFor={id}>{`Tỷ lệ mới của ${item.fullName} (%)`}</label>
-        <input
-          id={id}
-          type="text"
-          inputMode="decimal"
-          autoFocus
-          value={value}
-          onChange={(event) => setValue(event.target.value)}
-          readOnly={submitting}
-          aria-invalid={Boolean(error)}
-          aria-describedby={error ? `${id}-error` : undefined}
-        />
-        {error && (
-          <p id={`${id}-error`} className="lv-field-error">
-            {error}
-          </p>
-        )}
+        <label htmlFor={id}>{`Quan hệ mới của ${item.fullName}`}</label>
+        <select id={id} autoFocus value={value} onChange={(event) => setValue(event.target.value)} disabled={submitting}>
+          {options}
+        </select>
       </div>
       <div className="lv-actions">
         <button type="submit" className="lv-btn lv-gold" disabled={submitting}>
-          Lưu tỷ lệ
+          Lưu
         </button>
         <button type="button" className="lv-btn lv-ghost" onClick={onCancel} disabled={submitting}>
           Huỷ
@@ -125,7 +116,7 @@ function EditRow({ item, max, onSubmit, onCancel }) {
   )
 }
 
-// Người thụ hưởng của một tài sản: tổng tỷ lệ, gán mới, sửa và thu hồi.
+// Người đồng sở hữu của một tài sản: thêm, đổi quan hệ và xoá.
 // editable = false khi tài sản đã thu hồi (chỉ xem)
 function BeneficiarySection({ assetId, editable, onChanged }) {
   const [items, setItems] = useState(null)
@@ -183,17 +174,14 @@ function BeneficiarySection({ assetId, editable, onChanged }) {
   const handleRevoke = async (item) => {
     if (busy) return
     setBusy(true)
-    const ok = await run(() => ownerApi.revokeAllocation(assetId, item.assignmentId), 'Đã thu hồi phân bổ.')
+    const ok = await run(() => ownerApi.revokeAllocation(assetId, item.assignmentId), 'Đã xoá người đồng sở hữu.')
     if (!ok) setMode({ type: 'view' })
     setBusy(false)
   }
 
-  const total = round((items ?? []).reduce((sum, item) => sum + item.allocation, 0))
-  const remaining = round(Math.max(0, 100 - total))
-
   return (
     <div className="lv-beneficiaries">
-      <h2 className="lv-section-title">Người thụ hưởng</h2>
+      <h2 className="lv-section-title">Người đồng sở hữu</h2>
 
       {notice && (
         <p className="lv-notice" role="status">
@@ -222,34 +210,21 @@ function BeneficiarySection({ assetId, editable, onChanged }) {
         </div>
       ) : items === null ? (
         <p className="lv-loading">
-          <span className="lv-spinner" aria-hidden="true" /> Đang tải người thụ hưởng...
+          <span className="lv-spinner" aria-hidden="true" /> Đang tải người đồng sở hữu...
         </p>
       ) : (
         <>
-          <p className="lv-alloc-total">{`Đã phân bổ ${total}% · còn ${remaining}%`}</p>
-          <div
-            className="lv-alloc-bar"
-            role="progressbar"
-            aria-label="Tổng tỷ lệ đã phân bổ"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={total}
-          >
-            <span style={{ width: `${Math.min(total, 100)}%` }} />
-          </div>
-
           {items.length === 0 ? (
-            <p className="lv-empty">Tài sản này chưa có người thụ hưởng.</p>
+            <p className="lv-empty">Tài sản này chưa có người đồng sở hữu.</p>
           ) : (
-            <ul className="lv-doc-list" aria-label="Người thụ hưởng">
+            <ul className="lv-doc-list" aria-label="Người đồng sở hữu">
               {items.map((item) => (
                 <li key={item.assignmentId} className="lv-doc-item">
                   {mode.type === 'edit' && mode.id === item.assignmentId ? (
                     <EditRow
                       item={item}
-                      max={round(remaining + item.allocation)}
                       onSubmit={(value) =>
-                        run(() => ownerApi.changeAllocation(assetId, item.assignmentId, value), 'Đã cập nhật tỷ lệ.')
+                        run(() => ownerApi.changeRelationship(assetId, item.assignmentId, value), 'Đã cập nhật quan hệ.')
                       }
                       onCancel={() => openMode({ type: 'view' })}
                     />
@@ -257,11 +232,11 @@ function BeneficiarySection({ assetId, editable, onChanged }) {
                     <>
                       <div>
                         <b>{item.fullName}</b>
-                        <span className="lv-doc-type">{item.allocation}%</span>
+                        <span className="lv-doc-type">{relationshipLabel(item.relationship)}</span>
                       </div>
                       {editable && mode.type === 'revoke' && mode.id === item.assignmentId ? (
-                        <div className="lv-confirm" role="group" aria-label="Xác nhận thu hồi phân bổ">
-                          <p>Thu hồi phân bổ của người này?</p>
+                        <div className="lv-confirm" role="group" aria-label="Xác nhận xoá người đồng sở hữu">
+                          <p>Xoá người này khỏi tài sản?</p>
                           <div className="lv-actions">
                             <button
                               type="button"
@@ -287,18 +262,18 @@ function BeneficiarySection({ assetId, editable, onChanged }) {
                             <button
                               type="button"
                               className="lv-btn lv-ghost"
-                              aria-label={`Sửa tỷ lệ của ${item.fullName}`}
+                              aria-label={`Sửa quan hệ của ${item.fullName}`}
                               onClick={() => openMode({ type: 'edit', id: item.assignmentId })}
                             >
-                              Sửa tỷ lệ
+                              Sửa quan hệ
                             </button>
                             <button
                               type="button"
                               className="lv-btn lv-ghost"
-                              aria-label={`Thu hồi phân bổ của ${item.fullName}`}
+                              aria-label={`Xoá người đồng sở hữu ${item.fullName}`}
                               onClick={() => openMode({ type: 'revoke', id: item.assignmentId })}
                             >
-                              Thu hồi
+                              Xoá
                             </button>
                           </div>
                         )
@@ -310,13 +285,12 @@ function BeneficiarySection({ assetId, editable, onChanged }) {
             </ul>
           )}
 
-          {editable && remaining > 0 && (
+          {editable && (
             <div className="lv-alloc-add">
               <AssignForm
                 key={formVersion}
-                max={remaining}
                 onSubmit={async (values) => {
-                  const ok = await run(() => ownerApi.assignBeneficiary(assetId, values), 'Đã gán người thụ hưởng.', true)
+                  const ok = await run(() => ownerApi.assignBeneficiary(assetId, values), 'Đã thêm người đồng sở hữu.', true)
                   if (ok) setFormVersion((v) => v + 1)
                   return ok
                 }}

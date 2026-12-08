@@ -4,6 +4,8 @@ import PublicLayout from './components/layout/PublicLayout'
 import WorkspaceArea from './components/workspace/WorkspaceArea'
 import AdminPlansPage from './pages/admin/AdminPlansPage'
 import AdminSecurityPage from './pages/admin/AdminSecurityPage'
+import AdminAssetTypesPage from './pages/admin/AdminAssetTypesPage'
+import AdminSettingsPage from './pages/admin/AdminSettingsPage'
 import AdminSubscriptionsPage from './pages/admin/AdminSubscriptionsPage'
 import AdminUsersPage from './pages/admin/AdminUsersPage'
 import ForgotPasswordPage from './pages/auth/ForgotPasswordPage'
@@ -16,10 +18,13 @@ import ResetPasswordPage from './pages/auth/ResetPasswordPage'
 import TwoFactorPage from './pages/auth/TwoFactorPage'
 import BeneficiaryGate from './pages/beneficiary/BeneficiaryGate'
 import { BeneficiaryHandoverPage, BeneficiaryListPage, InheritedAssetPage } from './pages/beneficiary/BeneficiaryPages'
+import HandoverCertificatePage from './pages/beneficiary/HandoverCertificatePage'
+import BeneficiaryDisputePage from './pages/beneficiary/BeneficiaryDisputePage'
 import ForbiddenPage from './pages/errors/ForbiddenPage'
 import ExecutorAssignmentsPage from './pages/handovers/ExecutorAssignmentsPage'
 import HandoverDetailPage from './pages/handovers/HandoverDetailPage'
 import HandoverListPage from './pages/handovers/HandoverListPage'
+import LegalDisputesPage from './pages/handovers/LegalDisputesPage'
 import LandingPage from './pages/landing/LandingPage'
 import AssetCatalogPage from './pages/owner/AssetCatalogPage'
 import AssetDetailPage from './pages/owner/AssetDetailPage'
@@ -43,6 +48,7 @@ const EXECUTOR_LINKS = [
 ]
 const LEGAL_LINKS = [
   ['/verifier/handovers', 'Hồ sơ thẩm định'],
+  ['/verifier/disputes', 'Khiếu nại'],
   ['/verifier/notifications', 'Thông báo'],
 ]
 const BENEFICIARY_LINKS = [
@@ -53,6 +59,8 @@ const BENEFICIARY_LINKS = [
 const ADMIN_LINKS = [
   ['/admin/users', 'Người dùng'],
   ['/admin/handovers', 'Hồ sơ bàn giao'],
+  ['/admin/asset-types', 'Loại tài sản'],
+  ['/admin/settings', 'Cấu hình'],
   ['/admin/plans', 'Gói dịch vụ'],
   ['/admin/subscriptions', 'Đăng ký gói'],
   ['/admin/transactions', 'Giao dịch'],
@@ -113,6 +121,7 @@ export default function App() {
           <Route index element={<Navigate to="handovers" replace />} />
           <Route path="handovers" element={<HandoverListPage title="Hồ sơ thẩm định" kicker="Người thẩm định" path="/legal/handovers" detailBase="/verifier/handovers" filter legalOnly />} />
           <Route path="handovers/:requestId" element={<HandoverDetailPage role="LegalVerifier" />} />
+          <Route path="disputes" element={<LegalDisputesPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
         </Route>
 
@@ -123,6 +132,8 @@ export default function App() {
           <Route element={<BeneficiaryGate />}>
             <Route path="handovers" element={<BeneficiaryListPage />} />
             <Route path="handovers/:handoverId" element={<BeneficiaryHandoverPage />} />
+            <Route path="handovers/:handoverId/certificate" element={<HandoverCertificatePage />} />
+            <Route path="handovers/:handoverId/disputes" element={<BeneficiaryDisputePage />} />
             <Route path="assets" element={<BeneficiaryListPage assets />} />
             <Route path="assets/:assetId" element={<InheritedAssetPage />} />
           </Route>
@@ -135,6 +146,8 @@ export default function App() {
           <Route index element={<Navigate to="users" replace />} />
           <Route path="users" element={<AdminUsersPage />} />
           <Route path="handovers" element={<HandoverListPage title="Hồ sơ bàn giao" kicker="Quản trị" path="/admin/handovers" filter />} />
+          <Route path="asset-types" element={<AdminAssetTypesPage />} />
+          <Route path="settings" element={<AdminSettingsPage />} />
           <Route path="plans" element={<AdminPlansPage />} />
           <Route path="subscriptions" element={<AdminSubscriptionsPage />} />
           <Route path="transactions" element={<TransactionsPage admin />} />

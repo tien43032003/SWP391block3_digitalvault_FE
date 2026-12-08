@@ -45,8 +45,8 @@ beforeEach(() => {
   ownerApi.listAllocations.mockImplementation(async (assetId) =>
     page(assetId === 7
       ? [
-          { assignmentId: 1, beneficiaryId: 9, fullName: 'Trần B', allocation: 60, status: 'Active' },
-          { assignmentId: 2, beneficiaryId: 10, fullName: 'Lê C', allocation: 40, status: 'Revoked' },
+          { assignmentId: 1, beneficiaryId: 9, fullName: 'Trần B', relationship: 'Child', status: 'Active' },
+          { assignmentId: 2, beneficiaryId: 10, fullName: 'Lê C', relationship: 'Spouse', status: 'Revoked' },
         ]
       : []),
   )
@@ -88,7 +88,7 @@ describe('AssetCatalogPage', () => {
     expect(stat('Người thụ hưởng')).toHaveTextContent('01')
     expect(stat('Giấy tờ đính kèm')).toHaveTextContent('01/02')
     expect(await within(stat('Digital Executor')).findByRole('link', { name: 'Gán người thi hành' })).toHaveAttribute('href', '/owner/executor?vault=3')
-    expect(card('Sổ tiết kiệm')).toHaveTextContent('Trần B (60%)')
+    expect(card('Sổ tiết kiệm')).toHaveTextContent('Trần B (Con)')
     expect(card('Sổ tiết kiệm')).not.toHaveTextContent('Lê C')
     expect(card('Sổ tiết kiệm')).toHaveTextContent('so.pdf')
     expect(card('Ví lạnh')).toHaveTextContent('Chưa phân quyền')
@@ -214,10 +214,10 @@ describe('AssetCatalogPage', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Thêm tài sản mới' }))
     await user.type(screen.getByLabelText('Tên tài sản'), 'Hợp đồng')
-    await user.type(screen.getByLabelText(/Loại tài sản/), 'Document')
+    await user.selectOptions(screen.getByLabelText(/Loại tài sản/), 'Will')
     await user.click(screen.getByRole('button', { name: 'Lưu tài sản' }))
 
-    expect(ownerApi.createAsset).toHaveBeenCalledWith({ vaultId: 3, name: 'Hợp đồng', type: 'Document', description: null })
+    expect(ownerApi.createAsset).toHaveBeenCalledWith({ vaultId: 3, name: 'Hợp đồng', type: 'Will', description: null })
     expect(await screen.findByText('Đã thêm tài sản "Hợp đồng".')).toBeInTheDocument()
   })
 
@@ -235,9 +235,10 @@ describe('AssetCatalogPage', () => {
     const user = renderPage()
 
     await user.click(within(await screen.findByRole('article', { name: 'Sổ tiết kiệm' })).getByRole('button', { name: 'Chỉnh sửa' }))
+    await user.selectOptions(screen.getByLabelText('Loại tài sản'), 'Will')
     await user.click(screen.getByRole('button', { name: 'Lưu' }))
 
-    expect(ownerApi.updateAsset).toHaveBeenCalledWith(7, { name: 'Sổ tiết kiệm', type: 'Bank', description: 'Sổ ngân hàng' })
+    expect(ownerApi.updateAsset).toHaveBeenCalledWith(7, { name: 'Sổ tiết kiệm', type: 'Will', description: 'Sổ ngân hàng' })
     expect(await screen.findByText('Đã lưu tài sản.')).toBeInTheDocument()
   })
 })

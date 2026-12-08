@@ -1,0 +1,11 @@
+.lv-garden { display: grid; justify-items: center; gap: 10px; text-align: center; }
+.lv-garden p { margin: 0; }
+.lv-garden-tree { width: min(100%, 320px); height: auto; }
+.lv-drops { animation: lv-drop 1.2s ease-in infinite; }
+@keyframes lv-drop {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(130px); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lv-drops { animation: none; }
+}

@@ -9,6 +9,7 @@ import AssetForm from './AssetForm'
 import BeneficiarySection from './BeneficiarySection'
 import { STATUS_LABELS } from './assetStatus'
 import { ownerErrorMessage, vietnameseDetail } from './ownerErrors'
+import { typeLabel, useAssetTypes } from './assetTypes'
 import '../auth/auth.css'
 import './owner.css'
 import './catalog.css'
@@ -21,6 +22,7 @@ const changeErrorMessage = (error) =>
 
 // Chi tiết một tài sản: thông tin chung (sửa, thu hồi), người thụ hưởng và giấy tờ.
 function AssetDetail({ assetId }) {
+  const types = useAssetTypes()
   const [asset, setAsset] = useState(null)
   const [loadError, setLoadError] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
@@ -146,7 +148,7 @@ function AssetDetail({ assetId }) {
           <div>
             <p className="lv-tags">
               <span>{assetCode(asset)}</span>
-              <span>{asset.type}</span>
+              <span>{typeLabel(types, asset.type)}</span>
               <span>{STATUS_LABELS[asset.status] ?? asset.status}</span>
               <small>{`${asset.documents?.length ?? 0} giấy tờ`}</small>
             </p>

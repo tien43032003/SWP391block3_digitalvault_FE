@@ -4,6 +4,7 @@ import { getOptional, post } from '../../api/workspaceApi'
 import { ActionForm, Badge, DataState, DocumentFields, Documents, Feedback, Field, Page, Pager } from '../../components/workspace/WorkspaceUi'
 import { formatDate, useApiData } from '../../components/workspace/workspaceData'
 import { useWorkspaceAction, useWorkspaceData } from '../../hooks/useWorkspaceData'
+import { typeLabel, useAssetTypes } from '../owner/assetTypes'
 
 const HANDOVERS = '/beneficiary/handovers'
 const ASSETS = '/beneficiary/assets'
@@ -25,7 +26,7 @@ function BeneficiaryList({ assets }) {
                 {assets ? (
                   <span>
                     <Link className="lv-work-link" to={String(item.asset.assetId)}>{item.asset.name}</Link>
-                    <small>Phân bổ {item.allocation}%</small>
+                    <small>Đồng sở hữu</small>
                   </span>
                 ) : (
                   <span>
@@ -45,14 +46,15 @@ function BeneficiaryList({ assets }) {
 }
 
 export function InheritedAssetPage() {
+  const types = useAssetTypes()
   const { assetId } = useParams()
   const path = ASSETS + '/' + assetId
   const query = useApiData(path)
-  return <DataState query={query}>{({ asset, allocation, handoverId }) => (
+  return <DataState query={query}>{({ asset, handoverId }) => (
     <Page kicker="Tài sản thụ hưởng" title={asset.name} back={{ to: ASSETS, label: 'Danh sách tài sản' }}>
       <div className="lv-work-panel">
         <h2>Thông tin tài sản</h2>
-        <p>{asset.type} · Phân bổ {allocation}%</p>
+        <p>{typeLabel(types, asset.type)}</p>
         {asset.description && <p>{asset.description}</p>}
         <Link className="lv-work-link" to={HANDOVERS + '/' + handoverId}>Xem hồ sơ thụ hưởng</Link>
         <h3 className="mt-4">Giấy tờ</h3>
@@ -100,6 +102,8 @@ export function BeneficiaryHandoverPage() {
         <section className="lv-work-panel">
           <h2>Tài liệu bàn giao</h2>
           <Link className="lv-work-link" to={ASSETS + '/' + item.assetId}>Xem tài sản</Link>
+          <p><Link className="lv-work-link" to="disputes">Khiếu nại</Link></p>
+          {item.status === 'Completed' && <p><Link className="lv-work-link" to="certificate">Xem chứng nhận bàn giao</Link></p>}
           <DataState query={documents}>{(items) => <Documents items={items} path={path + '/documents'} />}</DataState>
         </section>
         <BeneficiaryReceipt key={handoverId} path={path} status={item.status} loading={query.loading} reload={() => {

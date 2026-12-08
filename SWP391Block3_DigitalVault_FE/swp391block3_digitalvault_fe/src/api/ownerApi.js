@@ -63,25 +63,25 @@ export async function revokeAsset(assetId) {
   await axiosClient.post(`/owner/assets/${assetId}/revoke`)
 }
 
-// Các phân bổ thụ hưởng của một tài sản (kể cả đã thu hồi); lấy tối đa 100 dòng để tính đúng tổng
+// Người đồng sở hữu của một tài sản (kể cả đã xoá); lấy tối đa 100 dòng
 export async function listAllocations(assetId) {
   const response = await axiosClient.get(`/owner/assets/${assetId}/allocations`, { params: { page: 1, pageSize: 100 } })
   return response.data
 }
 
 // Gán người thụ hưởng bằng email. Email chưa có tài khoản thì BE gửi thư mời rồi trả 404
-export async function assignBeneficiary(assetId, { email, allocation }) {
-  const response = await axiosClient.post(`/owner/assets/${assetId}/beneficiaries`, { email, allocation })
+export async function assignBeneficiary(assetId, { email, relationship }) {
+  const response = await axiosClient.post(`/owner/assets/${assetId}/beneficiaries`, { email, relationship })
   return response.data
 }
 
-// Đổi tỷ lệ của một phân bổ
-export async function changeAllocation(assetId, assignmentId, allocation) {
-  const response = await axiosClient.put(`/owner/assets/${assetId}/allocations/${assignmentId}`, { allocation })
+// Đổi quan hệ của một người đồng sở hữu
+export async function changeRelationship(assetId, assignmentId, relationship) {
+  const response = await axiosClient.put(`/owner/assets/${assetId}/allocations/${assignmentId}`, { relationship })
   return response.data
 }
 
-// Thu hồi một phân bổ
+// Xoá một người đồng sở hữu
 export async function revokeAllocation(assetId, assignmentId) {
   await axiosClient.post(`/owner/assets/${assetId}/allocations/${assignmentId}/revoke`)
 }
@@ -89,5 +89,11 @@ export async function revokeAllocation(assetId, assignmentId) {
 // Người thụ hưởng trên mọi tài sản của tôi
 export async function listBeneficiaries({ page = 1, pageSize = 20 } = {}) {
   const response = await axiosClient.get('/owner/beneficiaries', { params: { page, pageSize } })
+  return response.data
+}
+
+// Loại tài sản đang được bật, do admin quản lý
+export async function listAssetTypes() {
+  const response = await axiosClient.get('/asset-types')
   return response.data
 }

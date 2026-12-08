@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import { validateAsset } from './ownerValidation'
+import { useAssetTypes } from './assetTypes'
 
 // Form dùng chung cho thêm và sửa tài sản. Có `vaults` thì hiện ô chọn két; không thì két lấy từ initial.vaultId. Thành công thì cha đóng form; thất bại thì form mở lại cho bấm tiếp
 function AssetForm({
@@ -17,12 +18,15 @@ function AssetForm({
   const [description, setDescription] = useState(initial.description ?? '')
   const [errors, setErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
+  const types = useAssetTypes()
+  // Loại cũ không còn trong danh mục thì bắt chọn lại
+  const selectedType = types.some((item) => item.code === type) ? type : ''
 
   const handleSubmit = async (event) => {
     event.preventDefault()
     if (submitting) return
 
-    const found = validateAsset({ vaultId, name, type, description })
+    const found = validateAsset({ vaultId, name, type: selectedType, description })
     setErrors(found)
     if (Object.keys(found).length > 0) return
 
@@ -30,7 +34,7 @@ function AssetForm({
     const ok = await onSubmit({
       vaultId: Number(vaultId),
       name: name.trim(),
-      type: type.trim(),
+      type: selectedType,
       description: description.trim() || null,
     })
     if (!ok) setSubmitting(false)
@@ -84,17 +88,21 @@ function AssetForm({
       </div>
       <div className="lv-field">
         <label htmlFor={`${id}-type`}>Loại tài sản</label>
-        <input
+        <select
           id={`${id}-type`}
-          type="text"
-          maxLength={50}
-          value={type}
+          value={selectedType}
           onChange={(event) => setType(event.target.value)}
-          readOnly={submitting}
+          disabled={submitting}
           aria-invalid={Boolean(errors.type)}
           aria-describedby={describedBy('type')}
-        />
-        <p className="lv-hint-text">Ví dụ: Bank, Crypto, Insurance. Chỉ dùng chữ không dấu.</p>
+        >
+          <option value="">Chọn loại tài sản</option>
+          {types.map((item) => (
+            <option key={item.code} value={item.code}>
+              {item.name}
+            </option>
+          ))}
+        </select>
         {fieldError('type')}
       </div>
       <div className="lv-field">
