@@ -7,6 +7,7 @@ import { DataState } from '../../components/workspace/WorkspaceUi'
 import { statusLabel } from '../../components/workspace/workspaceData'
 import { useWorkspaceData } from '../../hooks/useWorkspaceData'
 import AssetForm from './AssetForm'
+import { createAssetWithFiles } from './createAssetWithFiles'
 import OwnerModal from './OwnerModal'
 import VaultForm from './VaultForm'
 import { assetCode, buildStats, filterAssets, pad2, typeTabs } from './catalog'
@@ -279,7 +280,11 @@ function AssetCatalogPage() {
     await run(() => ownerApi.closeVault(selected.vaultId), `Đã đóng két "${selected.name}".`, query.reload)
     setBusy(false)
   }
-  const createAsset = (values) => run(() => ownerApi.createAsset(values), `Đã thêm tài sản "${values.name}".`, reloadAssets)
+  const createAsset = (values, files) =>
+    run(() => createAssetWithFiles(values, files), `Đã thêm tài sản "${values.name}".`, ({ failed }) => {
+      if (failed.length) setNotice(`Đã thêm tài sản "${values.name}" nhưng chưa tải được: ${failed.join(', ')}. Hãy tải lại ở trang chi tiết.`)
+      reloadAssets()
+    })
   const updateAsset = ({ name, type, description }) =>
     run(() => ownerApi.updateAsset(modal.asset.assetId, { name, type, description }), 'Đã lưu tài sản.', reloadAssets)
 
@@ -385,7 +390,7 @@ function AssetCatalogPage() {
       )}
       {modal?.kind === 'addAsset' && (
         <OwnerModal title="Thêm tài sản" error={error} onClose={close}>
-          <AssetForm initial={{ vaultId: selected.vaultId }} onSubmit={createAsset} onCancel={close} />
+          <AssetForm withAttachments initial={{ vaultId: selected.vaultId }} onSubmit={createAsset} onCancel={close} />
         </OwnerModal>
       )}
       {modal?.kind === 'editAsset' && (
