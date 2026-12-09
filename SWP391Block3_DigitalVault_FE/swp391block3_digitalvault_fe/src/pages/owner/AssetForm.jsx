@@ -1,6 +1,8 @@
 import { useId, useState } from 'react'
 import { validateAsset } from './ownerValidation'
 import { useAssetTypes } from './assetTypes'
+import { ALL_FILES, ASSET_FIELDS, fileError, plainDescription, secretFile } from './assetFields'
+import './assetForm.css'
 
 // Form dùng chung cho thêm và sửa tài sản. Có `vaults` thì hiện ô chọn két; không thì két lấy từ initial.vaultId. Thành công thì cha đóng form; thất bại thì form mở lại cho bấm tiếp
 function AssetForm({
@@ -10,6 +12,7 @@ function AssetForm({
   submitLabel = 'Lưu tài sản',
   onSubmit,
   onCancel,
+  withAttachments = false,
 }) {
   const id = useId()
   const [vaultId, setVaultId] = useState(initial.vaultId ?? '')
@@ -18,25 +21,38 @@ function AssetForm({
   const [description, setDescription] = useState(initial.description ?? '')
   const [errors, setErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
+  const [values, setValues] = useState({})
+  const [chosen, setChosen] = useState({})
   const types = useAssetTypes()
   // Loại cũ không còn trong danh mục thì bắt chọn lại
   const selectedType = types.some((item) => item.code === type) ? type : ''
+  // Loại có form riêng chỉ áp dụng khi thêm mới; loại admin tự thêm dùng form chung
+  const fields = withAttachments ? ASSET_FIELDS[selectedType] : undefined
 
   const handleSubmit = async (event) => {
     event.preventDefault()
     if (submitting) return
 
-    const found = validateAsset({ vaultId, name, type: selectedType, description })
+    const text = fields ? plainDescription(fields.plain, values) : description.trim()
+    const secret = fields && secretFile(fields.secret, values)
+    // Chỉ lấy tệp của những ô đang hiện
+    const inputs = [...(fields?.secret.filter((field) => field.kind === 'file').map((field) => field.label) ?? []), 'attachments']
+    const files = [...(secret ? [secret] : []), ...inputs.flatMap((key) => chosen[key] ?? [])]
+
+    const found = validateAsset({ vaultId, name, type: selectedType, description: text })
+    const badFile = withAttachments && fileError(files)
+    if (badFile) found.files = badFile
     setErrors(found)
     if (Object.keys(found).length > 0) return
 
     setSubmitting(true)
-    const ok = await onSubmit({
+    const asset = {
       vaultId: Number(vaultId),
       name: name.trim(),
       type: selectedType,
-      description: description.trim() || null,
-    })
+      description: text || null,
+    }
+    const ok = await (withAttachments ? onSubmit(asset, files) : onSubmit(asset))
     if (!ok) setSubmitting(false)
   }
 
@@ -47,6 +63,51 @@ function AssetForm({
         {errors[field]}
       </p>
     )
+
+  // Đổi loại thì bỏ dữ liệu đã nhập của loại trước, giữ lại giấy tờ kèm theo
+  const changeType = (next) => {
+    setType(next)
+    setValues({})
+    setChosen(({ attachments }) => ({ attachments }))
+  }
+
+  const fileInput = (key, label, accept) => (
+    <div className="lv-field" key={key === 'attachments' ? key : `${selectedType}-${key}`}>
+      <label htmlFor={`${id}-${key}`}>{label}</label>
+      <input
+        id={`${id}-${key}`}
+        type="file"
+        multiple
+        accept={accept}
+        disabled={submitting}
+        onChange={(event) => {
+          const list = Array.from(event.target.files)
+          setChosen((current) => ({ ...current, [key]: list }))
+        }}
+      />
+    </div>
+  )
+
+  const typedInput = (field) => {
+    if (field.kind === 'file') return fileInput(field.label, field.label, field.accept)
+    const Tag = field.kind === 'textarea' ? 'textarea' : 'input'
+    const fieldId = `${id}-${field.label}`
+    return (
+      <div className="lv-field" key={`${selectedType}-${field.label}`}>
+        <label htmlFor={fieldId}>{field.label}</label>
+        <Tag
+          id={fieldId}
+          {...(Tag === 'textarea' ? { rows: 3 } : { type: field.kind })}
+          maxLength={1000}
+          placeholder={field.hint}
+          autoComplete={field.kind === 'password' ? 'new-password' : 'off'}
+          value={values[field.label] ?? ''}
+          onChange={(event) => setValues({ ...values, [field.label]: event.target.value })}
+          readOnly={submitting}
+        />
+      </div>
+    )
+  }
 
   return (
     <form className="lv-vault-form" aria-label={label} onSubmit={handleSubmit} noValidate>
@@ -91,7 +152,7 @@ function AssetForm({
         <select
           id={`${id}-type`}
           value={selectedType}
-          onChange={(event) => setType(event.target.value)}
+          onChange={(event) => changeType(event.target.value)}
           disabled={submitting}
           aria-invalid={Boolean(errors.type)}
           aria-describedby={describedBy('type')}
@@ -105,20 +166,41 @@ function AssetForm({
         </select>
         {fieldError('type')}
       </div>
-      <div className="lv-field">
-        <label htmlFor={`${id}-description`}>Mô tả</label>
-        <textarea
-          id={`${id}-description`}
-          rows={3}
-          maxLength={4000}
-          value={description}
-          onChange={(event) => setDescription(event.target.value)}
-          readOnly={submitting}
-          aria-invalid={Boolean(errors.description)}
-          aria-describedby={describedBy('description')}
-        />
-        {fieldError('description')}
-      </div>
+      {fields ? (
+        <>
+          <fieldset className="lv-asset-group">
+            <legend>Thông tin chung</legend>
+            {fields.plain.map(typedInput)}
+            {fieldError('description')}
+          </fieldset>
+          <fieldset className="lv-asset-group lv-asset-secret">
+            <legend>Nội dung được mã hóa</legend>
+            {fields.secret.map(typedInput)}
+          </fieldset>
+        </>
+      ) : (
+        <div className="lv-field">
+          <label htmlFor={`${id}-description`}>Mô tả</label>
+          <textarea
+            id={`${id}-description`}
+            rows={3}
+            maxLength={4000}
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+            readOnly={submitting}
+            aria-invalid={Boolean(errors.description)}
+            aria-describedby={describedBy('description')}
+          />
+          {fieldError('description')}
+        </div>
+      )}
+      {withAttachments && (
+        <>
+          {fileInput('attachments', 'Giấy tờ kèm theo (không bắt buộc)', ALL_FILES)}
+          <p><small>PDF, PNG, JPG hoặc TXT, tối đa 10 MB mỗi tệp.</small></p>
+          {fieldError('files')}
+        </>
+      )}
       <div className="lv-actions">
         <button type="submit" className="lv-btn lv-gold" disabled={submitting} aria-busy={submitting}>
           {submitting ? 'Đang lưu...' : submitLabel}

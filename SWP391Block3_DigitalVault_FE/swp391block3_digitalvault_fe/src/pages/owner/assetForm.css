@@ -1,0 +1,4 @@
+.lv-app .lv-asset-group { display: grid; gap: 12px; min-width: 0; margin: 0; padding: 12px; border: 1px solid var(--lv-line); border-radius: 8px; }
+.lv-app .lv-asset-group legend { padding: 0 6px; font-weight: 700; }
+.lv-app .lv-asset-group.lv-asset-secret { border-color: var(--lv-gold); }
+.lv-app .lv-asset-group input { max-width: 100%; }
