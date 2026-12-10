@@ -72,17 +72,19 @@ const readBytes = (file) => new Promise((resolve, reject) => {
   reader.readAsArrayBuffer(file)
 })
 
-// Gắn chữ ký rời vào FormData nếu: có khóa đang nạp, người dùng chưa tự chọn tệp .sig và đã chọn tệp cần ký
+// Chữ ký rời (tệp .sig) của một tệp bằng khóa đang nạp; chưa nạp khóa thì trả undefined
+export async function signatureFor(file) {
+  if (!activeKey) return undefined
+  return new File([await signBytes(activeKey, await readBytes(file))], file.name + '.sig')
+}
+
+// Có khóa đang nạp thì luôn tự ký tệp đã chọn và ghi đè tệp .sig chọn tay (tránh gắn nhầm chữ ký của tài liệu khác)
 export async function attachSignature(formData) {
   if (!activeKey) return
-  const existing = formData.get('Signature')
-  if (existing instanceof File && existing.name) return
   const field = SIGNABLE_FIELDS.find((name) => {
     const value = formData.get(name)
     return value instanceof File && value.name
   })
   if (!field) return
-  const file = formData.get(field)
-  const signature = await signBytes(activeKey, await readBytes(file))
-  formData.set('Signature', new File([signature], file.name + '.sig'))
+  formData.set('Signature', await signatureFor(formData.get(field)))
 }
