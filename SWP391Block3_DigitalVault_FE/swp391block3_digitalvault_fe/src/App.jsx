@@ -1,5 +1,7 @@
+import { Bell, ClipboardCheck, ClipboardList, FolderLock, KeyRound, LayoutDashboard, Scale } from 'lucide-react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import ProtectedRoute from './components/ProtectedRoute'
+import PortalLayout from './components/layout/PortalLayout'
 import PublicLayout from './components/layout/PublicLayout'
 import WorkspaceArea from './components/workspace/WorkspaceArea'
 import AdminPlansPage from './pages/admin/AdminPlansPage'
@@ -41,24 +43,36 @@ import ActivityPage from './pages/workspace/ActivityPage'
 import NotificationsPage from './pages/workspace/NotificationsPage'
 import SigningKeyPage from './pages/account/SigningKeyPage'
 
-const EXECUTOR_LINKS = [
-  ['/executor/handovers', 'Hồ sơ được giao'],
-  ['/executor/overview', 'Tổng quan hồ sơ'],
-  ['/executor/assignments', 'Két được phân công'],
-  ['/executor/notifications', 'Thông báo'],
-  ['/executor/signing-key', 'Khóa ký số'],
+const EXECUTOR_GROUPS = [
+  ['HỒ SƠ BÀN GIAO', [
+    ['Hồ sơ được giao', ClipboardList, '/executor/handovers'],
+    ['Tổng quan hồ sơ', LayoutDashboard, '/executor/overview'],
+    ['Két được phân công', FolderLock, '/executor/assignments'],
+  ]],
+  ['GIÁM SÁT & BẢO MẬT', [
+    ['Thông báo', Bell, '/executor/notifications'],
+    ['Khóa ký số', KeyRound, '/executor/signing-key'],
+  ]],
 ]
-const LEGAL_LINKS = [
-  ['/verifier/handovers', 'Hồ sơ thẩm định'],
-  ['/verifier/disputes', 'Khiếu nại'],
-  ['/verifier/notifications', 'Thông báo'],
-  ['/verifier/signing-key', 'Khóa ký số'],
+const VERIFIER_GROUPS = [
+  ['THẨM ĐỊNH HỒ SƠ', [
+    ['Hồ sơ thẩm định', ClipboardCheck, '/verifier/handovers'],
+    ['Khiếu nại', Scale, '/verifier/disputes'],
+  ]],
+  ['GIÁM SÁT & BẢO MẬT', [
+    ['Thông báo', Bell, '/verifier/notifications'],
+    ['Khóa ký số', KeyRound, '/verifier/signing-key'],
+  ]],
 ]
-const BENEFICIARY_LINKS = [
-  ['/beneficiary/handovers', 'Hồ sơ thụ hưởng'],
-  ['/beneficiary/assets', 'Tài sản'],
-  ['/beneficiary/notifications', 'Thông báo'],
-  ['/beneficiary/signing-key', 'Khóa ký số'],
+const BENEFICIARY_GROUPS = [
+  ['DI SẢN THỤ HƯỞNG', [
+    ['Hồ sơ thụ hưởng', ClipboardList, '/beneficiary/handovers'],
+    ['Tài sản', FolderLock, '/beneficiary/assets'],
+  ]],
+  ['GIÁM SÁT & BẢO MẬT', [
+    ['Thông báo', Bell, '/beneficiary/notifications'],
+    ['Khóa ký số', KeyRound, '/beneficiary/signing-key'],
+  ]],
 ]
 const ADMIN_LINKS = [
   ['/admin/users', 'Người dùng'],
@@ -75,7 +89,7 @@ const ADMIN_LINKS = [
 export default function App() {
   return (
     <Routes>
-      {/* Khu Chủ sở hữu có khung riêng, không nằm trong PublicLayout */}
+      {/* Các cổng theo vai trò dùng khung sidebar riêng */}
       <Route path="/owner" element={<ProtectedRoute allowedRoles={['Owner']}><OwnerArea /></ProtectedRoute>}>
         <Route index element={<Navigate to="assets" replace />} />
         {/* Đường dẫn két cũ chuyển về trang danh mục */}
@@ -95,6 +109,45 @@ export default function App() {
         <Route path="transactions" element={<TransactionsPage />} />
       </Route>
 
+      <Route path="/executor" element={<ProtectedRoute allowedRoles={['Executor']}>
+        <PortalLayout role="Executor" label="Người thi hành" portalName="NGƯỜI THI HÀNH" groups={EXECUTOR_GROUPS} />
+      </ProtectedRoute>}>
+        <Route index element={<Navigate to="handovers" replace />} />
+        <Route path="handovers" element={<HandoverListPage title="Hồ sơ được giao" kicker="Người thi hành" path="/executor/handovers" detailBase="/executor/handovers" />} />
+        <Route path="handovers/:requestId" element={<HandoverDetailPage role="Executor" />} />
+        <Route path="overview" element={<HandoverListPage title="Tổng quan hồ sơ" kicker="Người thi hành" path="/executor/handovers/overview" detailBase="/executor/handovers" filter />} />
+        <Route path="assignments" element={<ExecutorAssignmentsPage />} />
+        <Route path="notifications" element={<NotificationsPage />} />
+        <Route path="signing-key" element={<SigningKeyPage />} />
+      </Route>
+
+      <Route path="/verifier" element={<ProtectedRoute allowedRoles={['LegalVerifier']}>
+        <PortalLayout role="LegalVerifier" label="Người thẩm định" portalName="NGƯỜI THẨM ĐỊNH" groups={VERIFIER_GROUPS} />
+      </ProtectedRoute>}>
+        <Route index element={<Navigate to="handovers" replace />} />
+        <Route path="handovers" element={<HandoverListPage title="Hồ sơ thẩm định" kicker="Người thẩm định" path="/legal/handovers" detailBase="/verifier/handovers" filter legalOnly />} />
+        <Route path="handovers/:requestId" element={<HandoverDetailPage role="LegalVerifier" />} />
+        <Route path="disputes" element={<LegalDisputesPage />} />
+        <Route path="notifications" element={<NotificationsPage />} />
+        <Route path="signing-key" element={<SigningKeyPage />} />
+      </Route>
+
+      <Route path="/beneficiary" element={<ProtectedRoute allowedRoles={['Beneficiary']}>
+        <PortalLayout role="Beneficiary" label="Người thụ hưởng" portalName="NGƯỜI THỤ HƯỞNG" groups={BENEFICIARY_GROUPS} />
+      </ProtectedRoute>}>
+        <Route index element={<Navigate to="handovers" replace />} />
+        <Route element={<BeneficiaryGate />}>
+          <Route path="handovers" element={<BeneficiaryListPage />} />
+          <Route path="handovers/:handoverId" element={<BeneficiaryHandoverPage />} />
+          <Route path="handovers/:handoverId/certificate" element={<HandoverCertificatePage />} />
+          <Route path="handovers/:handoverId/disputes" element={<BeneficiaryDisputePage />} />
+          <Route path="assets" element={<BeneficiaryListPage assets />} />
+          <Route path="assets/:assetId" element={<InheritedAssetPage />} />
+        </Route>
+        <Route path="notifications" element={<NotificationsPage />} />
+        <Route path="signing-key" element={<SigningKeyPage />} />
+      </Route>
+
       <Route element={<PublicLayout />}>
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
@@ -108,45 +161,6 @@ export default function App() {
         <Route path="/403" element={<ForbiddenPage />} />
         <Route path="/payment/vnpay-return" element={<PaymentReturnPage />} />
         <Route path="/payment-result" element={<PaymentReturnPage />} />
-
-        <Route path="/executor" element={<ProtectedRoute allowedRoles={['Executor']}>
-          <WorkspaceArea label="Khu vực Người thi hành" links={EXECUTOR_LINKS} requireSigning />
-        </ProtectedRoute>}>
-          <Route index element={<Navigate to="handovers" replace />} />
-          <Route path="handovers" element={<HandoverListPage title="Hồ sơ được giao" kicker="Người thi hành" path="/executor/handovers" detailBase="/executor/handovers" />} />
-          <Route path="handovers/:requestId" element={<HandoverDetailPage role="Executor" />} />
-          <Route path="overview" element={<HandoverListPage title="Tổng quan hồ sơ" kicker="Người thi hành" path="/executor/handovers/overview" detailBase="/executor/handovers" filter />} />
-          <Route path="assignments" element={<ExecutorAssignmentsPage />} />
-          <Route path="notifications" element={<NotificationsPage />} />
-          <Route path="signing-key" element={<SigningKeyPage />} />
-        </Route>
-
-        <Route path="/verifier" element={<ProtectedRoute allowedRoles={['LegalVerifier']}>
-          <WorkspaceArea label="Khu vực Người thẩm định" links={LEGAL_LINKS} requireSigning />
-        </ProtectedRoute>}>
-          <Route index element={<Navigate to="handovers" replace />} />
-          <Route path="handovers" element={<HandoverListPage title="Hồ sơ thẩm định" kicker="Người thẩm định" path="/legal/handovers" detailBase="/verifier/handovers" filter legalOnly />} />
-          <Route path="handovers/:requestId" element={<HandoverDetailPage role="LegalVerifier" />} />
-          <Route path="disputes" element={<LegalDisputesPage />} />
-          <Route path="notifications" element={<NotificationsPage />} />
-          <Route path="signing-key" element={<SigningKeyPage />} />
-        </Route>
-
-        <Route path="/beneficiary" element={<ProtectedRoute allowedRoles={['Beneficiary']}>
-          <WorkspaceArea label="Khu vực Người thụ hưởng" links={BENEFICIARY_LINKS} requireSigning />
-        </ProtectedRoute>}>
-          <Route index element={<Navigate to="handovers" replace />} />
-          <Route element={<BeneficiaryGate />}>
-            <Route path="handovers" element={<BeneficiaryListPage />} />
-            <Route path="handovers/:handoverId" element={<BeneficiaryHandoverPage />} />
-            <Route path="handovers/:handoverId/certificate" element={<HandoverCertificatePage />} />
-            <Route path="handovers/:handoverId/disputes" element={<BeneficiaryDisputePage />} />
-            <Route path="assets" element={<BeneficiaryListPage assets />} />
-            <Route path="assets/:assetId" element={<InheritedAssetPage />} />
-          </Route>
-          <Route path="notifications" element={<NotificationsPage />} />
-          <Route path="signing-key" element={<SigningKeyPage />} />
-        </Route>
 
         <Route path="/admin" element={<ProtectedRoute allowedRoles={['Admin']}>
           <WorkspaceArea label="Khu vực Quản trị" links={ADMIN_LINKS} />
