@@ -39,22 +39,26 @@ import PlansPage from './pages/payment/PlansPage'
 import TransactionsPage from './pages/payment/TransactionsPage'
 import ActivityPage from './pages/workspace/ActivityPage'
 import NotificationsPage from './pages/workspace/NotificationsPage'
+import SigningKeyPage from './pages/account/SigningKeyPage'
 
 const EXECUTOR_LINKS = [
   ['/executor/handovers', 'Hồ sơ được giao'],
   ['/executor/overview', 'Tổng quan hồ sơ'],
   ['/executor/assignments', 'Két được phân công'],
   ['/executor/notifications', 'Thông báo'],
+  ['/executor/signing-key', 'Khóa ký số'],
 ]
 const LEGAL_LINKS = [
   ['/verifier/handovers', 'Hồ sơ thẩm định'],
   ['/verifier/disputes', 'Khiếu nại'],
   ['/verifier/notifications', 'Thông báo'],
+  ['/verifier/signing-key', 'Khóa ký số'],
 ]
 const BENEFICIARY_LINKS = [
   ['/beneficiary/handovers', 'Hồ sơ thụ hưởng'],
   ['/beneficiary/assets', 'Tài sản'],
   ['/beneficiary/notifications', 'Thông báo'],
+  ['/beneficiary/signing-key', 'Khóa ký số'],
 ]
 const ADMIN_LINKS = [
   ['/admin/users', 'Người dùng'],
@@ -86,6 +90,7 @@ export default function App() {
         <Route path="notifications" element={<NotificationsPage />} />
         <Route path="activity-log" element={<ActivityPage />} />
         <Route path="security" element={<OwnerAccountPage />} />
+        <Route path="signing-key" element={<SigningKeyPage />} />
         <Route path="plans" element={<PlansPage />} />
         <Route path="transactions" element={<TransactionsPage />} />
       </Route>
@@ -113,6 +118,7 @@ export default function App() {
           <Route path="overview" element={<HandoverListPage title="Tổng quan hồ sơ" kicker="Người thi hành" path="/executor/handovers/overview" detailBase="/executor/handovers" filter />} />
           <Route path="assignments" element={<ExecutorAssignmentsPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
+          <Route path="signing-key" element={<SigningKeyPage />} />
         </Route>
 
         <Route path="/verifier" element={<ProtectedRoute allowedRoles={['LegalVerifier']}>
@@ -123,6 +129,7 @@ export default function App() {
           <Route path="handovers/:requestId" element={<HandoverDetailPage role="LegalVerifier" />} />
           <Route path="disputes" element={<LegalDisputesPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
+          <Route path="signing-key" element={<SigningKeyPage />} />
         </Route>
 
         <Route path="/beneficiary" element={<ProtectedRoute allowedRoles={['Beneficiary']}>
@@ -138,6 +145,7 @@ export default function App() {
             <Route path="assets/:assetId" element={<InheritedAssetPage />} />
           </Route>
           <Route path="notifications" element={<NotificationsPage />} />
+          <Route path="signing-key" element={<SigningKeyPage />} />
         </Route>
 
         <Route path="/admin" element={<ProtectedRoute allowedRoles={['Admin']}>
