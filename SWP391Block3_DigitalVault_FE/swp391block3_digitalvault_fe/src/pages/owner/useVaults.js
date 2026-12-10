@@ -1,9 +1,10 @@
 import { useCallback } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import * as ownerApi from '../../api/ownerApi'
+import { loadAllPages } from '../../components/workspace/workspaceData'
 import { useWorkspaceData } from '../../hooks/useWorkspaceData'
 
-const loadVaults = () => ownerApi.listVaults({ page: 1, pageSize: 100 }).then((result) => result.items)
+const loadVaults = () => loadAllPages(ownerApi.listVaults)
 
 // Danh sách két và két đang chọn (giữ trên URL ?vault= để chuyển trang không mất lựa chọn)
 export function useVaults() {

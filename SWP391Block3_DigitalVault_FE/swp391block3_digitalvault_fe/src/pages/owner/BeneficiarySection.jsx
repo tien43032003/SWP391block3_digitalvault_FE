@@ -1,306 +1,197 @@
-import { useEffect, useId, useState } from 'react'
+import { useCallback, useId, useState } from 'react'
 import * as ownerApi from '../../api/ownerApi'
+import { Badge, DataState } from '../../components/workspace/WorkspaceUi'
+import { loadAllPages } from '../../components/workspace/workspaceData'
+import { useWorkspaceData } from '../../hooks/useWorkspaceData'
+import { beneficiaryLabel } from './beneficiaryModel'
 import { ownerErrorMessage, vietnameseDetail } from './ownerErrors'
 import { validateBeneficiary } from './ownerValidation'
-import { RELATIONSHIPS, relationshipLabel } from './relationships'
+import { RELATIONSHIPS } from './relationships'
 
-const options = RELATIONSHIPS.map(([value, label]) => (
-  <option key={value} value={value}>
-    {label}
-  </option>
-))
+const options = RELATIONSHIPS.map(([value, label]) => <option key={value} value={value}>{label}</option>)
 
-// Thông báo riêng cho việc gán/sửa/thu hồi vì mã lỗi của BE mang ý nghĩa khác thông báo chung
-function allocationErrorMessage(error, assigning) {
+function changeErrorMessage(error, assigning) {
+  const detail = error?.response?.data?.detail
   if (assigning && error?.status === 404) {
+    if (detail && !/mời đăng ký/i.test(detail)) return 'Không tìm thấy tài khoản người thụ hưởng hoặc tài sản đã thay đổi.'
     return 'Email này chưa có tài khoản. Hệ thống đã gửi email mời đăng ký; hãy thêm lại sau khi họ đăng ký xong.'
   }
+  if (vietnameseDetail(error)) return ownerErrorMessage(error)
   if (assigning && error?.status === 400) {
     return 'Không thêm được: bạn không thể chỉ định chính mình. Kiểm tra lại email.'
   }
-  if (error?.status === 409 && !vietnameseDetail(error)) {
+  if (error?.status === 409) {
     return 'Không thực hiện được: người này đã được gán, hoặc két đang có hồ sơ bàn giao.'
   }
   return ownerErrorMessage(error)
 }
 
-function AssignForm({ onSubmit }) {
+function AssignForm({ name, busy, onSubmit }) {
   const id = useId()
   const [email, setEmail] = useState('')
-  const [relationship, setRelationship] = useState('')
+  const [value, setValue] = useState('')
   const [errors, setErrors] = useState({})
-  const [submitting, setSubmitting] = useState(false)
+  const disabled = busy
 
-  const handleSubmit = async (event) => {
+  async function handleSubmit(event) {
     event.preventDefault()
-    if (submitting) return
-
-    const found = validateBeneficiary({ email, relationship })
+    if (disabled) return
+    const found = validateBeneficiary({ email, relationship: value })
     setErrors(found)
     if (Object.keys(found).length > 0) return
-
-    setSubmitting(true)
-    const ok = await onSubmit({ email: email.trim(), relationship })
-    if (!ok) setSubmitting(false)
+    if (await onSubmit({ email: email.trim(), relationship: value })) {
+      setEmail('')
+      setValue('')
+    }
   }
 
-  const describe = (name) => ({
-    id: `${id}-${name}`,
-    'aria-invalid': Boolean(errors[name]),
-    'aria-describedby': errors[name] ? `${id}-${name}-error` : undefined,
-  })
-  const error = (name) =>
-    errors[name] && (
-      <p id={`${id}-${name}-error`} className="lv-field-error">
-        {errors[name]}
-      </p>
-    )
-
   return (
-    <form className="lv-vault-form" aria-label="Thêm người đồng sở hữu" onSubmit={handleSubmit} noValidate>
+    <form className="lv-vault-form" aria-label={'Thêm ' + name} onSubmit={handleSubmit} noValidate>
       <div className="lv-field">
-        <label htmlFor={`${id}-email`}>Email người đồng sở hữu</label>
-        <input {...describe('email')} type="email" value={email} onChange={(event) => setEmail(event.target.value)} readOnly={submitting} />
-        {error('email')}
+        <label htmlFor={id + '-email'}>{'Email ' + name}</label>
+        <input id={id + '-email'} type="email" value={email} onChange={(event) => setEmail(event.target.value)} disabled={disabled}
+          aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? id + '-email-error' : undefined} />
+        {errors.email && <p id={id + '-email-error'} className="lv-field-error">{errors.email}</p>}
       </div>
       <div className="lv-field">
-        <label htmlFor={`${id}-relationship`}>Quan hệ với bạn</label>
-        <select {...describe('relationship')} value={relationship} onChange={(event) => setRelationship(event.target.value)} disabled={submitting}>
-          <option value="" disabled>
-            Chọn quan hệ
-          </option>
+        <label htmlFor={id + '-relationship'}>Quan hệ với bạn</label>
+        <select id={id + '-relationship'} value={value} onChange={(event) => setValue(event.target.value)} disabled={disabled}
+          aria-invalid={Boolean(errors.relationship)} aria-describedby={errors.relationship ? id + '-relationship-error' : undefined}>
+          <option value="" disabled>Chọn quan hệ</option>
           {options}
         </select>
-        {error('relationship')}
+        {errors.relationship && <p id={id + '-relationship-error'} className="lv-field-error">{errors.relationship}</p>}
       </div>
       <div className="lv-actions">
-        <button type="submit" className="lv-btn lv-gold" disabled={submitting} aria-busy={submitting}>
-          {submitting ? 'Đang thêm...' : 'Thêm'}
-        </button>
+        <button type="submit" className="lv-btn lv-gold" disabled={disabled}>{busy ? 'Đang xử lý...' : 'Thêm'}</button>
       </div>
     </form>
   )
 }
 
-function EditRow({ item, onSubmit, onCancel }) {
+function EditRow({ item, busy, onSubmit, onCancel }) {
   const id = useId()
   const [value, setValue] = useState(item.relationship ?? 'Other')
-  const [submitting, setSubmitting] = useState(false)
 
-  const handleSubmit = async (event) => {
+  function handleSubmit(event) {
     event.preventDefault()
-    if (submitting) return
-
-    setSubmitting(true)
-    const ok = await onSubmit(value)
-    if (!ok) setSubmitting(false)
+    if (busy) return
+    onSubmit(value)
   }
 
   return (
     <form className="lv-alloc-edit" onSubmit={handleSubmit} noValidate>
       <div className="lv-field">
-        <label htmlFor={id}>{`Quan hệ mới của ${item.fullName}`}</label>
-        <select id={id} autoFocus value={value} onChange={(event) => setValue(event.target.value)} disabled={submitting}>
-          {options}
-        </select>
+        <label htmlFor={id}>{'Quan hệ mới của ' + item.fullName}</label>
+        <select id={id} autoFocus value={value} onChange={(event) => setValue(event.target.value)} disabled={busy}>{options}</select>
       </div>
       <div className="lv-actions">
-        <button type="submit" className="lv-btn lv-gold" disabled={submitting}>
-          Lưu
-        </button>
-        <button type="button" className="lv-btn lv-ghost" onClick={onCancel} disabled={submitting}>
-          Huỷ
-        </button>
+        <button type="submit" className="lv-btn lv-gold" disabled={busy}>Lưu</button>
+        <button type="button" className="lv-btn lv-ghost" onClick={onCancel} disabled={busy}>Huỷ</button>
       </div>
     </form>
   )
 }
 
-// Người đồng sở hữu của một tài sản: thêm, đổi quan hệ và xoá.
-// editable = false khi tài sản đã thu hồi (chỉ xem)
-function BeneficiarySection({ assetId, editable, onChanged }) {
-  const [items, setItems] = useState(null)
-  const [loadError, setLoadError] = useState('')
-  const [reloadKey, setReloadKey] = useState(0)
-  const [mode, setMode] = useState({ type: 'view' }) // view | edit | revoke
+export default function BeneficiarySection({ assetId, editable, onChanged }) {
+  const query = useWorkspaceData(useCallback(
+    () => loadAllPages((params) => ownerApi.listAllocations(assetId, params)),
+    [assetId],
+  ))
+  const [mode, setMode] = useState({ type: 'view' })
   const [busy, setBusy] = useState(false)
-  const [formVersion, setFormVersion] = useState(0)
   const [notice, setNotice] = useState('')
   const [actionError, setActionError] = useState('')
+  const title = 'Người đồng sở hữu'
+  const name = title.toLowerCase()
+  const fieldName = 'quan hệ'
+  const blocked = busy || query.loading
 
-  useEffect(() => {
-    let active = true
-    ownerApi
-      .listAllocations(assetId)
-      .then((result) => {
-        if (!active) return
-        setItems(result.items.filter((item) => item.status === 'Active'))
-        setLoadError('')
-      })
-      .catch((error) => {
-        if (!active) return
-        setLoadError(ownerErrorMessage(error))
-      })
-    return () => {
-      active = false
-    }
-  }, [assetId, reloadKey])
-
-  const reload = () => setReloadKey((key) => key + 1)
-
-  const openMode = (next) => {
+  function openMode(next) {
     setNotice('')
     setActionError('')
     setMode(next)
   }
 
-  // Chạy một lệnh ghi: thành công thì đóng form, báo và tải lại; thất bại thì hiện lỗi
-  const run = async (command, message, assigning = false) => {
+  async function run(command, message, assigning = false) {
+    if (blocked) return false
+    setBusy(true)
     setNotice('')
     setActionError('')
     try {
       await command()
+      setMode({ type: 'view' })
+      setNotice(message)
+      query.reload()
+      onChanged?.()
+      return true
     } catch (error) {
-      setActionError(allocationErrorMessage(error, assigning))
+      setActionError(changeErrorMessage(error, assigning))
       return false
+    } finally {
+      setBusy(false)
     }
-    setMode({ type: 'view' })
-    setNotice(message)
-    reload()
-    onChanged?.()
-    return true
-  }
-
-  const handleRevoke = async (item) => {
-    if (busy) return
-    setBusy(true)
-    const ok = await run(() => ownerApi.revokeAllocation(assetId, item.assignmentId), 'Đã xoá người đồng sở hữu.')
-    if (!ok) setMode({ type: 'view' })
-    setBusy(false)
   }
 
   return (
     <div className="lv-beneficiaries">
-      <h2 className="lv-section-title">Người đồng sở hữu</h2>
-
-      {notice && (
-        <p className="lv-notice" role="status">
-          {notice}
-        </p>
-      )}
-      {actionError && (
-        <div className="lv-alert" role="alert">
-          {actionError}
-        </div>
-      )}
-
-      {loadError ? (
-        <div className="lv-alert" role="alert">
-          {loadError}{' '}
-          <button
-            type="button"
-            className="lv-linkbtn"
-            onClick={() => {
-              setLoadError('')
-              reload()
-            }}
-          >
-            Thử lại
-          </button>
-        </div>
-      ) : items === null ? (
-        <p className="lv-loading">
-          <span className="lv-spinner" aria-hidden="true" /> Đang tải người đồng sở hữu...
-        </p>
-      ) : (
-        <>
-          {items.length === 0 ? (
-            <p className="lv-empty">Tài sản này chưa có người đồng sở hữu.</p>
-          ) : (
-            <ul className="lv-doc-list" aria-label="Người đồng sở hữu">
-              {items.map((item) => (
-                <li key={item.assignmentId} className="lv-doc-item">
-                  {mode.type === 'edit' && mode.id === item.assignmentId ? (
-                    <EditRow
-                      item={item}
-                      onSubmit={(value) =>
-                        run(() => ownerApi.changeRelationship(assetId, item.assignmentId, value), 'Đã cập nhật quan hệ.')
-                      }
-                      onCancel={() => openMode({ type: 'view' })}
-                    />
-                  ) : (
-                    <>
-                      <div>
-                        <b>{item.fullName}</b>
-                        <span className="lv-doc-type">{relationshipLabel(item.relationship)}</span>
-                      </div>
-                      {editable && mode.type === 'revoke' && mode.id === item.assignmentId ? (
-                        <div className="lv-confirm" role="group" aria-label="Xác nhận xoá người đồng sở hữu">
-                          <p>Xoá người này khỏi tài sản?</p>
-                          <div className="lv-actions">
-                            <button
-                              type="button"
-                              className="lv-btn lv-gold"
-                              onClick={() => handleRevoke(item)}
-                              disabled={busy}
-                            >
-                              Xác nhận
-                            </button>
-                            <button
-                              type="button"
-                              className="lv-btn lv-ghost"
-                              onClick={() => openMode({ type: 'view' })}
-                              disabled={busy}
-                            >
-                              Không
-                            </button>
-                          </div>
+      <h2 className="lv-section-title">{title}</h2>
+      {notice && <p className="lv-notice" role="status">{notice}</p>}
+      {actionError && <div className="lv-alert" role="alert">{actionError}</div>}
+      <DataState query={query}>{(all) => {
+        const items = all.filter((item) => ['Active', 'Pending'].includes(item.status))
+        return (
+          <>
+            {items.length === 0 ? <p className="lv-empty">{'Tài sản này chưa có ' + name + '.'}</p> : (
+              <ul className="lv-doc-list" aria-label={title}>
+                {items.map((item) => (
+                  <li key={item.assignmentId} className="lv-doc-item">
+                    {mode.type === 'edit' && mode.id === item.assignmentId ? (
+                      <EditRow item={item} busy={blocked}
+                        onSubmit={(value) => run(() => ownerApi.changeRelationship(assetId, item.assignmentId, value), 'Đã cập nhật ' + fieldName + '.')}
+                        onCancel={() => openMode({ type: 'view' })} />
+                    ) : (
+                      <>
+                        <div>
+                          <b>{item.fullName}</b>
+                          <span className="lv-doc-type">{beneficiaryLabel(item)}</span>
+                          {item.status === 'Pending' && <Badge status={item.status} />}
                         </div>
-                      ) : (
-                        editable && (
-                          <div className="lv-actions">
-                            <button
-                              type="button"
-                              className="lv-btn lv-ghost"
-                              aria-label={`Sửa quan hệ của ${item.fullName}`}
-                              onClick={() => openMode({ type: 'edit', id: item.assignmentId })}
-                            >
-                              Sửa quan hệ
-                            </button>
-                            <button
-                              type="button"
-                              className="lv-btn lv-ghost"
-                              aria-label={`Xoá người đồng sở hữu ${item.fullName}`}
-                              onClick={() => openMode({ type: 'revoke', id: item.assignmentId })}
-                            >
-                              Xoá
-                            </button>
-                          </div>
-                        )
-                      )}
-                    </>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-
-          {editable && (
-            <div className="lv-alloc-add">
-              <AssignForm
-                key={formVersion}
-                onSubmit={async (values) => {
-                  const ok = await run(() => ownerApi.assignBeneficiary(assetId, values), 'Đã thêm người đồng sở hữu.', true)
-                  if (ok) setFormVersion((v) => v + 1)
-                  return ok
-                }}
-              />
-            </div>
-          )}
-        </>
-      )}
+                        {editable && item.status === 'Active' && (
+                          mode.type === 'revoke' && mode.id === item.assignmentId ? (
+                            <div className="lv-confirm" role="group" aria-label={'Xác nhận xoá ' + name}>
+                              <p>Xoá người này khỏi tài sản?</p>
+                              <div className="lv-actions">
+                                <button type="button" className="lv-btn lv-gold" disabled={blocked} onClick={() => run(
+                                  () => ownerApi.revokeAllocation(assetId, item.assignmentId), 'Đã xoá ' + name + '.',
+                                )}>Xác nhận</button>
+                                <button type="button" className="lv-btn lv-ghost" disabled={blocked} onClick={() => openMode({ type: 'view' })}>Không</button>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="lv-actions">
+                              <button type="button" className="lv-btn lv-ghost" disabled={blocked}
+                                aria-label={'Sửa ' + fieldName + ' của ' + item.fullName}
+                                onClick={() => openMode({ type: 'edit', id: item.assignmentId })}>{'Sửa ' + fieldName}</button>
+                              <button type="button" className="lv-btn lv-ghost" disabled={blocked}
+                                aria-label={'Xoá ' + name + ' ' + item.fullName}
+                                onClick={() => openMode({ type: 'revoke', id: item.assignmentId })}>Xoá</button>
+                            </div>
+                          )
+                        )}
+                      </>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {editable && mode.type === 'view' && <div className="lv-alloc-add">
+              <AssignForm key={title} name={name} busy={blocked}
+                onSubmit={(values) => run(() => ownerApi.assignBeneficiary(assetId, values), 'Đã thêm ' + name + '.', true)} />
+            </div>}
+          </>
+        )
+      }}</DataState>
     </div>
   )
 }
-
-export default BeneficiarySection

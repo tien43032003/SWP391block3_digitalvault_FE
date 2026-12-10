@@ -48,4 +48,22 @@ describe('BeneficiariesPage', () => {
 
     expect(await screen.findByText('Bình')).toBeInTheDocument()
   })
+
+  it('opens management from a directory row without leaving the beneficiaries page', async () => {
+    ownerApi.getAsset.mockResolvedValue({ assetId: 7, name: 'Sổ tiết kiệm', status: 'Active' })
+    ownerApi.listAllocations.mockResolvedValue(page([{ ...rows[0], assignmentId: 2 }]))
+    ownerApi.changeRelationship.mockResolvedValue({})
+    renderPage()
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('button', { name: 'Quản lý người thụ hưởng của Sổ tiết kiệm' }))
+    await user.click(await screen.findByRole('button', { name: 'Sửa quan hệ của Bình' }))
+    await user.selectOptions(screen.getByLabelText('Quan hệ mới của Bình'), 'Spouse')
+    await user.click(screen.getByRole('button', { name: 'Lưu' }))
+
+    expect(ownerApi.changeRelationship).toHaveBeenCalledWith(7, 2, 'Spouse')
+    expect(screen.getByRole('heading', { level: 1, name: 'Người thụ hưởng của bạn' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Tất cả người thụ hưởng' }))
+    expect(await screen.findByRole('list', { name: 'Danh sách người thụ hưởng' })).toBeInTheDocument()
+  })
+
 })

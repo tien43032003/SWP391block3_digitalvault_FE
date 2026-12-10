@@ -37,6 +37,46 @@ describe('ExecutorPage', () => {
 
     expect(await screen.findByRole('link', { name: 'Tạo kho' })).toHaveAttribute('href', '/owner/assets')
   })
+
+  it('views an eligible person before replacing the assignment of the selected vault', async () => {
+    const current = { executorId: 11, fullName: 'An', status: 'Active' }
+    const next = { executorId: 12, fullName: 'Bình', status: 'Active' }
+    workspaceApi.getOptional.mockResolvedValueOnce(current).mockResolvedValueOnce(next)
+    workspaceApi.get.mockImplementation(async (path) => path === '/owner/executors'
+      ? { items: [{ userId: 11, fullName: 'An' }, { userId: 12, fullName: 'Bình' }] }
+      : { userId: 12, fullName: 'Bình', status: 'Active' })
+    workspaceApi.put.mockResolvedValue(undefined)
+    at('/owner/executor?vault=3', <ExecutorPage />)
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('button', { name: 'Đổi người thi hành' }))
+    expect(await screen.findByText('Đang được phân công')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Xem Bình' }))
+
+    expect(workspaceApi.get).toHaveBeenCalledWith('/owner/executors/12', { vaultId: 3 })
+    expect(workspaceApi.put).not.toHaveBeenCalled()
+    await user.click(await screen.findByRole('button', { name: 'Xác nhận thay người thi hành' }))
+
+    expect(workspaceApi.put).toHaveBeenCalledWith('/owner/vaults/3/executor', { executorId: 12 })
+    expect(await screen.findByText('Đã lưu phân công.')).toBeInTheDocument()
+    expect(screen.getByText('Bình')).toBeInTheDocument()
+  })
+
+  it('requires confirmation to revoke and shows the former executor as history', async () => {
+    const current = { executorId: 11, fullName: 'An', status: 'Active' }
+    workspaceApi.getOptional.mockResolvedValueOnce(current).mockResolvedValueOnce({ ...current, status: 'Revoked' })
+    workspaceApi.post.mockResolvedValue(undefined)
+    at('/owner/executor?vault=3', <ExecutorPage />)
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('button', { name: 'Thu hồi phân công' }))
+
+    expect(screen.getByRole('group', { name: 'Xác nhận thu hồi phân công' })).toHaveTextContent(/hồ sơ.*có thể bị hủy/i)
+    expect(workspaceApi.post).not.toHaveBeenCalled()
+    await user.click(screen.getByRole('button', { name: 'Xác nhận thu hồi' }))
+
+    expect(workspaceApi.post).toHaveBeenCalledWith('/owner/vaults/3/executor/revoke')
+    expect(await screen.findByText(/Phân công gần nhất: An/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Thu hồi phân công' })).not.toBeInTheDocument()
+  })
 })
 
 describe('CreateHandover', () => {

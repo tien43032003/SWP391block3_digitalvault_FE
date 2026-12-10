@@ -64,8 +64,8 @@ export async function revokeAsset(assetId) {
 }
 
 // Người đồng sở hữu của một tài sản (kể cả đã xoá); lấy tối đa 100 dòng
-export async function listAllocations(assetId) {
-  const response = await axiosClient.get(`/owner/assets/${assetId}/allocations`, { params: { page: 1, pageSize: 100 } })
+export async function listAllocations(assetId, { page = 1, pageSize = 100 } = {}) {
+  const response = await axiosClient.get(`/owner/assets/${assetId}/allocations`, { params: { page, pageSize } })
   return response.data
 }
 

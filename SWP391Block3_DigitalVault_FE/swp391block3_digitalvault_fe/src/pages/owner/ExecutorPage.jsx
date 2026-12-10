@@ -12,15 +12,16 @@ function ExecutorPage() {
       <DataState query={query}>
         {() =>
           selected ? (
-            <>
+            <div className="lv-work-stack">
               <VaultPicker vaults={vaults} value={selected.vaultId} onChange={select} />
               <VaultExecutor
                 key={selected.vaultId}
                 path={`/owner/vaults/${selected.vaultId}`}
                 vaultId={selected.vaultId}
+                vaultName={selected.name}
                 active={selected.status === 'Active'}
               />
-            </>
+            </div>
           ) : (
             <p className="lv-empty">
               Bạn chưa có kho nào. <Link to="/owner/assets">Tạo kho</Link>

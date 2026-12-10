@@ -104,7 +104,7 @@ describe('AssetDetailPage', () => {
     renderAt()
 
     expect(await screen.findByRole('heading', { name: 'Người đồng sở hữu' })).toBeInTheDocument()
-    expect(ownerApi.listAllocations).toHaveBeenCalledWith(7)
+    expect(ownerApi.listAllocations).toHaveBeenCalledWith(7, { page: 1, pageSize: 100 })
   })
 
   it('render_NoDocuments_ShowsEmptyMessage', async () => {
