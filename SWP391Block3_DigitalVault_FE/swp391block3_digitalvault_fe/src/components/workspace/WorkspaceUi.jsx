@@ -2,6 +2,7 @@ import { useId } from 'react'
 import { Link } from 'react-router-dom'
 import { download } from '../../api/workspaceApi'
 import { useWorkspaceAction } from '../../hooks/useWorkspaceData'
+import { attachSignature } from '../../utils/signingKey'
 import { ownerErrorMessage } from '../../pages/owner/ownerErrors'
 import { PAGE_SIZE, statusLabel } from './workspaceData'
 
@@ -74,7 +75,9 @@ export function ActionForm({ label, onSubmit, busy, children, submit = label }) 
     <form aria-label={label} className="lv-work-form" onSubmit={(event) => {
       event.preventDefault()
       const form = event.currentTarget
-      Promise.resolve(onSubmit(new FormData(form))).then((ok) => { if (ok) form.reset() })
+      const data = new FormData(form)
+      // Có khóa ký đang nạp thì tự ký tệp; lỗi ký không chặn việc gửi (BE quyết định có bắt buộc chữ ký hay không)
+      attachSignature(data).catch(() => {}).then(() => onSubmit(data)).then((ok) => { if (ok) form.reset() })
     }}>
       <fieldset disabled={busy}>
         {children}
@@ -91,6 +94,7 @@ export function DocumentFields({ fileLabel = 'Tệp tài liệu', signatureRequi
       {/* Tạm thời không bắt buộc chữ ký để demo; BE quyết định theo Security:RequireSignature. Khôi phục: required={signatureRequired} */}
       <Field label={'Chữ ký rời (.sig)' + (signatureRequired ? '' : ' · tùy chọn')} type="file" name="Signature" accept=".sig" />
       {signatureRequired && <small>Tạm thời có thể bỏ trống ô chữ ký.</small>}
+      <small>Đã nạp khóa ở trang Khóa ký số thì hệ thống tự ký tệp, không cần chọn tệp .sig.</small>
     </>
   )
 }
