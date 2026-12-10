@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { download } from '../../api/workspaceApi'
 import { useWorkspaceAction } from '../../hooks/useWorkspaceData'
 import { attachSignature } from '../../utils/signingKey'
+import { FileField } from './FilePreview'
 import { ownerErrorMessage } from '../../pages/owner/ownerErrors'
 import { PAGE_SIZE, statusLabel } from './workspaceData'
 
@@ -87,16 +88,9 @@ export function ActionForm({ label, onSubmit, busy, children, submit = label }) 
   )
 }
 
-export function DocumentFields({ fileLabel = 'Tệp tài liệu', signatureRequired = false, fileName = 'File' }) {
-  return (
-    <>
-      <Field label={fileLabel} type="file" name={fileName} accept=".pdf,.png,.jpg,.jpeg,.txt" required />
-      {/* Tạm thời không bắt buộc chữ ký để demo; BE quyết định theo Security:RequireSignature. Khôi phục: required={signatureRequired} */}
-      <Field label={'Chữ ký rời (.sig)' + (signatureRequired ? '' : ' · tùy chọn')} type="file" name="Signature" accept=".sig" />
-      {signatureRequired && <small>Tạm thời có thể bỏ trống ô chữ ký.</small>}
-      <small>Đã nạp khóa ở trang Khóa ký số thì hệ thống tự ký tệp và bỏ qua tệp .sig chọn tay.</small>
-    </>
-  )
+// Ô chọn tệp tài liệu kèm nút xem trước. Chữ ký do hệ thống tự ký bằng khóa đã nạp (không chọn tay)
+export function DocumentFields({ fileLabel = 'Tệp tài liệu', fileName = 'File' }) {
+  return <FileField label={fileLabel} name={fileName} accept=".pdf,.png,.jpg,.jpeg,.txt" required />
 }
 
 export function Documents({ items, path, sealed = false }) {

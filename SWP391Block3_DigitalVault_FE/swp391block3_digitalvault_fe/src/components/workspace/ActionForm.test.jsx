@@ -28,6 +28,18 @@ async function submitWithFile(onSubmit) {
   return onSubmit.mock.calls[0][0]
 }
 
+describe('DocumentFields', () => {
+  it('render_Always_HasNoManualSignatureFieldAndOffersPreview', async () => {
+    URL.createObjectURL = vi.fn(() => 'blob:x')
+    URL.revokeObjectURL = vi.fn()
+    render(<DocumentFields />)
+
+    expect(screen.queryByLabelText(/Chữ ký rời/)).not.toBeInTheDocument()
+    await userEvent.upload(screen.getByLabelText('Tệp tài liệu'), new File(['abc'], 'a.txt', { type: 'text/plain' }))
+    expect(screen.getByRole('button', { name: 'Xem trước a.txt' })).toBeInTheDocument()
+  })
+})
+
 describe('ActionForm', () => {
   afterEach(() => {
     clearActiveKey()
@@ -43,9 +55,9 @@ describe('ActionForm', () => {
     expect(form.get('Signature').name).toBe('a.txt.sig')
   })
 
-  it('submit_NoActiveKey_PassesFormWithoutSignatureFile', async () => {
+  it('submit_NoActiveKey_PassesFormWithoutSignature', async () => {
     const form = await submitWithFile(vi.fn().mockResolvedValue(false))
 
-    expect(form.get('Signature')?.name ?? '').toBe('')
+    expect(form.get('Signature')).toBeNull()
   })
 })

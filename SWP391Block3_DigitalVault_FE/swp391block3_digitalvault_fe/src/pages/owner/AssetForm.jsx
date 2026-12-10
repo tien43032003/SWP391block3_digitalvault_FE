@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import { FileField, FilePreviewModal } from '../../components/workspace/FilePreview'
 import { validateAsset } from './ownerValidation'
 import { useAssetTypes } from './assetTypes'
 import { ALL_FILES, ASSET_FIELDS, fileError, plainDescription, secretFile } from './assetFields'
@@ -28,6 +29,9 @@ function AssetForm({
   const selectedType = types.some((item) => item.code === type) ? type : ''
   // Loại có form riêng chỉ áp dụng khi thêm mới; loại admin tự thêm dùng form chung
   const fields = withAttachments ? ASSET_FIELDS[selectedType] : undefined
+  // Tệp nội dung bảo mật sẽ gửi đi, dựng sẵn để người dùng xem trước
+  const secretPreview = fields ? secretFile(fields.secret, values) : null
+  const [previewSecret, setPreviewSecret] = useState(false)
 
   const handleSubmit = async (event) => {
     event.preventDefault()
@@ -72,20 +76,14 @@ function AssetForm({
   }
 
   const fileInput = (key, label, accept) => (
-    <div className="lv-field" key={key === 'attachments' ? key : `${selectedType}-${key}`}>
-      <label htmlFor={`${id}-${key}`}>{label}</label>
-      <input
-        id={`${id}-${key}`}
-        type="file"
-        multiple
-        accept={accept}
-        disabled={submitting}
-        onChange={(event) => {
-          const list = Array.from(event.target.files)
-          setChosen((current) => ({ ...current, [key]: list }))
-        }}
-      />
-    </div>
+    <FileField
+      key={key === 'attachments' ? key : `${selectedType}-${key}`}
+      label={label}
+      multiple
+      accept={accept}
+      disabled={submitting}
+      onFilesChange={(list) => setChosen((current) => ({ ...current, [key]: list }))}
+    />
   )
 
   const typedInput = (field) => {
@@ -176,6 +174,9 @@ function AssetForm({
           <fieldset className="lv-asset-group lv-asset-secret">
             <legend>Nội dung được mã hóa</legend>
             {fields.secret.map(typedInput)}
+            {secretPreview && (
+              <button type="button" className="lv-btn lv-ghost" onClick={() => setPreviewSecret(true)}>Xem trước nội dung bảo mật</button>
+            )}
           </fieldset>
         </>
       ) : (
@@ -201,6 +202,7 @@ function AssetForm({
           {fieldError('files')}
         </>
       )}
+      {previewSecret && secretPreview && <FilePreviewModal file={secretPreview} onClose={() => setPreviewSecret(false)} />}
       <div className="lv-actions">
         <button type="submit" className="lv-btn lv-gold" disabled={submitting} aria-busy={submitting}>
           {submitting ? 'Đang lưu...' : submitLabel}

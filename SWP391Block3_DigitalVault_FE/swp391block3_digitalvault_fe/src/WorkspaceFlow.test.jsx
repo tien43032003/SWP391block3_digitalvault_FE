@@ -1,7 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { activateTestSigningKey } from './testUtils/activeSigningKey'
 import App from './App'
 import { AuthContext } from './contexts/authContextValue'
 import * as api from './api/workspaceApi'
@@ -32,6 +33,8 @@ beforeEach(() => {
   vi.resetAllMocks()
   api.getOptional.mockResolvedValue(null)
 })
+
+beforeAll(() => activateTestSigningKey())
 
 describe('Luồng hồ sơ trong giao diện mới', () => {
   it('xem tài sản trong đúng két và tạo tài sản theo vaultId', async () => {
@@ -80,7 +83,7 @@ describe('Luồng hồ sơ trong giao diện mới', () => {
     expect(screen.queryByRole('button', { name: 'Tiếp nhận hồ sơ' })).not.toBeInTheDocument()
   })
 
-  it('yêu cầu OTP rồi gửi biên nhận với tệp và chữ ký rời', async () => {
+  it('yêu cầu OTP rồi gửi biên nhận với tệp', async () => {
     const path = '/beneficiary/handovers/42'
     let receipt = null
     api.getOptional.mockImplementation(async () => receipt)
@@ -111,7 +114,6 @@ describe('Luồng hồ sơ trong giao diện mới', () => {
     await user.type(await screen.findByLabelText('Mã xác minh'), '123456')
     await user.click(screen.getByRole('button', { name: 'Xác minh mã' }))
     await user.upload(await screen.findByLabelText('Tệp biên nhận'), new File(['receipt'], 'bien-nhan.pdf', { type: 'application/pdf' }))
-    await user.upload(screen.getByLabelText('Chữ ký rời (.sig)'), new File(['signature'], 'bien-nhan.sig'))
     await user.type(screen.getByLabelText('Ghi chú (tùy chọn)'), 'Đã nhận')
     const receiptForm = screen.getByRole('form', { name: 'Xác nhận đã nhận tài sản' })
     const BrowserFormData = FormData
@@ -134,7 +136,7 @@ describe('Luồng hồ sơ trong giao diện mới', () => {
     expect(api.post).toHaveBeenCalledWith('/beneficiary/otp/verify', { challengeId: 'abc', code: '123456' })
     const [, form] = api.post.mock.calls.find(([url]) => url === path + '/receipt')
     expect(form.get('File').name).toBe('bien-nhan.pdf')
-    expect(form.get('Signature').name).toBe('bien-nhan.sig')
+    expect(form.get('Signature').name).toBe('bien-nhan.pdf.sig')
     expect(form.get('Note')).toBe('Đã nhận')
     expect(await screen.findByText('Đã nhận', { selector: '.lv-badge' })).toBeInTheDocument()
     expect(screen.queryByRole('form', { name: 'Xác nhận đã nhận tài sản' })).not.toBeInTheDocument()

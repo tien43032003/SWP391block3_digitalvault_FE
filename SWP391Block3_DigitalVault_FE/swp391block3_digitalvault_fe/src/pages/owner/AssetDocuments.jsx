@@ -61,7 +61,7 @@ export default function AssetDocuments({ path, editable }) {
         })),
         'Đã tải giấy tờ lên.',
       )}>
-        <DocumentFields signatureRequired />
+        <DocumentFields />
         {options.error && <p role="status">Không tải được danh sách người thụ hưởng. <button className="lv-linkbtn" type="button" onClick={options.reload}>Thử lại</button></p>}
         <Field label="Người thụ hưởng nhận tệp (tùy chọn)" name="BeneficiaryId" as="select">
           <option value="">Dùng chung cho tài sản</option>

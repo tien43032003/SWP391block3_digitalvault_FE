@@ -44,3 +44,13 @@
 .lv-work-roles { margin-bottom: 12px; }
 .lv-work-roles a { color: var(--lv-ink2); }
 .lv-work-roles a[aria-current='page'] { color: var(--lv-ink); font-weight: 600; }
+
+/* Hộp thoại xem trước tệp */
+.lv-preview-backdrop { position: fixed; inset: 0; z-index: 1080; display: grid; place-items: center; padding: 16px; background: rgba(15, 17, 21, 0.55); }
+.lv-preview { display: flex; flex-direction: column; width: min(900px, 100%); max-height: 90vh; background: #fff; color: #14171c; border-radius: 12px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35); overflow: hidden; }
+.lv-preview-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #e3e5e8; }
+.lv-preview-head h2 { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
+.lv-preview-body { flex: 1; min-height: 240px; overflow: auto; padding: 16px; }
+.lv-preview-body img { display: block; max-width: 100%; margin: 0 auto; }
+.lv-preview-body iframe { width: 100%; height: 70vh; border: 0; }
+.lv-preview-body pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }

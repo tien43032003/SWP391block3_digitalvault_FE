@@ -110,7 +110,7 @@ export default function App() {
         <Route path="/payment-result" element={<PaymentReturnPage />} />
 
         <Route path="/executor" element={<ProtectedRoute allowedRoles={['Executor']}>
-          <WorkspaceArea label="Khu vực Người thi hành" links={EXECUTOR_LINKS} />
+          <WorkspaceArea label="Khu vực Người thi hành" links={EXECUTOR_LINKS} requireSigning />
         </ProtectedRoute>}>
           <Route index element={<Navigate to="handovers" replace />} />
           <Route path="handovers" element={<HandoverListPage title="Hồ sơ được giao" kicker="Người thi hành" path="/executor/handovers" detailBase="/executor/handovers" />} />
@@ -122,7 +122,7 @@ export default function App() {
         </Route>
 
         <Route path="/verifier" element={<ProtectedRoute allowedRoles={['LegalVerifier']}>
-          <WorkspaceArea label="Khu vực Người thẩm định" links={LEGAL_LINKS} />
+          <WorkspaceArea label="Khu vực Người thẩm định" links={LEGAL_LINKS} requireSigning />
         </ProtectedRoute>}>
           <Route index element={<Navigate to="handovers" replace />} />
           <Route path="handovers" element={<HandoverListPage title="Hồ sơ thẩm định" kicker="Người thẩm định" path="/legal/handovers" detailBase="/verifier/handovers" filter legalOnly />} />
@@ -133,7 +133,7 @@ export default function App() {
         </Route>
 
         <Route path="/beneficiary" element={<ProtectedRoute allowedRoles={['Beneficiary']}>
-          <WorkspaceArea label="Khu vực Người thụ hưởng" links={BENEFICIARY_LINKS} />
+          <WorkspaceArea label="Khu vực Người thụ hưởng" links={BENEFICIARY_LINKS} requireSigning />
         </ProtectedRoute>}>
           <Route index element={<Navigate to="handovers" replace />} />
           <Route element={<BeneficiaryGate />}>

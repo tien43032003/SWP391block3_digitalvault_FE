@@ -2,6 +2,7 @@ import { useContext, useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Bell, ClipboardList, CreditCard, FolderLock, History, KeyRound, LogOut, Receipt, Settings, ShieldCheck, Sprout, UserCog, Users } from 'lucide-react'
 import * as workspaceApi from '../../api/workspaceApi'
+import SigningGate from '../../components/SigningGate'
 import { AuthContext } from '../../contexts/authContextValue'
 import { useLayoutContext } from '../../hooks/useLayoutContext'
 import { workspacesForRoles } from '../../utils/roleRoutes'
@@ -146,7 +147,9 @@ function OwnerArea() {
       </aside>
 
       <main id="main" className="lv-app lv-owner-main">
-        <Outlet context={layoutContext} />
+        <SigningGate>
+          <Outlet context={layoutContext} />
+        </SigningGate>
       </main>
     </div>
   )

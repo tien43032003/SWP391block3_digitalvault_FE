@@ -66,6 +66,31 @@ describe('AssetForm theo loại tài sản', () => {
     expect(onSubmit.mock.calls[0][1]).toEqual([will, proof])
   })
 
+  it('preview_ChosenAttachment_OpensModalWithItsContent', async () => {
+    const { user } = await setup('Will')
+    await user.upload(screen.getByLabelText('Giấy tờ kèm theo (không bắt buộc)'), new File(['noi dung di chuc'], 'di-chuc.txt', { type: 'text/plain' }))
+
+    await user.click(screen.getByRole('button', { name: 'Xem trước di-chuc.txt' }))
+
+    expect(await screen.findByText('noi dung di chuc')).toBeInTheDocument()
+  })
+
+  it('preview_SecretFields_ShowsTheGeneratedTextFile', async () => {
+    const { user } = await setup('SocialAccount')
+    await user.type(screen.getByLabelText('Mật khẩu'), 'bi-mat-123')
+
+    await user.click(screen.getByRole('button', { name: 'Xem trước nội dung bảo mật' }))
+
+    expect(await screen.findByText(/bi-mat-123/)).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'noi-dung-bao-mat.txt' })).toBeInTheDocument()
+  })
+
+  it('preview_NoSecretFilled_HasNoSecretPreviewButton', async () => {
+    await setup('SocialAccount')
+
+    expect(screen.queryByRole('button', { name: 'Xem trước nội dung bảo mật' })).not.toBeInTheDocument()
+  })
+
   it('submit_FileOver10Mb_ShowsErrorAndDoesNotSubmit', async () => {
     const { user, onSubmit } = await setup('Will')
     const big = new File(['x'], 'to.pdf', { type: 'application/pdf' })
