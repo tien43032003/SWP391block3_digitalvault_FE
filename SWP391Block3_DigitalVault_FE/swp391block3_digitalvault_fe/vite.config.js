@@ -19,6 +19,13 @@ export default defineConfig(({ mode }) => {
                     // Cho phép BE dùng chứng chỉ tự ký của dotnet dev-certs khi target là https
                     secure: false,
                 },
+                // Hub chat realtime (SignalR): cần ws để WebSocket đi qua proxy khi chạy dev
+                '/hubs': {
+                    target: env.VITE_PROXY_TARGET || 'http://localhost:5131',
+                    changeOrigin: true,
+                    secure: false,
+                    ws: true,
+                },
             },
         },
         // Cấu hình Vitest: chạy test trong môi trường jsdom
