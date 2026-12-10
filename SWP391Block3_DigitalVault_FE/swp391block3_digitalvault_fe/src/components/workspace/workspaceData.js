@@ -26,6 +26,15 @@ export const formatDate = (value) => {
 export const money = (amount) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount)
 export const PAGE_SIZE = 20
 
+export async function loadAllPages(loadPage, pageSize = 100) {
+  const items = []
+  for (let page = 1; ; page += 1) {
+    const result = await loadPage({ page, pageSize })
+    items.push(...result.items)
+    if (result.items.length < pageSize) return items
+  }
+}
+
 export function useApiData(path, page) {
   return useWorkspaceData(useCallback(
     () => get(path, page === undefined ? undefined : { page, pageSize: PAGE_SIZE }),

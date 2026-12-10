@@ -64,20 +64,26 @@ export async function revokeAsset(assetId) {
 }
 
 // Người đồng sở hữu của một tài sản (kể cả đã xoá); lấy tối đa 100 dòng
-export async function listAllocations(assetId) {
-  const response = await axiosClient.get(`/owner/assets/${assetId}/allocations`, { params: { page: 1, pageSize: 100 } })
+export async function listAllocations(assetId, { page = 1, pageSize = 100 } = {}) {
+  const response = await axiosClient.get(`/owner/assets/${assetId}/allocations`, { params: { page, pageSize } })
   return response.data
 }
 
 // Gán người thụ hưởng bằng email. Email chưa có tài khoản thì BE gửi thư mời rồi trả 404
-export async function assignBeneficiary(assetId, { email, relationship }) {
-  const response = await axiosClient.post(`/owner/assets/${assetId}/beneficiaries`, { email, relationship })
+export async function assignBeneficiary(assetId, { email, relationship, allocation }) {
+  const input = allocation === undefined ? { email, relationship } : { email, allocation }
+  const response = await axiosClient.post(`/owner/assets/${assetId}/beneficiaries`, input)
   return response.data
 }
 
 // Đổi quan hệ của một người đồng sở hữu
 export async function changeRelationship(assetId, assignmentId, relationship) {
   const response = await axiosClient.put(`/owner/assets/${assetId}/allocations/${assignmentId}`, { relationship })
+  return response.data
+}
+
+export async function changeAllocation(assetId, assignmentId, allocation) {
+  const response = await axiosClient.put(`/owner/assets/${assetId}/allocations/${assignmentId}`, { allocation })
   return response.data
 }
 

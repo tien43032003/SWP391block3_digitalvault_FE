@@ -1,3 +1,5 @@
+import { validAllocation } from './beneficiaryModel'
+
 const MAX_NAME_LENGTH = 100
 const MAX_DESCRIPTION_LENGTH = 500
 
@@ -42,15 +44,18 @@ export function validateAsset({ vaultId, name, type, description }) {
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-// Kiểm tra form thêm người đồng sở hữu (email ≤150 theo BE)
-export function validateBeneficiary({ email, relationship }) {
+// Kiểm tra email và trường phân bổ mà BE yêu cầu.
+export function validateBeneficiary({ email, relationship, allocation, available = 100 }) {
   const errors = {}
   const trimmed = email.trim()
 
-  if (!trimmed) errors.email = 'Nhập email người đồng sở hữu'
+  if (!trimmed) errors.email = allocation === undefined ? 'Nhập email người đồng sở hữu' : 'Nhập email người thụ hưởng'
   else if (trimmed.length > 150 || !EMAIL_PATTERN.test(trimmed)) errors.email = 'Email chưa đúng định dạng'
 
-  if (!relationship) errors.relationship = 'Chọn quan hệ với bạn'
+  if (allocation === undefined && !relationship) errors.relationship = 'Chọn quan hệ với bạn'
+  if (allocation !== undefined && !validAllocation(allocation, available)) {
+    errors.allocation = `Nhập tỷ lệ từ 0,01% đến ${available}%, tối đa 2 chữ số thập phân`
+  }
 
   return errors
 }
