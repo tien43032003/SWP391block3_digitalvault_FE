@@ -5,6 +5,7 @@ import { setupServer } from 'msw/node'
 import { SESSION_EXPIRED_EVENT } from '../api/authRefresh'
 import { AuthProvider } from './AuthContext'
 import { useAuth } from '../hooks/useAuth'
+import { generateKeyPair, getActiveKey, importPrivateKey, setActiveKey } from '../utils/signingKey'
 import {
   getAccessToken,
   getRefreshToken,
@@ -280,6 +281,24 @@ describe('AuthProvider', () => {
     expect(result.current.user).toBeNull()
     expect(getAccessToken()).toBeNull()
     expect(getRefreshToken()).toBeNull()
+  })
+
+  it('logout_ActiveSigningKey_RemovesItFromMemory', async () => {
+    server.use(
+      http.get(`${ORIGIN}/api/auth/me`, () => HttpResponse.json(me)),
+      http.post(`${ORIGIN}/api/auth/logout`, () => new HttpResponse(null, { status: 204 })),
+    )
+    setAccessToken('valid-access')
+    setRefreshToken('my-refresh')
+    setActiveKey(await importPrivateKey((await generateKeyPair()).privateKeyPem))
+    const { result } = renderAuth()
+    await waitFor(() => expect(result.current.isAuthenticated).toBe(true))
+
+    await act(async () => {
+      await result.current.logout()
+    })
+
+    expect(getActiveKey()).toBeNull()
   })
 
   it('logout_ApiFails_StillClearsStateAndTokens', async () => {

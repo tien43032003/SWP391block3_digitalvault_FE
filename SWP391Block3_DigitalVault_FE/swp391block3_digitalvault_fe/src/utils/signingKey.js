@@ -88,3 +88,10 @@ export async function attachSignature(formData) {
   if (!field) return
   formData.set('Signature', await signatureFor(formData.get(field)))
 }
+
+// Khóa bí mật có khớp khóa công khai đã đăng ký không: ký thử một đoạn rồi kiểm bằng khóa công khai
+export async function keyMatchesPublic(privateKey, publicKeyPem) {
+  const sample = new TextEncoder().encode('kiem-tra-khoa')
+  const signature = await signBytes(privateKey, sample)
+  return verifyBytes(await importPublicKey(publicKeyPem), sample, signature)
+}

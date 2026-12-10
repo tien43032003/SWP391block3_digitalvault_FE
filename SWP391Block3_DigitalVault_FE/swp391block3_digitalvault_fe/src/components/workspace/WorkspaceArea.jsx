@@ -1,5 +1,6 @@
 import { useContext } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
+import SigningGate from '../SigningGate'
 import { AuthContext } from '../../contexts/authContextValue'
 import { useLayoutContext } from '../../hooks/useLayoutContext'
 import { workspacesForRoles } from '../../utils/roleRoutes'
@@ -7,7 +8,7 @@ import '../../pages/auth/auth.css'
 import '../../pages/owner/owner.css'
 import './workspace.css'
 
-export default function WorkspaceArea({ label, links }) {
+export default function WorkspaceArea({ label, links, requireSigning = false }) {
   const layout = useLayoutContext()
   const auth = useContext(AuthContext)
   const workspaces = workspacesForRoles(auth?.user?.roles)
@@ -24,7 +25,7 @@ export default function WorkspaceArea({ label, links }) {
         <nav className="lv-subnav" aria-label={label}>
           {links.map(([to, title]) => <NavLink key={to} to={to}>{title}</NavLink>)}
         </nav>
-        <Outlet context={layout} />
+        {requireSigning ? <SigningGate><Outlet context={layout} /></SigningGate> : <Outlet context={layout} />}
       </div>
     </div>
   )

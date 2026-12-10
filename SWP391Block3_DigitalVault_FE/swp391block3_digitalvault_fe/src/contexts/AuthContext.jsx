@@ -8,6 +8,8 @@ import {
   setAccessToken,
   setRefreshToken,
 } from '../utils/tokenStorage'
+import { clearKeys } from '../utils/keyStore'
+import { clearActiveKey } from '../utils/signingKey'
 import { AuthContext } from './authContextValue'
 
 // Lưu cặp token mà BE trả về (refresh token có thể vắng mặt)
@@ -127,6 +129,9 @@ export function AuthProvider({ children }) {
       // Bỏ qua lỗi: phiên cục bộ vẫn phải bị xoá
     }
     clearTokens()
+    // Khóa ký chỉ thuộc phiên đăng nhập: xóa khỏi bộ nhớ và nơi nhớ khóa
+    clearActiveKey()
+    clearKeys()
     setUser(null)
   }, [])
 

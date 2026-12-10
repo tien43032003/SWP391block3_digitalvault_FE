@@ -6,6 +6,8 @@ import * as workspaceApi from '../../api/workspaceApi'
 import { AuthContext } from '../../contexts/authContextValue'
 import { useLayoutContext } from '../../hooks/useLayoutContext'
 import OwnerArea from './OwnerArea'
+import { beforeAll } from 'vitest'
+import { activateTestSigningKey } from '../../testUtils/activeSigningKey'
 
 vi.mock('../../api/workspaceApi', () => ({ get: vi.fn().mockResolvedValue({ items: [] }) }))
 
@@ -34,6 +36,8 @@ function renderArea(path = '/owner/assets', { roles = ['Owner'], logout = vi.fn(
 }
 
 const menu = () => screen.getByRole('navigation', { name: /khu vực chủ sở hữu/i })
+
+beforeAll(() => activateTestSigningKey())
 
 describe('OwnerArea', () => {
   it('render_Always_ShowsBrandAndPortalName', () => {

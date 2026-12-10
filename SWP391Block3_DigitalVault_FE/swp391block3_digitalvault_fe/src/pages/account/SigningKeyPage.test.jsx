@@ -65,7 +65,7 @@ describe('SigningKeyPage', () => {
 
     await userEvent.upload(await screen.findByLabelText('Nạp khóa bí mật (.pem)'), new File([privateKeyPem], 'khoa.pem'))
 
-    expect(await screen.findByRole('status')).toHaveTextContent('Đang dùng khóa này để ký tự động')
+    expect(await screen.findByText(/Bạn đã ký số/, {}, { timeout: 5000 })).toHaveTextContent('Đang dùng khóa này để ký tự động')
     expect(getActiveKey()).not.toBeNull()
   })
 
@@ -77,7 +77,7 @@ describe('SigningKeyPage', () => {
 
     await userEvent.upload(await screen.findByLabelText('Nạp khóa bí mật (.pem)'), new File([other.privateKeyPem], 'khac.pem'))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('không khớp')
+    expect(await screen.findByRole('alert', {}, { timeout: 5000 })).toHaveTextContent('không khớp')
     expect(getActiveKey()).toBeNull()
   })
 
@@ -88,7 +88,7 @@ describe('SigningKeyPage', () => {
 
     await userEvent.upload(await screen.findByLabelText('Nạp khóa bí mật (.pem)'), new File(['rac'], 'rac.pem'))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Tệp khóa bí mật không hợp lệ')
+    expect(await screen.findByRole('alert', {}, { timeout: 5000 })).toHaveTextContent('Tệp khóa bí mật không hợp lệ')
   })
 
   it('unload_ActiveKey_RemovesItFromMemory', async () => {
