@@ -5,6 +5,7 @@ import * as ownerApi from '../../api/ownerApi'
 import * as workspaceApi from '../../api/workspaceApi'
 import AssetForm from './AssetForm'
 import { createAssetWithFiles } from './createAssetWithFiles'
+import { clearActiveKey, generateKeyPair, importPrivateKey, setActiveKey } from '../../utils/signingKey'
 
 vi.mock('../../api/ownerApi')
 vi.mock('../../api/workspaceApi')
@@ -96,6 +97,16 @@ describe('createAssetWithFiles', () => {
       ['/owner/assets/19/documents', { File: files[1] }],
     ])
     expect(result.failed).toEqual([])
+  })
+
+  it('create_ActiveSigningKey_SendsSignatureWithEachFile', async () => {
+    setActiveKey(await importPrivateKey((await generateKeyPair()).privateKeyPem))
+
+    await createAssetWithFiles(values, files)
+
+    const bodies = workspaceApi.post.mock.calls.map(([, body]) => body)
+    expect(bodies.map((body) => body.Signature.name)).toEqual(['a.pdf.sig', 'b.pdf.sig'])
+    clearActiveKey()
   })
 
   it('create_UploadFails_KeepsAssetAndReportsFileName', async () => {

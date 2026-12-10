@@ -94,7 +94,7 @@ export function DocumentFields({ fileLabel = 'Tệp tài liệu', signatureRequi
       {/* Tạm thời không bắt buộc chữ ký để demo; BE quyết định theo Security:RequireSignature. Khôi phục: required={signatureRequired} */}
       <Field label={'Chữ ký rời (.sig)' + (signatureRequired ? '' : ' · tùy chọn')} type="file" name="Signature" accept=".sig" />
       {signatureRequired && <small>Tạm thời có thể bỏ trống ô chữ ký.</small>}
-      <small>Đã nạp khóa ở trang Khóa ký số thì hệ thống tự ký tệp, không cần chọn tệp .sig.</small>
+      <small>Đã nạp khóa ở trang Khóa ký số thì hệ thống tự ký tệp và bỏ qua tệp .sig chọn tay.</small>
     </>
   )
 }

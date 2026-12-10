@@ -37,6 +37,16 @@ describe('signingKey', () => {
     await expect(importPrivateKey(publicKeyPem)).rejects.toThrow('Tệp khóa bí mật không hợp lệ')
   })
 
+  it('attachSignature_NoActiveKeyAndUserChoseSigFile_KeepsTheirFile', async () => {
+    const form = new FormData()
+    form.set('File', new File(['abc'], 'a.txt'))
+    form.set('Signature', new File(['tay'], 'tu-chon.sig'))
+
+    await attachSignature(form)
+
+    expect(form.get('Signature').name).toBe('tu-chon.sig')
+  })
+
   it('attachSignature_NoActiveKey_LeavesFormUntouched', async () => {
     const form = new FormData()
     form.set('File', new File(['abc'], 'a.txt'))
@@ -61,7 +71,7 @@ describe('signingKey', () => {
     expect(await verifyBytes(await importPublicKey(publicKeyPem), bytes('abc'), sigBytes)).toBe(true)
   })
 
-  it('attachSignature_UserChoseSigFile_KeepsTheirFile', async () => {
+  it('attachSignature_ActiveKeyAndUserChoseSigFile_ReplacesItWithOwnSignature', async () => {
     const { privateKeyPem } = await generateKeyPair()
     setActiveKey(await importPrivateKey(privateKeyPem))
     const form = new FormData()
@@ -70,7 +80,7 @@ describe('signingKey', () => {
 
     await attachSignature(form)
 
-    expect(form.get('Signature').name).toBe('tu-chon.sig')
+    expect(form.get('Signature').name).toBe('a.txt.sig')
   })
 
   it('attachSignature_EvidenceFieldOnly_SignsEvidence', async () => {
