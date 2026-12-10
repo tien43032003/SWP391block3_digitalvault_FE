@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -32,6 +32,14 @@ beforeEach(() => {
   vi.resetAllMocks()
   api.getOptional.mockResolvedValue(null)
 })
+
+function expectPortalNavigation(role, activePage) {
+  const menu = screen.getByRole('navigation', { name: 'Khu vực ' + role })
+  expect(menu.closest('aside')).toBeInTheDocument()
+  expect(within(menu).getByRole('link', { name: activePage })).toHaveAttribute('aria-current', 'page')
+  expect(screen.queryByRole('banner')).not.toBeInTheDocument()
+  expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument()
+}
 
 describe('Luồng hồ sơ trong giao diện mới', () => {
   it('xem tài sản trong đúng két và tạo tài sản theo vaultId', async () => {
@@ -72,6 +80,7 @@ describe('Luồng hồ sơ trong giao diện mới', () => {
     const user = userEvent.setup()
 
     const accept = await screen.findByRole('button', { name: 'Tiếp nhận hồ sơ' })
+    expectPortalNavigation('Người thi hành', 'Hồ sơ được giao')
     expect(screen.queryByLabelText('Tệp giấy chứng tử')).not.toBeInTheDocument()
     await user.click(accept)
 
@@ -106,6 +115,7 @@ describe('Luồng hồ sơ trong giao diện mới', () => {
     const user = userEvent.setup()
 
     expect(await screen.findByRole('heading', { name: 'Xác minh quyền truy cập' })).toBeInTheDocument()
+    expectPortalNavigation('Người thụ hưởng', 'Hồ sơ thụ hưởng')
     expect(screen.getByRole('link', { name: 'Chủ sở hữu' })).toHaveAttribute('href', '/owner/vaults')
     await user.click(screen.getByRole('button', { name: 'Gửi mã xác minh' }))
     await user.type(await screen.findByLabelText('Mã xác minh'), '123456')
@@ -165,6 +175,7 @@ describe('Luồng hồ sơ trong giao diện mới', () => {
     renderPortal('/verifier/handovers', ['LegalVerifier'])
     const user = userEvent.setup()
     await user.click(await screen.findByRole('link', { name: 'Két thẩm định' }))
+    expectPortalNavigation('Người thẩm định', 'Hồ sơ thẩm định')
     expect(await screen.findByText('Chữ ký hợp lệ')).toBeInTheDocument()
     await user.selectOptions(screen.getByLabelText('Quyết định'), decision)
     if (decision === 'request-additional-information') {
