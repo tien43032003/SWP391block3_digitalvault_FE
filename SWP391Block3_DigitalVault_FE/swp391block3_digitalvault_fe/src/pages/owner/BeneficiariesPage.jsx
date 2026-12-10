@@ -4,7 +4,7 @@ import * as ownerApi from '../../api/ownerApi'
 import { Badge, DataState, Field, Page, Pager } from '../../components/workspace/WorkspaceUi'
 import { loadAllPages, PAGE_SIZE } from '../../components/workspace/workspaceData'
 import { useWorkspaceData } from '../../hooks/useWorkspaceData'
-import { beneficiaryLabel, usesAllocation } from './beneficiaryModel'
+import { beneficiaryLabel } from './beneficiaryModel'
 import BeneficiarySection from './BeneficiarySection'
 
 const loadAssets = () => loadAllPages(ownerApi.listAssets)
@@ -22,7 +22,6 @@ function BeneficiaryDirectory({ assets, onManage }) {
       <h2>Danh sách người thụ hưởng</h2>
       <DataState query={query}>{({ items }) => {
         const active = items.filter((row) => ['Active', 'Pending'].includes(row.status))
-        const allocationMode = usesAllocation(items)
         return (
           <>
             {active.length === 0 ? (
@@ -40,7 +39,7 @@ function BeneficiaryDirectory({ assets, onManage }) {
                         <Link className="lv-doc-type" to={'/owner/assets/' + row.assetId}>{assetName}</Link>
                       </div>
                       <div className="lv-actions lv-work-actions">
-                        <span className="lv-badge lv-on">{beneficiaryLabel(row, allocationMode)}</span>
+                        <span className="lv-badge lv-on">{beneficiaryLabel(row)}</span>
                         {row.status === 'Pending' && <Badge status={row.status} />}
                         <button type="button" className="lv-btn lv-ghost" aria-label={'Quản lý người thụ hưởng của ' + assetName}
                           disabled={query.loading} onClick={() => onManage(row.assetId)}>Quản lý danh sách</button>
