@@ -26,5 +26,5 @@ const GROUPS = [
 ]
 
 export default function OwnerArea() {
-  return <PortalLayout role="Owner" label="Chủ sở hữu" portalName="VAULT OWNER PORTAL" groups={GROUPS} />
+  return <PortalLayout role="Owner" label="Chủ sở hữu" portalName="VAULT OWNER PORTAL" groups={GROUPS} requireSigning />
 }
