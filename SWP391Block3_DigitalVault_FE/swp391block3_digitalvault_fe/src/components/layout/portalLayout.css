@@ -1,0 +1,288 @@
+/* Khung dùng chung cho các khu vực theo vai trò, màu dùng biến của .lv-page */
+.lv-page.lv-portal {
+  display: flex;
+  min-height: 100svh;
+}
+.lv-portal .lv-side {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex: 0 0 280px;
+  flex-direction: column;
+  height: 100svh;
+  overflow-y: auto;
+  border-right: 1px solid var(--lv-line);
+  background: var(--lv-paper);
+  line-height: 1.4;
+}
+.lv-portal .lv-side-head {
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--lv-line);
+}
+.lv-portal .lv-side-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--lv-ink);
+  font: 600 20px var(--lv-serif);
+  text-decoration: none;
+}
+.lv-portal .lv-side-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--lv-ink);
+  color: #fff;
+}
+.lv-portal .lv-side-portal {
+  display: block;
+  margin: 4px 0 0 48px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--lv-gold);
+}
+.lv-portal .lv-side-nav {
+  flex: 1 0 auto;
+  padding: 18px 12px;
+}
+.lv-portal .lv-side-group + .lv-side-group {
+  margin-top: 22px;
+}
+.lv-portal .lv-side-group p {
+  margin: 0 0 6px;
+  padding: 0 12px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--lv-mute);
+}
+.lv-portal .lv-side-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--lv-ink2);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+}
+.lv-portal .lv-side-item span {
+  flex: 1;
+}
+.lv-portal .lv-side-item:hover:not(:disabled) {
+  background: var(--lv-bg);
+  color: var(--lv-ink);
+}
+.lv-portal .lv-side-item[aria-current='page'] {
+  background: #f4eee2;
+  color: var(--lv-ink);
+  font-weight: 600;
+}
+.lv-portal .lv-side-item:disabled {
+  color: var(--lv-mute);
+  cursor: default;
+}
+.lv-portal .lv-side-item small {
+  font-size: 10px;
+}
+.lv-portal .lv-side-count {
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--lv-gold);
+  color: #fff;
+  font-size: 11px;
+  text-align: center;
+}
+.lv-portal .lv-side-foot {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border-top: 1px solid var(--lv-line);
+}
+.lv-portal .lv-side-card {
+  padding: 12px;
+  border: 1px solid #e1d4bc;
+  border-radius: 12px;
+  background: #faf5ea;
+}
+.lv-portal .lv-side-card p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #6a5530;
+}
+.lv-portal .lv-side-card small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--lv-mute);
+}
+.lv-portal .lv-side-roles a {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  margin-top: 6px;
+  padding: 0 12px;
+  border: 1px solid var(--lv-line);
+  border-radius: 8px;
+  background: var(--lv-paper);
+  color: var(--lv-ink);
+  font-size: 12.5px;
+  text-decoration: none;
+}
+.lv-portal .lv-side-roles a[aria-current='location'] {
+  border-color: var(--lv-ink);
+  font-weight: 600;
+}
+.lv-portal .lv-side-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--lv-line);
+  border-radius: 12px;
+}
+.lv-portal .lv-side-user div {
+  flex: 1;
+  min-width: 0;
+}
+.lv-portal .lv-side-user b,
+.lv-portal .lv-side-user small {
+  display: block;
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lv-portal .lv-side-user small {
+  color: var(--lv-mute);
+}
+.lv-portal .lv-side-avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--lv-ink);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.lv-portal .lv-side-user button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: var(--lv-mute);
+}
+.lv-portal .lv-side-user button:hover {
+  color: var(--lv-danger);
+}
+.lv-portal :is(a, button):focus-visible {
+  outline: 2px solid var(--lv-ink);
+  outline-offset: 2px;
+}
+.lv-portal .lv-app.lv-portal-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 100svh;
+  padding: 28px;
+}
+
+@media (max-width: 860px) {
+  .lv-page.lv-portal {
+    flex-direction: column;
+  }
+  .lv-portal .lv-side {
+    position: static;
+    flex: none;
+    height: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--lv-line);
+  }
+  .lv-portal .lv-side-nav {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 8px 12px;
+  }
+  .lv-portal .lv-side-group {
+    display: flex;
+    gap: 4px;
+  }
+  .lv-portal .lv-side-group + .lv-side-group {
+    margin: 0;
+  }
+  .lv-portal .lv-side-group p,
+  .lv-portal .lv-side-card:not(.lv-side-roles) {
+    display: none;
+  }
+  .lv-portal .lv-side-item {
+    width: auto;
+    white-space: nowrap;
+  }
+  .lv-portal .lv-app.lv-portal-main {
+    padding: 16px;
+  }
+}
+
+/* Đồng bộ mọi trang con theo phong cách Owner theo cùng một kiểu thẻ, nút và ô nhập */
+.lv-portal .lv-portal-main { line-height: 1.5; }
+.lv-portal .lv-page-head {
+  padding: 22px 26px;
+  margin-bottom: 20px;
+  border: 1px solid var(--lv-line);
+  border-radius: 16px;
+  background: var(--lv-paper);
+}
+.lv-portal .lv-page-head h1 { margin-top: 6px; font-size: 26px; }
+.lv-portal :is(.lv-work-panel, .lv-vault-form, .lv-vault-item) {
+  border-radius: 16px;
+}
+.lv-portal .lv-vault-item:hover { transform: none; box-shadow: 0 14px 30px -22px rgba(16, 20, 24, 0.4); }
+.lv-portal .lv-work-panel h2 { font-size: 20px; }
+.lv-portal .lv-btn { border-radius: 8px; }
+.lv-portal .lv-btn.lv-ghost { border-color: var(--lv-line); }
+.lv-portal .lv-btn.lv-ghost:hover { border-color: var(--lv-ink); }
+.lv-portal :is(.lv-field input, .lv-field select, .lv-field textarea, .lv-filter select) { border-radius: 8px; }
+.lv-portal :is(.lv-alert, .lv-notice, .lv-confirm) { border-radius: 12px; }
+.lv-portal .lv-badge { background: #f4eee2; border-color: transparent; color: #6a5530; font-weight: 600; }
+.lv-portal .lv-filter span { display: block; margin-bottom: 8px; font-size: 13.5px; font-weight: 600; }
+.lv-portal .lv-vault-extra { margin-top: 20px; }
+.lv-portal .modal-content { border: 0; border-radius: 16px; overflow: hidden; }
+
+/* Khoảng cách giữa các box trong khu Owner giảm một nửa. Giữ nguyên khoảng đệm bên trong box */
+.lv-portal .lv-app.lv-portal-main { padding: 14px; }
+.lv-portal .lv-app :is(.lv-catalog, .lv-detail-grid) { gap: 10px; }
+.lv-portal .lv-app .lv-banner { margin-bottom: 10px; }
+.lv-portal .lv-app .lv-stats { gap: 7px; margin-bottom: 10px; }
+.lv-portal .lv-app .lv-page-head { margin-bottom: 10px; }
+.lv-portal .lv-app .lv-vault-form { margin-bottom: 14px; }
+.lv-portal .lv-app .lv-vault-list { gap: 11px; }
+.lv-portal .lv-app :is(.lv-work-stack, .lv-work-grid) { gap: 11px; }
+.lv-portal .lv-app :is(.lv-asset-actions, .lv-asset-desc) { margin-bottom: 16px; }
+.lv-portal .lv-app .lv-vault-extra { margin-top: 10px; margin-bottom: 16px; }
+.lv-portal .lv-app .lv-beneficiaries { margin-bottom: 20px; }
+.lv-portal .lv-app .lv-detail-grid .lv-beneficiaries { margin: 0; }
+.lv-portal .lv-app .lv-master { gap: 16px; }
+.lv-portal .lv-app :is(.lv-alert, .lv-notice, .lv-backlink, .lv-work-back) { margin-bottom: 10px; }
+.lv-portal .lv-app .lv-filter { margin-bottom: 12px; }
+.lv-portal .lv-app .lv-pager { margin-top: 14px; }

@@ -4,11 +4,20 @@ import { ActionForm, Badge, DataState, Documents, Feedback, Field, Pager } from 
 import { formatDate, useApiData } from '../../components/workspace/workspaceData'
 import { useWorkspaceAction } from '../../hooks/useWorkspaceData'
 import { typeLabel, useAssetTypes } from '../owner/assetTypes'
+import { useHandoverChatConnection } from './useHandoverChatConnection'
+
+const CHAT_STATUS = {
+  connecting: 'Đang kết nối…',
+  connected: 'Đã kết nối',
+  reconnecting: 'Đang kết nối lại…',
+  offline: 'Mất kết nối trực tiếp. Bạn vẫn có thể tải lại tin nhắn.',
+}
 
 function HandoverChat({ requestId }) {
   const [page, setPage] = useState(1)
   const path = '/handovers/' + requestId + '/messages'
   const query = useApiData(path, page)
+  const connectionStatus = useHandoverChatConnection(requestId, query.reload)
   const action = useWorkspaceAction(() => {
     setPage(1)
     query.reload()
@@ -19,6 +28,7 @@ function HandoverChat({ requestId }) {
         <h2>Trao đổi hồ sơ</h2>
         <button className="lv-btn lv-ghost ms-auto" type="button" disabled={query.loading} onClick={query.reload}>Tải lại</button>
       </div>
+      <p className="small" role="status">{CHAT_STATUS[connectionStatus]}</p>
       <Feedback action={action} />
       <DataState query={query}>{({ items }) => (
         <>
@@ -30,11 +40,14 @@ function HandoverChat({ requestId }) {
           <Pager page={page} setPage={setPage} count={items.length} loading={query.loading} />
         </>
       )}</DataState>
-      <ActionForm label="Gửi tin nhắn" busy={action.busy} onSubmit={(form) => action.run(
-        () => post(path, { content: form.get('content').trim(), messageType: 'Text' }), 'Đã gửi tin nhắn.',
-      )}>
-        <Field label="Tin nhắn" as="textarea" name="content" rows={2} maxLength={4000} required />
-      </ActionForm>
+      {query.error?.status !== 403 && <ActionForm label="Gửi tin nhắn" busy={action.busy} onSubmit={(form) => {
+        const content = form.get('content').trim()
+        if (!content) return false
+        return action.run(() => post(path, { content, messageType: 'Text' }), 'Đã gửi tin nhắn.')
+      }}>
+        <Field label="Tin nhắn" as="textarea" name="content" rows={2} maxLength={4000} required
+          onChange={(event) => event.target.setCustomValidity(event.target.value.trim() ? '' : 'Nhập nội dung tin nhắn.')} />
+      </ActionForm>}
     </section>
   )
 }
@@ -88,7 +101,7 @@ export default function HandoverReviewContext({ role, path, requestId, request }
         </section>
       </div>
       {role === 'LegalVerifier' && <LegalAssets path={path} />}
-      {canChat && <HandoverChat requestId={requestId} />}
+      {canChat && <HandoverChat key={requestId} requestId={requestId} />}
     </>
   )
 }
