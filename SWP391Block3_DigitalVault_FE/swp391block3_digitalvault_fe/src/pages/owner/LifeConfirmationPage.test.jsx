@@ -23,6 +23,18 @@ describe('gardenState', () => {
   })
 })
 
+describe('gardenState khi quá thời gian ân hạn', () => {
+  const data = { lastConfirmedAliveAt: '2026-11-01T00:00:00Z', nextDueAt: '2026-12-01T00:00:00Z' }
+
+  it('gardenState_WithinGracePeriod_IsWiltedNotDead', () => {
+    expect(gardenState({ ...data, gracePeriodDays: 14 }, now)).toStrictEqual({ stage: 2, wilted: true })
+  })
+
+  it('gardenState_PastGracePeriod_IsDead', () => {
+    expect(gardenState({ ...data, gracePeriodDays: 7 }, now)).toStrictEqual({ stage: 2, wilted: true, dead: true })
+  })
+})
+
 describe('Vườn ký ức', () => {
   beforeEach(() => {
     vi.resetAllMocks()
@@ -37,6 +49,25 @@ describe('Vườn ký ức', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Vườn ký ức' })).toBeInTheDocument()
     expect(document.body.textContent).not.toMatch(/còn sống|sự sống|qua đời/i)
   })
+
+  it('render_PastGracePeriod_ShowsDeadTree', async () => {
+    workspaceApi.get.mockResolvedValue({ lastConfirmedAliveAt: '2020-01-01T00:00:00Z', totalCheckIns: 7, gracePeriodDays: 7 })
+    render(<LifeConfirmationPage />)
+
+    expect(await screen.findByRole('img', { name: 'Cây chuối lớn đã chết' })).toBeInTheDocument()
+    expect(screen.getByText(/Cây đã chết/)).toBeInTheDocument()
+    expect(document.body.textContent).not.toMatch(/còn sống|sự sống|qua đời/i)
+  })
+
+  it('replay_Click_GrowsFromSeedToFullThenReturnsToRealState', async () => {
+    render(<LifeConfirmationPage />)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Xem quá trình lớn lên' }))
+
+    expect(await screen.findByRole('img', { name: 'Cây chuối trổ buồng' }, { timeout: 8000 })).toBeInTheDocument()
+    expect(await screen.findByRole('img', { name: 'Hạt giống chưa nảy mầm' }, { timeout: 8000 })).toBeInTheDocument()
+    expect(workspaceApi.post).not.toHaveBeenCalled()
+  }, 20000)
 
   it('water_Click_PostsAndThanks', async () => {
     render(<LifeConfirmationPage />)

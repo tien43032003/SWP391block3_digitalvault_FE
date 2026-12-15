@@ -1,11 +1,20 @@
 .lv-garden { display: grid; justify-items: center; gap: 10px; text-align: center; }
 .lv-garden p { margin: 0; }
 .lv-garden-tree { width: min(100%, 320px); height: auto; }
-.lv-drops { animation: lv-drop 1.2s ease-in infinite; }
+.lv-garden-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.lv-garden-leaf, .lv-garden-trunk { transition: transform .9s ease, fill .9s ease, y .9s ease, height .9s ease; }
+.lv-garden-plant { transform-origin: 120px 200px; transition: transform .9s ease; }
+.lv-garden-fruit, .lv-garden-seed { animation: lv-appear .6s ease-out; }
+.lv-drops { animation: lv-drop 1s ease-in infinite; }
+@keyframes lv-appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
 @keyframes lv-drop {
   from { transform: translateY(0); opacity: 1; }
   to { transform: translateY(130px); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lv-drops { animation: none; }
+  .lv-garden-leaf, .lv-garden-trunk, .lv-garden-plant { transition: none; }
+  .lv-garden-fruit, .lv-garden-seed, .lv-drops { animation: none; }
 }

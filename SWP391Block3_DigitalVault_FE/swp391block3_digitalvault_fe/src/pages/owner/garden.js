@@ -5,7 +5,7 @@ const DEFAULT_FREQUENCY_DAYS = 30
 
 export const STAGE_NAMES = ['Hạt giống chưa nảy mầm', 'Mầm chuối', 'Cây chuối non', 'Cây chuối lớn', 'Cây chuối trổ buồng']
 
-export function gardenState({ lastConfirmedAliveAt, nextDueAt, totalCheckIns, frequencyDays }, now = new Date()) {
+export function gardenState({ lastConfirmedAliveAt, nextDueAt, totalCheckIns, frequencyDays, gracePeriodDays }, now = new Date()) {
   if (!lastConfirmedAliveAt) return { stage: 0, wilted: false }
 
   const due = nextDueAt
@@ -19,5 +19,8 @@ export function gardenState({ lastConfirmedAliveAt, nextDueAt, totalCheckIns, fr
     else stage = totalCheckIns >= 3 ? 2 : 1
   }
 
-  return { stage, wilted: now.getTime() > due }
+  const wilted = now.getTime() > due
+  // Quá cả thời gian ân hạn thì cây chết. BE không trả gracePeriodDays thì chỉ coi là héo
+  const dead = gracePeriodDays != null && now.getTime() > due + gracePeriodDays * DAY
+  return dead ? { stage, wilted, dead } : { stage, wilted }
 }
