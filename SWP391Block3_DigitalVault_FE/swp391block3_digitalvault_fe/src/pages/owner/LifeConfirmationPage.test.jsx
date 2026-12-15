@@ -69,6 +69,34 @@ describe('Vườn ký ức', () => {
     expect(workspaceApi.post).not.toHaveBeenCalled()
   }, 20000)
 
+  it('render_Page_ShowsSevenGrowthFramesBelowTheTree', async () => {
+    render(<LifeConfirmationPage />)
+
+    expect(await screen.findByRole('heading', { name: 'Quá trình lớn lên' })).toBeInTheDocument()
+    const names = ['Hạt giống', 'Mầm chuối', 'Cây non', 'Cây lớn', 'Trổ buồng', 'Đang héo', 'Đã chết']
+    for (const name of names) expect(screen.getByRole('button', { name: `Xem giai đoạn ${name}` })).toBeInTheDocument()
+  })
+
+  it('frame_Click_PreviewsThatStageThenReturnsWithoutWatering', async () => {
+    render(<LifeConfirmationPage />)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Xem giai đoạn Trổ buồng' }))
+    expect(screen.getByRole('img', { name: 'Cây chuối trổ buồng' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Xem giai đoạn Trổ buồng' })).toHaveAttribute('aria-pressed', 'true')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Quay lại cây của bạn' }))
+    expect(screen.getByRole('img', { name: 'Hạt giống chưa nảy mầm' })).toBeInTheDocument()
+    expect(workspaceApi.post).not.toHaveBeenCalled()
+  })
+
+  it('render_OneCheckIn_ShowsHowManyMoreUntilNextStage', async () => {
+    workspaceApi.get.mockResolvedValue({ lastConfirmedAliveAt: new Date().toISOString(), totalCheckIns: 1 })
+    render(<LifeConfirmationPage />)
+
+    expect(await screen.findByText('Còn 2 lần tưới nữa đến giai đoạn “Cây non”.')).toBeInTheDocument()
+    expect(screen.getByRole('progressbar', { name: 'Tiến độ đến khi trổ buồng' })).toHaveAttribute('aria-valuenow', '1')
+  })
+
   it('water_Click_PostsAndThanks', async () => {
     render(<LifeConfirmationPage />)
 
