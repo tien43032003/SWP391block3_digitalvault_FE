@@ -1,4 +1,13 @@
 .lv-app .lv-asset-group { display: grid; gap: 12px; min-width: 0; margin: 0; padding: 12px; border: 1px solid var(--lv-line); border-radius: 8px; }
-.lv-app .lv-asset-group legend { padding: 0 6px; font-weight: 700; }
+.lv-app .lv-asset-group legend { padding: 0 6px; width: auto; font-size: 15px; font-weight: 700; }
 .lv-app .lv-asset-group.lv-asset-secret { border-color: var(--lv-gold); }
 .lv-app .lv-asset-group input { max-width: 100%; }
+
+.lv-app .lv-asset-columns { display: grid; gap: 16px; align-items: start; }
+.lv-app .lv-asset-columns:has(.lv-asset-column + .lv-asset-column) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.lv-app .lv-asset-column { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.lv-app .lv-asset-column input, .lv-app .lv-asset-column select, .lv-app .lv-asset-column textarea { width: 100%; min-width: 0; }
+.lv-app .lv-password { display: flex; gap: 6px; }
+.lv-app .lv-password input { flex: 1; min-width: 0; }
+.lv-app .lv-password .lv-btn { flex: none; min-width: 44px; padding: 0 10px; }
+@media (max-width: 640px) { .lv-app .lv-asset-columns:has(.lv-asset-column + .lv-asset-column) { grid-template-columns: minmax(0, 1fr); } }

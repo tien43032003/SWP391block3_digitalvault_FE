@@ -45,6 +45,7 @@ describe('AssetForm theo loại tài sản', () => {
     const { user, onSubmit } = await setup('SocialAccount')
     await user.type(screen.getByLabelText('Nền tảng'), 'Zalo')
     await user.type(screen.getByLabelText('Mật khẩu'), 'bi-mat-123')
+    await user.type(screen.getByLabelText('Nhập lại mật khẩu'), 'bi-mat-123')
 
     await save(user)
 
@@ -52,6 +53,43 @@ describe('AssetForm theo loại tài sản', () => {
     expect(values.description).toBe('Nền tảng: Zalo')
     expect(files.map((file) => [file.name, file.type])).toEqual([['noi-dung-bao-mat.txt', 'text/plain']])
     expect(await files[0].text()).toBe('Mật khẩu:\nbi-mat-123\n')
+  })
+
+  it.each([
+    ['SafeCode', 'Mã mở két', 'Nhập lại mã mở két'],
+    ['DigitalKey', 'Khóa', 'Nhập lại khóa'],
+    ['SocialAccount', 'Mật khẩu', 'Nhập lại mật khẩu'],
+  ])('submit_%sConfirmationDiffers_ShowsErrorAndDoesNotSubmit', async (type, label, confirmLabel) => {
+    const { user, onSubmit } = await setup(type)
+    await user.type(screen.getByLabelText(label), 'bi-mat-123')
+    await user.type(screen.getByLabelText(confirmLabel), 'bi-mat-124')
+
+    await save(user)
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Nhập lại không khớp')
+    expect(screen.getByLabelText(confirmLabel)).toHaveAttribute('aria-invalid', 'true')
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+
+  it('toggle_EyeButton_ShowsAndHidesThePassword', async () => {
+    const { user } = await setup('SocialAccount')
+    const input = screen.getByLabelText('Mật khẩu')
+    expect(input).toHaveAttribute('type', 'password')
+
+    await user.click(screen.getByRole('button', { name: 'Hiện mật khẩu' }))
+    expect(input).toHaveAttribute('type', 'text')
+
+    await user.click(screen.getByRole('button', { name: 'Ẩn mật khẩu' }))
+    expect(input).toHaveAttribute('type', 'password')
+  })
+
+  it('render_AddForm_SplitsIntoInformationAndSecretColumns', async () => {
+    await setup('SocialAccount')
+
+    const [info, secret] = screen.getByRole('form').querySelectorAll('.lv-asset-column')
+    expect(info).toContainElement(screen.getByLabelText('Nền tảng'))
+    expect(info).toContainElement(screen.getByLabelText('Giấy tờ kèm theo (không bắt buộc)'))
+    expect(secret).toContainElement(screen.getByLabelText('Mật khẩu'))
   })
 
   it('submit_ChosenFiles_AreSentWithoutTextFile', async () => {
