@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import { Link } from 'react-router-dom'
-import { download } from '../../api/workspaceApi'
+import { requestDelivery } from '../../api/workspaceApi'
+import { deliveryNotice } from '../../utils/deliveryNotice'
 import { useWorkspaceAction } from '../../hooks/useWorkspaceData'
 import { attachSignature } from '../../utils/signingKey'
 import { FileField } from './FilePreview'
@@ -111,7 +112,7 @@ export function Documents({ items, path, sealed = false }) {
             </span>
             {sealed
               ? <small>Tài liệu niêm phong</small>
-              : <button type="button" className="lv-btn lv-ghost" disabled={action.busy} onClick={() => action.run(() => download(path + '/' + doc.documentId + '/content', doc.fileName))}>Tải xuống</button>}
+              : <button type="button" className="lv-btn lv-ghost" disabled={action.busy} onClick={() => action.run(() => requestDelivery(path + '/' + doc.documentId + '/content'), deliveryNotice)}>Gửi về email</button>}
           </li>
         ))}
       </ul>
