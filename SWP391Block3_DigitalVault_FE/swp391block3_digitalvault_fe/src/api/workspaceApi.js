@@ -22,14 +22,5 @@ export function fileForm(fields) {
   return form
 }
 
-export async function download(path, fileName) {
-  const { data } = await axiosClient.get(path, { responseType: 'blob' })
-  const url = URL.createObjectURL(data)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = fileName || 'tai-lieu'
-  document.body.append(link)
-  link.click()
-  link.remove()
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
-}
+// BE không trả file nữa mà nén zip có mật khẩu và gửi về email của người dùng; kết quả là JSON mô tả việc đã gửi
+export const requestDelivery = (path) => get(path)

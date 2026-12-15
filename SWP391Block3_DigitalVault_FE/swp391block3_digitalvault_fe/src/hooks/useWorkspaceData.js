@@ -36,7 +36,7 @@ export function useWorkspaceAction(onSuccess) {
     try {
       const result = await action()
       await onSuccess?.(result)
-      setNotice(message || '')
+      setNotice((typeof message === 'function' ? message(result) : message) || '')
       return true
     } catch (failure) {
       setError(failure)
