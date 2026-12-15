@@ -54,3 +54,6 @@
 .lv-preview-body img { display: block; max-width: 100%; margin: 0 auto; }
 .lv-preview-body iframe { width: 100%; height: 70vh; border: 0; }
 .lv-preview-body pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+
+.lv-app.lv-signed-modal { display: grid; justify-items: center; gap: 12px; text-align: center; }
+.lv-app.lv-signed-modal h2, .lv-app.lv-signed-modal p { margin: 0; }

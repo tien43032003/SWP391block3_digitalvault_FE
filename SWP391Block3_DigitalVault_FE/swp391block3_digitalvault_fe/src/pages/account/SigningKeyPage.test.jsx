@@ -65,7 +65,8 @@ describe('SigningKeyPage', () => {
 
     await userEvent.upload(await screen.findByLabelText('Nạp khóa bí mật (.pem)'), new File([privateKeyPem], 'khoa.pem'))
 
-    expect(await screen.findByText(/Bạn đã ký số/, {}, { timeout: 5000 })).toHaveTextContent('Đang dùng khóa này để ký tự động')
+    expect(await screen.findByRole('dialog', { name: 'Bạn đã ký số' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(screen.getByText(/Đang dùng khóa này để ký tự động/)).toBeInTheDocument()
     expect(getActiveKey()).not.toBeNull()
   })
 

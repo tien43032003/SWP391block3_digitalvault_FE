@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import { Lock } from 'lucide-react'
 import { FileField, FilePreviewModal } from '../../components/workspace/FilePreview'
 import { validateAsset } from './ownerValidation'
 import { useAssetTypes } from './assetTypes'
@@ -103,7 +104,7 @@ function AssetForm({
         <label htmlFor={fieldId}>{field.label}</label>
         <Tag
           id={fieldId}
-          {...(Tag === 'textarea' ? { rows: 3 } : { type: field.kind })}
+          {...(Tag === 'textarea' ? { rows: 2 } : { type: field.kind })}
           maxLength={1000}
           placeholder={field.hint}
           autoComplete="off"
@@ -136,80 +137,80 @@ function AssetForm({
     )
   }
 
-  // Thêm tài sản chia 2 cột: thông tin bên trái, nội dung bảo mật bên phải. Sửa tài sản giữ 1 cột
-  const attachments = withAttachments && (
-    <>
-      {fileInput('attachments', 'Giấy tờ kèm theo (không bắt buộc)', ALL_FILES)}
-      <p><small>PDF, PNG, JPG hoặc TXT, tối đa 10 MB mỗi tệp.</small></p>
-      {fieldError('files')}
-    </>
-  )
-
   return (
-    <form className="lv-vault-form" aria-label={label} onSubmit={handleSubmit} noValidate>
-      <div className={withAttachments ? 'lv-asset-columns' : undefined}>
-      <div className={withAttachments ? 'lv-asset-column' : undefined}>
-      {vaults && (
+    <form className="lv-vault-form lv-asset-form" aria-label={label} onSubmit={handleSubmit} noValidate>
+      <div className="lv-asset-top">
+        {vaults && (
+          <div className="lv-field">
+            <label htmlFor={`${id}-vaultId`}>Két chứa</label>
+            <select
+              id={`${id}-vaultId`}
+              value={vaultId}
+              onChange={(event) => setVaultId(event.target.value)}
+              disabled={submitting}
+              aria-invalid={Boolean(errors.vaultId)}
+              aria-describedby={describedBy('vaultId')}
+            >
+              <option value="">Chọn két...</option>
+              {vaults.map((vault) => (
+                <option key={vault.vaultId} value={vault.vaultId}>
+                  {vault.name}
+                </option>
+              ))}
+            </select>
+            {fieldError('vaultId')}
+          </div>
+        )}
         <div className="lv-field">
-          <label htmlFor={`${id}-vaultId`}>Két chứa</label>
+          <label htmlFor={`${id}-name`}>Tên tài sản</label>
+          <input
+            id={`${id}-name`}
+            type="text"
+            maxLength={100}
+            autoFocus
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            readOnly={submitting}
+            aria-invalid={Boolean(errors.name)}
+            aria-describedby={describedBy('name')}
+          />
+          {fieldError('name')}
+        </div>
+        <div className="lv-field">
+          <label htmlFor={`${id}-type`}>Loại tài sản</label>
           <select
-            id={`${id}-vaultId`}
-            value={vaultId}
-            onChange={(event) => setVaultId(event.target.value)}
+            id={`${id}-type`}
+            value={selectedType}
+            onChange={(event) => changeType(event.target.value)}
             disabled={submitting}
-            aria-invalid={Boolean(errors.vaultId)}
-            aria-describedby={describedBy('vaultId')}
+            aria-invalid={Boolean(errors.type)}
+            aria-describedby={describedBy('type')}
           >
-            <option value="">Chọn két...</option>
-            {vaults.map((vault) => (
-              <option key={vault.vaultId} value={vault.vaultId}>
-                {vault.name}
+            <option value="">Chọn loại tài sản</option>
+            {types.map((item) => (
+              <option key={item.code} value={item.code}>
+                {item.name}
               </option>
             ))}
           </select>
-          {fieldError('vaultId')}
+          {fieldError('type')}
         </div>
-      )}
-      <div className="lv-field">
-        <label htmlFor={`${id}-name`}>Tên tài sản</label>
-        <input
-          id={`${id}-name`}
-          type="text"
-          maxLength={100}
-          autoFocus
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          readOnly={submitting}
-          aria-invalid={Boolean(errors.name)}
-          aria-describedby={describedBy('name')}
-        />
-        {fieldError('name')}
-      </div>
-      <div className="lv-field">
-        <label htmlFor={`${id}-type`}>Loại tài sản</label>
-        <select
-          id={`${id}-type`}
-          value={selectedType}
-          onChange={(event) => changeType(event.target.value)}
-          disabled={submitting}
-          aria-invalid={Boolean(errors.type)}
-          aria-describedby={describedBy('type')}
-        >
-          <option value="">Chọn loại tài sản</option>
-          {types.map((item) => (
-            <option key={item.code} value={item.code}>
-              {item.name}
-            </option>
-          ))}
-        </select>
-        {fieldError('type')}
       </div>
       {fields ? (
-        <fieldset className="lv-asset-group">
-          <legend>Thông tin chung</legend>
-          {fields.plain.map(typedInput)}
-          {fieldError('description')}
-        </fieldset>
+        <div className="lv-asset-columns">
+          <fieldset className="lv-asset-column lv-asset-group">
+            <legend>Thông tin chung</legend>
+            {fields.plain.map(typedInput)}
+            {fieldError('description')}
+          </fieldset>
+          <fieldset className="lv-asset-column lv-asset-group lv-asset-secret">
+            <legend><Lock size={14} aria-hidden="true" /> Nội dung được mã hóa</legend>
+            {fields.secret.map(typedInput)}
+            {secretPreview && (
+              <button type="button" className="lv-btn lv-ghost" onClick={() => setPreviewSecret(true)}>Xem trước nội dung bảo mật</button>
+            )}
+          </fieldset>
+        </div>
       ) : (
         <div className="lv-field">
           <label htmlFor={`${id}-description`}>Mô tả</label>
@@ -226,20 +227,13 @@ function AssetForm({
           {fieldError('description')}
         </div>
       )}
-      {attachments}
-      </div>
-      {fields && (
-        <div className="lv-asset-column">
-          <fieldset className="lv-asset-group lv-asset-secret">
-            <legend>Nội dung được mã hóa</legend>
-            {fields.secret.map(typedInput)}
-            {secretPreview && (
-              <button type="button" className="lv-btn lv-ghost" onClick={() => setPreviewSecret(true)}>Xem trước nội dung bảo mật</button>
-            )}
-          </fieldset>
+      {withAttachments && (
+        <div className="lv-asset-attach">
+          {fileInput('attachments', 'Giấy tờ kèm theo (không bắt buộc)', ALL_FILES)}
+          <p className="lv-asset-hint">PDF, PNG, JPG, TXT, tối đa 10 MB mỗi tệp. Được mã hóa; xem và thêm tiếp ở trang chi tiết tài sản.</p>
+          {fieldError('files')}
         </div>
       )}
-      </div>
       {previewSecret && secretPreview && <FilePreviewModal file={secretPreview} onClose={() => setPreviewSecret(false)} />}
       <div className="lv-actions">
         <button type="submit" className="lv-btn lv-gold" disabled={submitting} aria-busy={submitting}>
