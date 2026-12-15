@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
+import { Link, MemoryRouter } from 'react-router-dom'
 import * as workspaceApi from '../api/workspaceApi'
 import { AuthContext } from '../contexts/authContextValue'
 import * as keyStore from '../utils/keyStore'
@@ -60,7 +60,9 @@ describe('SigningGate', () => {
     await userEvent.upload(await screen.findByLabelText('Nạp khóa bí mật (.pem)'), new File([privateKeyPem], 'khoa.pem'))
 
     expect(await screen.findByText('Nội dung được bảo vệ')).toBeInTheDocument()
-    expect(screen.getByText('Bạn đã ký số')).toBeInTheDocument()
+    const dialog = screen.getByRole('dialog', { name: 'Bạn đã ký số' })
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Đóng' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(keyStore.saveKey).toHaveBeenCalledWith(7, expect.anything())
   })
 
@@ -85,13 +87,15 @@ describe('SigningGate', () => {
     expect(getActiveKey()).toBeNull()
   })
 
-  it('render_KeyAlreadyActive_ShowsContentWithSignedBadge', async () => {
+  it('render_KeyAlreadyActive_ShowsOnlyContent', async () => {
     const { privateKeyPem } = await generateKeyPair()
     setActiveKey(await importPrivateKey(privateKeyPem))
     renderGate()
 
     expect(await screen.findByText('Nội dung được bảo vệ')).toBeInTheDocument()
-    expect(screen.getByText('Đã ký số')).toBeInTheDocument()
+    expect(screen.queryByText('Đã ký số')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Gỡ khóa' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
   it('render_SigningKeyPage_IsNeverBlocked', async () => {
@@ -101,16 +105,24 @@ describe('SigningGate', () => {
     expect(await screen.findByText('Nội dung được bảo vệ')).toBeInTheDocument()
   })
 
-  it('unload_FromBadge_BlocksContentAgainAndForgetsSavedKeys', async () => {
+  it('navigate_AfterKeyWasRemoved_BlocksContentAgain', async () => {
     const { publicKeyPem, privateKeyPem } = await generateKeyPair()
     workspaceApi.get.mockResolvedValue(registered(publicKeyPem))
     setActiveKey(await importPrivateKey(privateKeyPem))
-    keyStore.clearKeys.mockResolvedValue(undefined)
-    renderGate()
+    render(
+      <AuthContext.Provider value={{ user: { userId: 7, roles: ['Owner'] } }}>
+        <MemoryRouter initialEntries={['/owner/assets']}>
+          <Link to="/owner/handovers">Sang trang khác</Link>
+          <SigningGate><p>Nội dung được bảo vệ</p></SigningGate>
+        </MemoryRouter>
+      </AuthContext.Provider>,
+    )
+    await screen.findByText('Nội dung được bảo vệ')
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Gỡ khóa' }))
+    clearActiveKey()
+    await userEvent.click(screen.getByRole('link', { name: 'Sang trang khác' }))
 
     expect(await screen.findByLabelText('Nạp khóa bí mật (.pem)')).toBeInTheDocument()
-    expect(keyStore.clearKeys).toHaveBeenCalled()
+    expect(screen.queryByText('Nội dung được bảo vệ')).not.toBeInTheDocument()
   })
 })

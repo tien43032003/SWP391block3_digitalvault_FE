@@ -83,13 +83,21 @@ describe('AssetForm theo loại tài sản', () => {
     expect(input).toHaveAttribute('type', 'password')
   })
 
-  it('render_AddForm_SplitsIntoInformationAndSecretColumns', async () => {
-    await setup('SocialAccount')
+  it.each([
+    ['SocialAccount', 'Nền tảng', 'Mật khẩu'],
+    ['Memento', 'Nơi cất giữ', 'Ảnh kỷ vật'],
+    ['Will', 'Ngày lập', 'Tệp bản di chúc'],
+  ])('render_Type%s_PutsNameOnTopTwoColumnsAndAttachmentsBelow', async (type, plainLabel, secretLabel) => {
+    await setup(type)
 
-    const [info, secret] = screen.getByRole('form').querySelectorAll('.lv-asset-column')
-    expect(info).toContainElement(screen.getByLabelText('Nền tảng'))
-    expect(info).toContainElement(screen.getByLabelText('Giấy tờ kèm theo (không bắt buộc)'))
-    expect(secret).toContainElement(screen.getByLabelText('Mật khẩu'))
+    const columns = screen.getByRole('form').querySelectorAll('.lv-asset-column')
+    expect(columns).toHaveLength(2)
+    expect(columns[0]).toContainElement(screen.getByLabelText(plainLabel))
+    expect(columns[1]).toContainElement(screen.getByLabelText(secretLabel))
+    for (const column of columns) {
+      expect(column).not.toContainElement(screen.getByLabelText('Tên tài sản'))
+      expect(column).not.toContainElement(screen.getByLabelText('Giấy tờ kèm theo (không bắt buộc)'))
+    }
   })
 
   it('submit_ChosenFiles_AreSentWithoutTextFile', async () => {

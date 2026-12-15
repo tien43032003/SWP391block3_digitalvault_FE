@@ -3,8 +3,9 @@ import { useLocation } from 'react-router-dom'
 import { get } from '../api/workspaceApi'
 import { AuthContext } from '../contexts/authContextValue'
 import SigningKeyPanel from '../pages/account/SigningKeyPanel'
-import { clearKeys, loadKey } from '../utils/keyStore'
-import { clearActiveKey, getActiveKey, keyMatchesPublic, setActiveKey } from '../utils/signingKey'
+import SignedModal from './SignedModal'
+import { loadKey } from '../utils/keyStore'
+import { getActiveKey, keyMatchesPublic, setActiveKey } from '../utils/signingKey'
 
 // Cổng ký số: chưa nạp khóa ký thì chưa vào được kho, tài sản và các form tải tệp.
 // Trang "Khóa ký số" luôn mở để người dùng tạo/nạp khóa.
@@ -30,17 +31,11 @@ export default function SigningGate({ children }) {
     return () => { active = false }
   }, [state, userId])
 
-  function unload() {
-    clearActiveKey()
-    clearKeys()
-    setJustSigned(false)
-    setState('locked')
-  }
-
   if (pathname.endsWith('/signing-key')) return children
   if (state === 'checking') return <p className="lv-loading" role="status">Đang kiểm tra khóa ký số...</p>
 
-  if (state === 'locked') {
+  // Khóa bị gỡ ở trang "Khóa ký số" thì sang trang khác phải khóa lại
+  if (state === 'locked' || !getActiveKey()) {
     return (
       <section className="lv-work-panel">
         <h1>Cần ký số để tiếp tục</h1>
@@ -55,12 +50,8 @@ export default function SigningGate({ children }) {
 
   return (
     <>
-      <div className="lv-actions lv-signed-bar">
-        <span className="lv-badge lv-on">Đã ký số</span>
-        <button type="button" className="lv-linkbtn" onClick={unload}>Gỡ khóa</button>
-      </div>
-      {justSigned && <p className="lv-notice" role="status">Bạn đã ký số</p>}
       {children}
+      {justSigned && <SignedModal onClose={() => setJustSigned(false)} />}
     </>
   )
 }
