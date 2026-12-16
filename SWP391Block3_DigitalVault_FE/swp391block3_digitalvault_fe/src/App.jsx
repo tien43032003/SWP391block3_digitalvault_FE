@@ -1,9 +1,8 @@
-import { Bell, ClipboardCheck, ClipboardList, FolderLock, KeyRound, LayoutDashboard, Scale } from 'lucide-react'
+import { Bell, ClipboardCheck, ClipboardList, CreditCard, FolderLock, History, KeyRound, LayoutDashboard, Package, Receipt, Scale, Settings, ShieldCheck, Tags, Users } from 'lucide-react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import ProtectedRoute from './components/ProtectedRoute'
 import PortalLayout from './components/layout/PortalLayout'
 import PublicLayout from './components/layout/PublicLayout'
-import WorkspaceArea from './components/workspace/WorkspaceArea'
 import AdminPlansPage from './pages/admin/AdminPlansPage'
 import AdminSecurityPage from './pages/admin/AdminSecurityPage'
 import AdminAssetTypesPage from './pages/admin/AdminAssetTypesPage'
@@ -74,16 +73,22 @@ const BENEFICIARY_GROUPS = [
     ['Khóa ký số', KeyRound, '/beneficiary/signing-key'],
   ]],
 ]
-const ADMIN_LINKS = [
-  ['/admin/users', 'Người dùng'],
-  ['/admin/handovers', 'Hồ sơ bàn giao'],
-  ['/admin/asset-types', 'Loại tài sản'],
-  ['/admin/settings', 'Cấu hình'],
-  ['/admin/plans', 'Gói dịch vụ'],
-  ['/admin/subscriptions', 'Đăng ký gói'],
-  ['/admin/transactions', 'Giao dịch'],
-  ['/admin/audit-logs', 'Nhật ký hệ thống'],
-  ['/admin/security', 'An ninh'],
+const ADMIN_GROUPS = [
+  ['QUẢN TRỊ HỆ THỐNG', [
+    ['Người dùng', Users, '/admin/users'],
+    ['Hồ sơ bàn giao', ClipboardList, '/admin/handovers'],
+    ['Loại tài sản', Tags, '/admin/asset-types'],
+    ['Cấu hình', Settings, '/admin/settings'],
+  ]],
+  ['GÓI & THANH TOÁN', [
+    ['Gói dịch vụ', Package, '/admin/plans'],
+    ['Đăng ký gói', CreditCard, '/admin/subscriptions'],
+    ['Giao dịch', Receipt, '/admin/transactions'],
+  ]],
+  ['GIÁM SÁT & BẢO MẬT', [
+    ['Nhật ký hệ thống', History, '/admin/audit-logs'],
+    ['An ninh', ShieldCheck, '/admin/security'],
+  ]],
 ]
 
 export default function App() {
@@ -110,7 +115,7 @@ export default function App() {
       </Route>
 
       <Route path="/executor" element={<ProtectedRoute allowedRoles={['Executor']}>
-        <PortalLayout role="Executor" label="Người thi hành" portalName="NGƯỜI THI HÀNH" groups={EXECUTOR_GROUPS} />
+        <PortalLayout role="Executor" label="Người thi hành" portalName="NGƯỜI THI HÀNH" groups={EXECUTOR_GROUPS} requireSigning />
       </ProtectedRoute>}>
         <Route index element={<Navigate to="handovers" replace />} />
         <Route path="handovers" element={<HandoverListPage title="Hồ sơ được giao" kicker="Người thi hành" path="/executor/handovers" detailBase="/executor/handovers" />} />
@@ -122,7 +127,7 @@ export default function App() {
       </Route>
 
       <Route path="/verifier" element={<ProtectedRoute allowedRoles={['LegalVerifier']}>
-        <PortalLayout role="LegalVerifier" label="Người thẩm định" portalName="NGƯỜI THẨM ĐỊNH" groups={VERIFIER_GROUPS} />
+        <PortalLayout role="LegalVerifier" label="Người thẩm định" portalName="NGƯỜI THẨM ĐỊNH" groups={VERIFIER_GROUPS} requireSigning />
       </ProtectedRoute>}>
         <Route index element={<Navigate to="handovers" replace />} />
         <Route path="handovers" element={<HandoverListPage title="Hồ sơ thẩm định" kicker="Người thẩm định" path="/legal/handovers" detailBase="/verifier/handovers" filter legalOnly />} />
@@ -133,7 +138,7 @@ export default function App() {
       </Route>
 
       <Route path="/beneficiary" element={<ProtectedRoute allowedRoles={['Beneficiary']}>
-        <PortalLayout role="Beneficiary" label="Người thụ hưởng" portalName="NGƯỜI THỤ HƯỞNG" groups={BENEFICIARY_GROUPS} />
+        <PortalLayout role="Beneficiary" label="Người thụ hưởng" portalName="NGƯỜI THỤ HƯỞNG" groups={BENEFICIARY_GROUPS} requireSigning />
       </ProtectedRoute>}>
         <Route index element={<Navigate to="handovers" replace />} />
         <Route element={<BeneficiaryGate />}>
@@ -163,7 +168,7 @@ export default function App() {
         <Route path="/payment-result" element={<PaymentReturnPage />} />
 
         <Route path="/admin" element={<ProtectedRoute allowedRoles={['Admin']}>
-          <WorkspaceArea label="Khu vực Quản trị" links={ADMIN_LINKS} />
+          <PortalLayout role="Admin" label="Quản trị" portalName="QUẢN TRỊ HỆ THỐNG" groups={ADMIN_GROUPS} />
         </ProtectedRoute>}>
           <Route index element={<Navigate to="users" replace />} />
           <Route path="users" element={<AdminUsersPage />} />

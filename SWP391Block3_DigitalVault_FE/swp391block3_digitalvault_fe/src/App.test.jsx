@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { activateTestSigningKey } from './testUtils/activeSigningKey'
 import App from './App'
 import { AuthContext } from './contexts/authContextValue'
 
@@ -19,6 +20,8 @@ vi.mock('./api/workspaceApi', async (importOriginal) => ({
   getOptional: async () => null,
   post: vi.fn(),
 }))
+
+beforeAll(() => activateTestSigningKey())
 
 describe('App Owner area', () => {
   const renderAt = (path, auth) =>

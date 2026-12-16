@@ -5,6 +5,7 @@ import * as ownerApi from '../../api/ownerApi'
 import * as workspaceApi from '../../api/workspaceApi'
 import AssetForm from './AssetForm'
 import { createAssetWithFiles } from './createAssetWithFiles'
+import { clearActiveKey, generateKeyPair, importPrivateKey, setActiveKey } from '../../utils/signingKey'
 
 vi.mock('../../api/ownerApi')
 vi.mock('../../api/workspaceApi')
@@ -44,6 +45,7 @@ describe('AssetForm theo loại tài sản', () => {
     const { user, onSubmit } = await setup('SocialAccount')
     await user.type(screen.getByLabelText('Nền tảng'), 'Zalo')
     await user.type(screen.getByLabelText('Mật khẩu'), 'bi-mat-123')
+    await user.type(screen.getByLabelText('Nhập lại mật khẩu'), 'bi-mat-123')
 
     await save(user)
 
@@ -51,6 +53,51 @@ describe('AssetForm theo loại tài sản', () => {
     expect(values.description).toBe('Nền tảng: Zalo')
     expect(files.map((file) => [file.name, file.type])).toEqual([['noi-dung-bao-mat.txt', 'text/plain']])
     expect(await files[0].text()).toBe('Mật khẩu:\nbi-mat-123\n')
+  })
+
+  it.each([
+    ['SafeCode', 'Mã mở két', 'Nhập lại mã mở két'],
+    ['DigitalKey', 'Khóa', 'Nhập lại khóa'],
+    ['SocialAccount', 'Mật khẩu', 'Nhập lại mật khẩu'],
+  ])('submit_%sConfirmationDiffers_ShowsErrorAndDoesNotSubmit', async (type, label, confirmLabel) => {
+    const { user, onSubmit } = await setup(type)
+    await user.type(screen.getByLabelText(label), 'bi-mat-123')
+    await user.type(screen.getByLabelText(confirmLabel), 'bi-mat-124')
+
+    await save(user)
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Nhập lại không khớp')
+    expect(screen.getByLabelText(confirmLabel)).toHaveAttribute('aria-invalid', 'true')
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+
+  it('toggle_EyeButton_ShowsAndHidesThePassword', async () => {
+    const { user } = await setup('SocialAccount')
+    const input = screen.getByLabelText('Mật khẩu')
+    expect(input).toHaveAttribute('type', 'password')
+
+    await user.click(screen.getByRole('button', { name: 'Hiện mật khẩu' }))
+    expect(input).toHaveAttribute('type', 'text')
+
+    await user.click(screen.getByRole('button', { name: 'Ẩn mật khẩu' }))
+    expect(input).toHaveAttribute('type', 'password')
+  })
+
+  it.each([
+    ['SocialAccount', 'Nền tảng', 'Mật khẩu'],
+    ['Memento', 'Nơi cất giữ', 'Ảnh kỷ vật'],
+    ['Will', 'Ngày lập', 'Tệp bản di chúc'],
+  ])('render_Type%s_PutsNameOnTopTwoColumnsAndAttachmentsBelow', async (type, plainLabel, secretLabel) => {
+    await setup(type)
+
+    const columns = screen.getByRole('form').querySelectorAll('.lv-asset-column')
+    expect(columns).toHaveLength(2)
+    expect(columns[0]).toContainElement(screen.getByLabelText(plainLabel))
+    expect(columns[1]).toContainElement(screen.getByLabelText(secretLabel))
+    for (const column of columns) {
+      expect(column).not.toContainElement(screen.getByLabelText('Tên tài sản'))
+      expect(column).not.toContainElement(screen.getByLabelText('Giấy tờ kèm theo (không bắt buộc)'))
+    }
   })
 
   it('submit_ChosenFiles_AreSentWithoutTextFile', async () => {
@@ -63,6 +110,31 @@ describe('AssetForm theo loại tài sản', () => {
     await save(user)
 
     expect(onSubmit.mock.calls[0][1]).toEqual([will, proof])
+  })
+
+  it('preview_ChosenAttachment_OpensModalWithItsContent', async () => {
+    const { user } = await setup('Will')
+    await user.upload(screen.getByLabelText('Giấy tờ kèm theo (không bắt buộc)'), new File(['noi dung di chuc'], 'di-chuc.txt', { type: 'text/plain' }))
+
+    await user.click(screen.getByRole('button', { name: 'Xem trước di-chuc.txt' }))
+
+    expect(await screen.findByText('noi dung di chuc')).toBeInTheDocument()
+  })
+
+  it('preview_SecretFields_ShowsTheGeneratedTextFile', async () => {
+    const { user } = await setup('SocialAccount')
+    await user.type(screen.getByLabelText('Mật khẩu'), 'bi-mat-123')
+
+    await user.click(screen.getByRole('button', { name: 'Xem trước nội dung bảo mật' }))
+
+    expect(await screen.findByText(/bi-mat-123/)).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'noi-dung-bao-mat.txt' })).toBeInTheDocument()
+  })
+
+  it('preview_NoSecretFilled_HasNoSecretPreviewButton', async () => {
+    await setup('SocialAccount')
+
+    expect(screen.queryByRole('button', { name: 'Xem trước nội dung bảo mật' })).not.toBeInTheDocument()
   })
 
   it('submit_FileOver10Mb_ShowsErrorAndDoesNotSubmit', async () => {
@@ -96,6 +168,16 @@ describe('createAssetWithFiles', () => {
       ['/owner/assets/19/documents', { File: files[1] }],
     ])
     expect(result.failed).toEqual([])
+  })
+
+  it('create_ActiveSigningKey_SendsSignatureWithEachFile', async () => {
+    setActiveKey(await importPrivateKey((await generateKeyPair()).privateKeyPem))
+
+    await createAssetWithFiles(values, files)
+
+    const bodies = workspaceApi.post.mock.calls.map(([, body]) => body)
+    expect(bodies.map((body) => body.Signature.name)).toEqual(['a.pdf.sig', 'b.pdf.sig'])
+    clearActiveKey()
   })
 
   it('create_UploadFails_KeepsAssetAndReportsFileName', async () => {

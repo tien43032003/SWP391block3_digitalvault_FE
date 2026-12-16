@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { fileForm, post } from '../../api/workspaceApi'
+import { FileField } from '../../components/workspace/FilePreview'
 import { ActionForm, Badge, DataState, DocumentFields, Documents, Feedback, Field, Page } from '../../components/workspace/WorkspaceUi'
 import { formatDate, useApiData } from '../../components/workspace/workspaceData'
 import { useWorkspaceAction } from '../../hooks/useWorkspaceData'
@@ -97,7 +98,7 @@ function ExecutorActions({ path, request, action }) {
       <ActionForm label="Hoàn tất bàn giao" busy={action.busy} onSubmit={(form) => action.run(
         () => post(path + '/complete', form), 'Đã hoàn tất bàn giao.',
       )}>
-        <DocumentFields fileLabel="Tệp biên bản bàn giao" signatureRequired />
+        <DocumentFields fileLabel="Tệp biên bản bàn giao" />
       </ActionForm>
     )
   }
@@ -120,8 +121,8 @@ function LegalActions({ path, action }) {
       const comment = form.get('Comment').trim()
       const file = allowsFiles ? form.get('File') : null
       const signature = allowsFiles ? form.get('Signature') : null
-      if (!comment || Boolean(file?.name) !== Boolean(signature?.name)) {
-        setValidation(!comment ? 'Nhập nội dung thẩm định.' : 'Chọn cả tệp quyết định và chữ ký rời đi kèm.')
+      if (!comment) {
+        setValidation('Nhập nội dung thẩm định.')
         return false
       }
       setValidation('')
@@ -139,8 +140,7 @@ function LegalActions({ path, action }) {
       </Field>
       <Field label="Nội dung thẩm định" name="Comment" as="textarea" rows={3} maxLength={2000} required />
       {allowsFiles && <>
-        <Field label="Tệp quyết định (tùy chọn)" name="File" type="file" accept=".pdf,.png,.jpg,.jpeg,.txt" />
-        <Field label="Chữ ký rời đi kèm tệp quyết định" name="Signature" type="file" accept=".sig" />
+        <FileField label="Tệp quyết định (tùy chọn)" name="File" accept=".pdf,.png,.jpg,.jpeg,.txt" />
       </>}
       {validation && <p className="lv-field-error" role="alert">{validation}</p>}
     </ActionForm>

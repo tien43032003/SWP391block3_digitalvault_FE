@@ -4,6 +4,7 @@ import { LogOut, ShieldCheck } from 'lucide-react'
 import { get } from '../../api/workspaceApi'
 import { AuthContext } from '../../contexts/authContextValue'
 import { usePreferences } from '../../hooks/usePreferences'
+import SigningGate from '../SigningGate'
 import { workspacesForRoles } from '../../utils/roleRoutes'
 import '../../pages/landing/landing.css'
 import '../../pages/auth/auth.css'
@@ -34,7 +35,7 @@ function useUnreadCount() {
   return count
 }
 
-export default function PortalLayout({ role, label, portalName, groups }) {
+export default function PortalLayout({ role, label, portalName, groups, requireSigning = false }) {
   const parentContext = useOutletContext()
   const { motionOff } = usePreferences()
   const auth = useContext(AuthContext)
@@ -52,6 +53,8 @@ export default function PortalLayout({ role, label, portalName, groups }) {
     }
     navigate('/login')
   }
+
+  const outlet = <Outlet context={parentContext ?? { motionOff }} />
 
   return (
     <div className={role === 'Owner' ? 'lv-page lv-portal lv-owner' : 'lv-page lv-portal'}>
@@ -124,7 +127,7 @@ export default function PortalLayout({ role, label, portalName, groups }) {
       </aside>
 
       <main id="main" className="lv-app lv-portal-main" tabIndex={-1}>
-        <Outlet context={parentContext ?? { motionOff }} />
+        {requireSigning ? <SigningGate>{outlet}</SigningGate> : outlet}
       </main>
     </div>
   )

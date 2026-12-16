@@ -81,7 +81,7 @@ function BeneficiaryReceipt({ path, status, loading, reload }) {
           <ActionForm label="Xác nhận đã nhận tài sản" busy={action.busy || query.loading || loading} onSubmit={(form) => action.run(
             () => post(path + '/receipt', form), 'Đã xác nhận nhận tài sản.',
           )}>
-            <DocumentFields fileLabel="Tệp biên nhận" signatureRequired />
+            <DocumentFields fileLabel="Tệp biên nhận" />
             <Field label="Ghi chú (tùy chọn)" as="textarea" name="Note" rows={2} maxLength={2000} />
           </ActionForm>
         )

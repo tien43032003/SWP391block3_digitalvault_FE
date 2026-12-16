@@ -389,7 +389,7 @@ function AssetCatalogPage() {
         </OwnerModal>
       )}
       {modal?.kind === 'addAsset' && (
-        <OwnerModal title="Thêm tài sản" error={error} onClose={close}>
+        <OwnerModal title="Thêm tài sản" error={error} size="lg" onClose={close}>
           <AssetForm withAttachments initial={{ vaultId: selected.vaultId }} onSubmit={createAsset} onCancel={close} />
         </OwnerModal>
       )}

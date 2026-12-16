@@ -1,4 +1,22 @@
-.lv-app .lv-asset-group { display: grid; gap: 12px; min-width: 0; margin: 0; padding: 12px; border: 1px solid var(--lv-line); border-radius: 8px; }
-.lv-app .lv-asset-group legend { padding: 0 6px; font-weight: 700; }
+/* Form tài sản: gọn, tên/loại ở trên, hai khối thông tin - bảo mật cạnh nhau, giấy tờ ở dưới */
+.lv-app .lv-asset-form { display: grid; gap: 14px; }
+.lv-app .lv-asset-form .lv-field { margin: 0; min-width: 0; }
+.lv-app .lv-asset-form label { display: block; margin-bottom: 4px; font-size: 13px; font-weight: 600; }
+.lv-app .lv-asset-form .lv-field input, .lv-app .lv-asset-form .lv-field select, .lv-app .lv-asset-form .lv-field textarea { width: 100%; min-width: 0; min-height: 40px; height: auto; margin: 0; padding: 8px 12px; border-radius: 6px; font-size: 14px; }
+.lv-app .lv-asset-form .lv-field textarea { min-height: 64px; }
+.lv-app .lv-asset-form .lv-field input[type='file'] { padding: 5px 8px; font-size: 13px; }
+.lv-app .lv-asset-form input[type='file']::file-selector-button { margin-right: 10px; padding: 4px 12px; border: 1px solid var(--lv-line); border-radius: 4px; background: var(--lv-paper); font: inherit; cursor: pointer; }
+.lv-app .lv-asset-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.lv-app .lv-asset-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+.lv-app .lv-asset-group { display: flex; flex-direction: column; gap: 12px; min-width: 0; margin: 0; padding: 14px; border: 1px solid var(--lv-line); border-radius: 8px; }
+.lv-app .lv-asset-group legend { float: none; width: auto; margin: 0; padding: 0 6px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 .lv-app .lv-asset-group.lv-asset-secret { border-color: var(--lv-gold); }
-.lv-app .lv-asset-group input { max-width: 100%; }
+.lv-app .lv-asset-attach { display: grid; gap: 4px; }
+.lv-app .lv-asset-hint { margin: 0; font-size: 12px; color: var(--lv-mute); }
+.lv-app .lv-asset-form .lv-actions { justify-content: flex-end; margin: 0; padding-top: 12px; border-top: 1px solid var(--lv-line); }
+.lv-app .lv-password { display: flex; gap: 6px; }
+.lv-app .lv-asset-form .lv-password input { flex: 1; }
+.lv-app .lv-password .lv-btn { flex: none; min-width: 40px; min-height: 40px; padding: 0 10px; }
+@media (max-width: 640px) { .lv-app .lv-asset-columns { grid-template-columns: minmax(0, 1fr); } }
+.lv-app .lv-asset-group > div:not(.lv-field) { display: grid; gap: 12px; }
+.lv-app .lv-asset-form .lv-actions .lv-btn { flex: none; width: auto; min-width: 140px; }
