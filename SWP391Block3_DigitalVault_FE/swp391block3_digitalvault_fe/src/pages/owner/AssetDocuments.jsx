@@ -1,10 +1,11 @@
 import { useCallback, useState } from 'react'
-import { download, fileForm, get, post } from '../../api/workspaceApi'
+import { fileForm, get, post, requestDelivery } from '../../api/workspaceApi'
 import { ActionForm, Badge, DataState, DocumentFields, Feedback, Field, Pager } from '../../components/workspace/WorkspaceUi'
 import { useApiData } from '../../components/workspace/workspaceData'
 import { useWorkspaceAction, useWorkspaceData } from '../../hooks/useWorkspaceData'
+import { deliveryNotice } from '../../utils/deliveryNotice'
 
-// Giấy tờ của một tài sản: xem, tải lên kèm chữ ký rời, tải xuống, thu hồi
+// Giấy tờ của một tài sản: xem, tải lên kèm chữ ký rời, nhận bản zip có mật khẩu qua email, thu hồi
 export default function AssetDocuments({ path, editable }) {
   const [page, setPage] = useState(1)
   const query = useApiData(path + '/documents', page)
@@ -42,8 +43,8 @@ export default function AssetDocuments({ path, editable }) {
                   </small></span>
                   <div className="lv-actions lv-work-actions">
                     {doc.status !== 'Revoked' && <button type="button" className="lv-btn lv-ghost" disabled={downloadAction.busy} onClick={() => downloadAction.run(
-                      () => download(endpoint + '/content', doc.fileName),
-                    )}>Tải xuống</button>}
+                      () => requestDelivery(endpoint + '/content'), deliveryNotice,
+                    )}>Gửi về email</button>}
                     {editable && doc.status !== 'Revoked' && <button type="button" className="lv-btn lv-ghost" disabled={action.busy} onClick={() => {
                       if (window.confirm('Thu hồi tệp ' + doc.fileName + '?')) action.run(() => post(endpoint + '/revoke'), 'Đã thu hồi tệp.')
                     }}>Thu hồi</button>}

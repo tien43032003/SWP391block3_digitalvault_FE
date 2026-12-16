@@ -1,59 +1,82 @@
+import { useId } from 'react'
+import { bananaShapes } from './bananaShapes'
 import { STAGE_NAMES } from './garden'
+import { useTween } from './useTween'
 import './garden.css'
 
-// Góc các tàu lá theo từng giai đoạn
-const LEAVES = [[], [-50, 50], [-65, -20, 25, 70], [-75, -45, -10, 25, 55, 80], [-75, -45, -10, 25, 55, 80]]
-const TRUNK_HEIGHT = [0, 30, 70, 110, 110]
-const LEAF_SCALE = [0, 0.46, 0.76, 1, 1]
-const LEAF_PATH = 'M0 0C-18-26-14-63 0-74C14-63 18-26 0 0Z'
-const COLORS = {
-  green: { leaf: '#4f8a3c', trunk: '#7aa35a' },
-  wilted: { leaf: '#a8954f', trunk: '#96895a' },
-  dead: { leaf: '#7a5c43', trunk: '#6f6258' },
-}
-
-// Vị trí một tàu lá: xoè khi xanh, rũ khi héo, rụng xuống đất khi chết
-function leafTransform(angle, index, top, scale, mood) {
-  if (mood === 'dead') return `translate(${120 + angle * 0.9}px, ${196 + (index % 3) * 4}px) rotate(${90 * Math.sign(angle)}deg) scale(${scale * 0.55})`
-  const turn = mood === 'wilted' ? Math.sign(angle) * (100 + Math.abs(angle) * 0.7) : angle
-  return `translate(120px, ${top + 4}px) rotate(${turn}deg) scale(${scale})`
-}
-
 function label(stage, mood) {
-  if (mood === 'dead') return `${STAGE_NAMES[stage]} đã chết`
-  return mood === 'wilted' ? `${STAGE_NAMES[stage]} đang héo` : STAGE_NAMES[stage]
+  if (mood === 2) return `${STAGE_NAMES[stage]} đã chết`
+  return mood === 1 ? `${STAGE_NAMES[stage]} đang héo` : STAGE_NAMES[stage]
 }
 
-export default function BananaTree({ stage, wilted, dead, watering }) {
-  const mood = dead ? 'dead' : wilted ? 'wilted' : 'green'
-  const color = COLORS[mood]
-  const top = 200 - TRUNK_HEIGHT[stage]
-  // Luôn vẽ đủ 6 lá để trình duyệt chuyển động mượt giữa các giai đoạn
-  const angles = LEAVES[4]
+function Leaf({ leaf, colors, fill }) {
+  return (
+    <g className="lv-garden-leaf" style={{ transformOrigin: `200px ${leaf.baseY}px`, animationDelay: `${-leaf.key * 0.7}s` }}>
+      <path d={leaf.blade} fill={fill} />
+      <path d={leaf.shade} fill="#000" opacity=".13" />
+      <path d={leaf.veins} stroke={colors.vein} strokeWidth=".7" opacity=".35" fill="none" />
+      <path d={leaf.rib} stroke={colors.rib} strokeWidth="2.4" fill="none" strokeLinecap="round" />
+    </g>
+  )
+}
+
+function Fruit({ top, size }) {
+  return (
+    <g transform={`translate(212 ${top + 22}) scale(${size})`}>
+      <path d="M-8-12Q22-6 24 40" stroke="#5a7a30" strokeWidth="5" fill="none" />
+      {[0, 1, 2, 3].map((row) => [-2, -1, 0, 1, 2].map((j) => (
+        <path key={`${row}-${j}`} d={`M${22 + j * 5} ${4 + row * 13 + Math.abs(j) * 2}q${j * 6 + 9} 5 ${j * 4 + 5} ${19 - row}q-6-3-9-17z`} fill={row % 2 ? '#f2c230' : '#ffd84a'} stroke="#b7861a" strokeWidth=".8" />
+      )))}
+      <path d="M24 56q14 18 0 34q-14-16 0-34z" fill="#8e2f52" />
+    </g>
+  )
+}
+
+// decorative: hình trang trí (khung giai đoạn), trình đọc màn hình bỏ qua. scenery: nền vẽ phía sau cây
+export default function BananaTree({ stage, wilted, dead, watering, scenery, decorative, viewBox = '10 -10 380 350', className = '' }) {
+  const mood = dead ? 2 : wilted ? 1 : 0
+  const shapes = bananaShapes(useTween(stage), useTween(mood))
+  const { colors } = shapes
+  const id = 'banana' + useId().replace(/[^a-zA-Z0-9]/g, '')
+  const fill = `url(#${id}-leaf)`
+  const accessible = decorative ? { 'aria-hidden': true } : { role: 'img', 'aria-label': label(stage, mood) }
 
   return (
-    <svg className={watering ? 'lv-garden-tree lv-watering' : 'lv-garden-tree'} viewBox="0 0 240 230" role="img" aria-label={label(stage, mood)}>
-      <ellipse cx="120" cy="204" rx="86" ry="14" fill="#8a6a45" />
-      {stage === 0 && <ellipse className="lv-garden-seed" cx="120" cy="196" rx="9" ry="7" fill="#c9a227" />}
-      <g className="lv-garden-plant" style={{ transform: mood === 'dead' ? 'rotate(9deg)' : 'none' }}>
-        <rect className="lv-garden-trunk" x="114" width="12" rx="6" style={{ y: top, height: 200 - top, fill: color.trunk }} />
-        {angles.map((fallback, index) => {
-          const angle = LEAVES[stage][index]
-          const scale = angle === undefined ? 0 : LEAF_SCALE[stage]
-          return <path key={fallback} className="lv-garden-leaf" d={LEAF_PATH} style={{ transform: leafTransform(angle ?? fallback, index, top, scale, mood), fill: color.leaf }} />
-        })}
-        {stage === 4 && mood === 'green' && (
-          <g className="lv-garden-fruit" fill="#e8c33c" stroke="#b8921f" strokeWidth="1">
-            {[0, 1, 2, 3].map((n) => (
-              <path key={n} d={`M${128 + n * 6} ${top + 14 + n * 3}q16 8 6 28q-2 -16 -12 -24z`} />
-            ))}
-          </g>
-        )}
-      </g>
+    <svg className={`lv-garden-tree ${mood ? 'lv-still' : ''} ${className}`} viewBox={viewBox} preserveAspectRatio="xMidYMax meet" {...accessible}>
+      <defs>
+        <linearGradient id={`${id}-trunk`} x1="0" x2="1">
+          <stop offset="0" stopColor={colors.trunkEdge} />
+          <stop offset=".45" stopColor={colors.trunkLight} />
+          <stop offset="1" stopColor={colors.trunkEdge} />
+        </linearGradient>
+        <linearGradient id={`${id}-leaf`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={colors.leafTop} />
+          <stop offset="1" stopColor={colors.leafBottom} />
+        </linearGradient>
+      </defs>
+      {scenery}
+      <ellipse cx="200" cy="322" rx="92" ry="17" fill="#6d4626" />
+      <ellipse cx="200" cy="316" rx="76" ry="11" fill="#8d5f38" />
+      {shapes.seed > 0 && (
+        <g opacity={shapes.seed}>
+          <ellipse cx="200" cy="312" rx="13" ry="10" fill="#6b4423" />
+          <ellipse cx="196" cy="309" rx="5" ry="3" fill="#a9763f" />
+          <path d="M200 303q2-9 10-11" stroke="#8fcf52" strokeWidth="3" fill="none" strokeLinecap="round" />
+        </g>
+      )}
+      {shapes.trunk && (
+        <g transform={`rotate(${shapes.lean} 200 320)`}>
+          {shapes.leaves.filter((leaf) => !leaf.front).map((leaf) => <Leaf key={leaf.key} leaf={leaf} colors={colors} fill={fill} />)}
+          <path d={shapes.trunk} fill={`url(#${id}-trunk)`} />
+          {shapes.rings.map((ring) => <path key={ring} d={ring} stroke={colors.ring} strokeWidth="1.4" fill="none" opacity=".55" />)}
+          {shapes.leaves.filter((leaf) => leaf.front).map((leaf) => <Leaf key={leaf.key} leaf={leaf} colors={colors} fill={fill} />)}
+          {shapes.fruit > 0 && <Fruit top={shapes.top} size={shapes.fruit} />}
+        </g>
+      )}
       {watering && (
-        <g className="lv-drops" fill="#4a90d9" aria-hidden="true">
-          {[90, 120, 150].map((x) => (
-            <path key={x} d={`M${x} 30c6 9 6 14 0 14s-6 -5 0 -14z`} />
+        <g className="lv-drops" fill="#57b6ff" aria-hidden="true">
+          {[130, 158, 186, 214, 242, 270].map((x, i) => (
+            <path key={x} style={{ animationDelay: `${-i * 0.23}s` }} d={`M${x} 40q5 8 0 12q-5-4 0-12z`} />
           ))}
         </g>
       )}
