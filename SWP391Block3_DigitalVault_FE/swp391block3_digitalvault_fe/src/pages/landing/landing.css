@@ -947,7 +947,7 @@ body:has(.lv-page) {
   gap: 12px;
 }
 
-.lv-footer a:hover {
+.lv-fgrid a:hover {
   color: var(--lv-ink);
 }
 
