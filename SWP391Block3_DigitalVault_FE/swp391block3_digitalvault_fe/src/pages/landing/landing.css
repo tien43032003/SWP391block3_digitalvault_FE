@@ -232,6 +232,9 @@ body:has(.lv-page) {
 .lv-has-mega {
   position: relative;
 }
+.lv-has-mega > a {
+  display: block;
+}
 .lv-mega {
   position: absolute;
   left: -28px;
