@@ -5,7 +5,7 @@ import GoogleButton from '../../components/GoogleButton'
 import TiltCard from '../../components/TiltCard'
 import { useAuth } from '../../hooks/useAuth'
 import { useLayoutContext } from '../../hooks/useLayoutContext'
-import { homeForRoles, safeRedirectPath } from '../../utils/roleRoutes'
+import { redirectAfterLogin } from '../../utils/roleRoutes'
 import { loginErrorMessage } from './authErrors'
 import { validateLogin } from './authValidation'
 import './auth.css'
@@ -41,7 +41,7 @@ function LoginPage() {
     if (serverError) alertRef.current?.focus()
   }, [serverError])
 
-  const cameFrom = safeRedirectPath(location.state?.from?.pathname)
+  const fromPath = location.state?.from?.pathname
 
   if (isLoading) {
     return (
@@ -54,7 +54,7 @@ function LoginPage() {
   }
 
   if (isAuthenticated) {
-    return <Navigate to={cameFrom ?? homeForRoles(user?.roles)} replace />
+    return <Navigate to={redirectAfterLogin(user?.roles, fromPath)} replace />
   }
 
   const handleChange = (field, setter) => (event) => {
@@ -80,7 +80,7 @@ function LoginPage() {
         navigate('/login/2fa', { replace: true, state: { challenge: result.data, from: location.state?.from } })
         return
       }
-      navigate(cameFrom ?? homeForRoles(result.data.roles), { replace: true })
+      navigate(redirectAfterLogin(result.user?.roles, fromPath), { replace: true })
     } catch (error) {
       setServerError(loginErrorMessage(error))
       setSubmitting(false)

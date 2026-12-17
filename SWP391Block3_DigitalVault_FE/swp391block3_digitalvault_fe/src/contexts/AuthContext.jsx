@@ -74,7 +74,9 @@ export function AuthProvider({ children }) {
   // Lưu token rồi nạp thông tin người dùng
   const startSession = useCallback(async (tokenDto) => {
     saveTokens(tokenDto)
-    setUser(await authApi.getMe())
+    const sessionUser = await authApi.getMe()
+    setUser(sessionUser)
+    return sessionUser
   }, [])
 
   // Trả về { type: 'token' } khi đăng nhập xong, hoặc { type: 'challenge', data } khi cần 2FA
@@ -82,7 +84,7 @@ export function AuthProvider({ children }) {
     async (email, password) => {
       const result = await authApi.login(email, password)
       if (result.type === 'token') {
-        await startSession(result.data)
+        return { ...result, user: await startSession(result.data) }
       }
       return result
     },
