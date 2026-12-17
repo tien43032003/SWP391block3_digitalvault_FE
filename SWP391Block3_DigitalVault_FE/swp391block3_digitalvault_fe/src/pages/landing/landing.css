@@ -701,9 +701,9 @@ body:has(.lv-page) {
   margin-top: 28px;
 }
 
-.lv-bignum {
+.lv-process .lv-bignum {
   display: flex;
-  align-items: flex-end;
+  align-items: baseline;
   gap: 14px;
   margin-top: 28px;
   font-family: var(--lv-serif);
@@ -718,7 +718,6 @@ body:has(.lv-page) {
   font-size: 15px;
   letter-spacing: 0.14em;
   color: var(--lv-ink2);
-  padding-bottom: 28px;
 }
 
 .lv-pbar {
@@ -1130,7 +1129,7 @@ body:has(.lv-page) {
     position: static;
   }
 
-  .lv-bignum {
+  .lv-process .lv-bignum {
     display: none;
   }
 
