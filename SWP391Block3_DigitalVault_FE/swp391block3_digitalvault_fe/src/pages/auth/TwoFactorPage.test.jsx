@@ -92,6 +92,15 @@ describe('TwoFactorPage', () => {
     expect(screen.getByText('Trang được bảo vệ')).toBeInTheDocument()
   })
 
+  it('render_AuthenticatedWithAnotherRolesReturnPath_RedirectsToRoleHome', () => {
+    renderPage({
+      from: { pathname: '/verifier/handovers' },
+      auth: { isAuthenticated: true, user: { roles: ['Executor'] } },
+    })
+
+    expect(screen.getByText('Trang Executor')).toBeInTheDocument()
+  })
+
   it('render_WhileLoading_ShowsSpinnerNotForm', () => {
     renderPage({ auth: { isLoading: true } })
 

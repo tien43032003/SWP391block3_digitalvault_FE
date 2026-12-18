@@ -38,7 +38,11 @@ function renderLogin({ auth = {}, state } = {}) {
   return value
 }
 
-const tokenResult = (roles) => ({ type: 'token', data: { userId: 1, roles } })
+const tokenResult = (roles, sessionRoles = roles) => ({
+  type: 'token',
+  data: { userId: 1, roles },
+  user: { userId: 1, roles: sessionRoles },
+})
 const apiError = (status, message = 'x') => Object.assign(new Error(message), { status })
 
 async function fillAndSubmit(user, email = 'an@example.com', password = 'MatKhau123') {
@@ -171,6 +175,18 @@ describe('LoginPage', () => {
     await fillAndSubmit(userEvent)
 
     expect(await screen.findByText('Trang được bảo vệ')).toBeInTheDocument()
+  })
+
+  it.each([
+    ['/verifier/handovers', 'LegalVerifier', 'Executor', 'Trang Executor'],
+    ['/executor/handovers', 'Executor', 'LegalVerifier', 'Trang Verifier'],
+  ])('submit_ReturnPath %s BelongsToAnotherRole_UsesCurrentAccountHome', async (pathname, tokenRole, sessionRole, page) => {
+    const auth = renderLogin({ state: { from: { pathname } } })
+    auth.login.mockResolvedValue(tokenResult([tokenRole], [sessionRole]))
+
+    await fillAndSubmit(userEvent)
+
+    expect(await screen.findByText(page)).toBeInTheDocument()
   })
 
   it('submit_LoginReturnsChallenge_GoesToTwoFactorStepWithChallenge', async () => {

@@ -27,3 +27,13 @@ export function safeRedirectPath(path) {
   if (path === '/login' || path.startsWith('/login/')) return null
   return path
 }
+
+// Quay lại đường dẫn cũ nếu tài khoản đăng nhập có quyền vào cổng đó.
+export function redirectAfterLogin(roles, fromPath) {
+  const path = safeRedirectPath(fromPath)
+  const area = path?.split('/')[1]?.toLowerCase()
+  const [requiredRole] = ROLE_HOMES.find(([, home]) => home.split('/')[1] === area) ?? []
+
+  if (path && (!requiredRole || roles?.includes(requiredRole))) return path
+  return homeForRoles(roles)
+}

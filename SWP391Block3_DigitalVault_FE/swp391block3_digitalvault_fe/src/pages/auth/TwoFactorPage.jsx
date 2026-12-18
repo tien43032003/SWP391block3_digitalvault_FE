@@ -4,7 +4,7 @@ import * as authApi from '../../api/authApi'
 import TiltCard from '../../components/TiltCard'
 import { useAuth } from '../../hooks/useAuth'
 import { useLayoutContext } from '../../hooks/useLayoutContext'
-import { homeForRoles, safeRedirectPath } from '../../utils/roleRoutes'
+import { redirectAfterLogin } from '../../utils/roleRoutes'
 import { resendErrorMessage, twoFactorErrorMessage } from './authErrors'
 import { validateOtp } from './authValidation'
 import './auth.css'
@@ -47,8 +47,6 @@ function TwoFactorPage() {
     if (serverError) alertRef.current?.focus()
   }, [serverError])
 
-  const cameFrom = safeRedirectPath(location.state?.from?.pathname)
-
   if (isLoading) {
     return (
       <div className="lv-auth lv-auth-loading">
@@ -61,7 +59,7 @@ function TwoFactorPage() {
 
   // Đăng nhập xong thì AuthContext có user, trang này tự chuyển tới đích
   if (isAuthenticated) {
-    return <Navigate to={cameFrom ?? homeForRoles(user?.roles)} replace />
+    return <Navigate to={redirectAfterLogin(user?.roles, location.state?.from?.pathname)} replace />
   }
 
   // Vào thẳng hoặc tải lại trang thì không còn challenge: quay về bước đăng nhập

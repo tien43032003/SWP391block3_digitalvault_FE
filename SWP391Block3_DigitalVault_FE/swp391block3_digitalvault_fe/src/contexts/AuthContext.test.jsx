@@ -117,6 +117,7 @@ describe('AuthProvider', () => {
     })
 
     expect(outcome.type).toBe('token')
+    expect(outcome.user).toEqual(me)
     expect(result.current.user).toEqual(me)
     expect(getAccessToken()).toBe('new-access')
     expect(getRefreshToken()).toBe('new-refresh')

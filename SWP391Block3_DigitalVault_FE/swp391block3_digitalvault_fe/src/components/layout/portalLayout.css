@@ -10,6 +10,7 @@
   flex: 0 0 280px;
   flex-direction: column;
   height: 100svh;
+  overflow-x: hidden;
   overflow-y: auto;
   border-right: 1px solid var(--lv-line);
   background: var(--lv-paper);
@@ -106,6 +107,7 @@
 }
 .lv-portal .lv-side-foot {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   padding: 12px;
   border-top: 1px solid var(--lv-line);
@@ -185,6 +187,7 @@
 }
 .lv-portal .lv-side-user button {
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
   width: 44px;
@@ -220,13 +223,15 @@
   }
   .lv-portal .lv-side-nav {
     display: flex;
+    flex-wrap: wrap;
     gap: 6px;
-    overflow-x: auto;
     padding: 8px 12px;
   }
   .lv-portal .lv-side-group {
     display: flex;
+    flex-wrap: wrap;
     gap: 4px;
+    min-width: 0;
   }
   .lv-portal .lv-side-group + .lv-side-group {
     margin: 0;
@@ -237,7 +242,6 @@
   }
   .lv-portal .lv-side-item {
     width: auto;
-    white-space: nowrap;
   }
   .lv-portal .lv-app.lv-portal-main {
     padding: 16px;
