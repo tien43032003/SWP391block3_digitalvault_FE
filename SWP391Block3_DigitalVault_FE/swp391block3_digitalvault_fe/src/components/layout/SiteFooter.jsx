@@ -36,7 +36,7 @@ function SiteFooter({ motionOff, highContrast, onToggleMotion, onToggleContrast 
           <div>
             <Link className="lv-logo" to="/">
               <i aria-hidden="true" />
-              LegacyVault
+              DigitalVault
             </Link>
             <p className="lv-fabout">Nền tảng lưu trữ và bàn giao di sản số có xác minh pháp lý. Dự án học tập môn SWP391.</p>
           </div>
@@ -55,7 +55,7 @@ function SiteFooter({ motionOff, highContrast, onToggleMotion, onToggleContrast 
         </div>
         <p className="lv-disclaimer">{DISCLAIMER}</p>
         <div className="lv-fbot">
-          <span>&copy; 2026 LegacyVault. Bảo lưu mọi quyền.</span>
+          <span>&copy; 2026 DigitalVault. Bảo lưu mọi quyền.</span>
           <div className="lv-toggles">
             <Switch label="Giảm chuyển động" checked={motionOff} onToggle={onToggleMotion} />
             <Switch label="Tăng tương phản" checked={highContrast} onToggle={onToggleContrast} />

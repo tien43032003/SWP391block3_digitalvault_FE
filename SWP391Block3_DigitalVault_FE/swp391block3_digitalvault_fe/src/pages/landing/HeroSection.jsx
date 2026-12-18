@@ -5,7 +5,7 @@ import { HERO_STEPS } from './content'
 // Hero phẳng: lời chào và nút kêu gọi bên trái, thẻ "hồ sơ bàn giao" minh hoạ bên phải
 function HeroSection({ motionOff }) {
   return (
-    <section className="lv-hero" id="hero" aria-label="Giới thiệu LegacyVault">
+    <section className="lv-hero" id="hero" aria-label="Giới thiệu DigitalVault">
       <div className="lv-wrap lv-hero-grid">
         <Reveal motionOff={motionOff}>
           <div className="lv-kicker">Bàn giao di sản số</div>

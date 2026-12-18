@@ -53,7 +53,7 @@ describe('HeroSection', () => {
   it('render_Always_HasLabelledRegionWithHeroAnchor', () => {
     const { container } = renderHero()
 
-    expect(screen.getByRole('region', { name: /giới thiệu legacyvault/i })).toBe(container.querySelector('#hero'))
+    expect(screen.getByRole('region', { name: /giới thiệu digitalvault/i })).toBe(container.querySelector('#hero'))
   })
 
   it('render_Always_DoesNotUseWebGlCanvas', () => {

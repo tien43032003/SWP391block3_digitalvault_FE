@@ -64,8 +64,8 @@ export const FAQS = [
     answer: 'Bằng email và mật khẩu kèm mã OTP, hoặc bằng tài khoản Google nếu được bật.',
   },
   {
-    question: 'LegacyVault có thay thế di chúc không?',
+    question: 'DigitalVault có thay thế di chúc không?',
     answer:
-      'Không. LegacyVault hỗ trợ quy trình và bằng chứng bàn giao, không thay thế luật sư hay di chúc hợp lệ. Giá trị pháp lý phụ thuộc quy định của từng nơi.',
+      'Không. DigitalVault hỗ trợ quy trình và bằng chứng bàn giao, không thay thế luật sư hay di chúc hợp lệ. Giá trị pháp lý phụ thuộc quy định của từng nơi.',
   },
 ]

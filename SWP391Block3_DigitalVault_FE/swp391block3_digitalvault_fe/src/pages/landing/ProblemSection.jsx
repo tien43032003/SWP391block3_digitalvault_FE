@@ -8,7 +8,7 @@ function ProblemSection({ motionOff }) {
       <div className="lv-wrap">
         <Reveal className="lv-head" motionOff={motionOff}>
           <div className="lv-kicker">Vấn đề</div>
-          <h2>Vì sao cần LegacyVault</h2>
+          <h2>Vì sao cần DigitalVault</h2>
           <p>Khi chủ sở hữu mất khả năng truy cập, người thân thường gặp ba trở ngại.</p>
         </Reveal>
         <ul className="lv-problems">

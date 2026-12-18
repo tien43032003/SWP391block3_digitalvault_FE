@@ -1,4 +1,4 @@
-# LegacyVault Frontend
+# DigitalVault Frontend
 
 Chạy FE bằng Node.js 24.15+ trong thư mục chứa package.json.
 

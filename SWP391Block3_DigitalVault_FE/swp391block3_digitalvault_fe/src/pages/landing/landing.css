@@ -1,4 +1,4 @@
-/* Giao diện LegacyVault (phương án D "Tập đoàn"): nền sáng trung tính, mực đen, một điểm nhấn đồng cổ.
+/* Giao diện DigitalVault (phương án D "Tập đoàn"): nền sáng trung tính, mực đen, một điểm nhấn đồng cổ.
    Hiệu ứng 3D chỉ dùng khi cuộn tới (hiện dần kiểu nghiêng rồi dựng thẳng) và khi rê chuột.
    Mọi lớp có tiền tố lv- để không đụng Bootstrap. Màu dùng biến để khối tối (.lv-dark) đổi lại chỉ bằng một chỗ */
 html:has(.lv-page),

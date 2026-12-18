@@ -1,9 +1,10 @@
-import { post } from '../../api/workspaceApi'
+import { useCallback, useState } from 'react'
+import { get, post } from '../../api/workspaceApi'
 import { ActionForm, DataState, Feedback, Field, Page } from '../../components/workspace/WorkspaceUi'
-import { formatDate, useApiData } from '../../components/workspace/workspaceData'
-import { useWorkspaceAction } from '../../hooks/useWorkspaceData'
+import { formatDate } from '../../components/workspace/workspaceData'
+import { useWorkspaceAction, useWorkspaceData } from '../../hooks/useWorkspaceData'
 import { relationshipLabel } from '../owner/relationships'
-import { disputeStatusLabel } from './disputeStatus'
+import { disputeStatuses, disputeStatusLabel } from './disputeStatus'
 
 const PATH = '/legal/disputes'
 
@@ -11,11 +12,16 @@ const person = (name, relationship, tier) => `${name} · ${relationshipLabel(rel
 
 // Người thẩm định xử lý khiếu nại; bậc quan hệ chỉ để tham khảo, chỉ định của chủ tài sản vẫn quyết định
 export default function LegalDisputesPage() {
-  const query = useApiData(PATH)
+  const [status, setStatus] = useState('')
+  const query = useWorkspaceData(useCallback(() => get(PATH, status ? { status } : undefined), [status]))
   const action = useWorkspaceAction(query.reload)
 
   return (
     <Page kicker="Người thẩm định" title="Khiếu nại">
+      <Field label="Trạng thái khiếu nại" as="select" value={status} onChange={(event) => setStatus(event.target.value)}>
+        <option value="">Tất cả</option>
+        {disputeStatuses.map((value) => <option key={value} value={value}>{disputeStatusLabel(value)}</option>)}
+      </Field>
       <Feedback action={action} />
       <DataState query={query}>{(items) => (items.length ? items.map((item) => (
         <article className="lv-work-panel" key={item.disputeId}>

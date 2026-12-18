@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -89,6 +89,80 @@ describe('Luồng hồ sơ trong giao diện mới', () => {
     expect(await screen.findByLabelText('Tệp giấy chứng tử')).toBeInTheDocument()
     expect(api.post).toHaveBeenCalledWith(path + '/accept')
     expect(screen.queryByRole('button', { name: 'Tiếp nhận hồ sơ' })).not.toBeInTheDocument()
+  })
+
+  it('lọc tổng quan Executor theo chủ sở hữu và phạm vi, rồi đặt lại phân trang', async () => {
+    const path = '/executor/handovers/overview'
+    const requests = Array.from({ length: 20 }, (_, index) => ({
+      requestId: index + 1,
+      status: 'Completed',
+      owner: { userId: 42, fullName: 'Nguyễn An' },
+      isAssignedToMe: true,
+    }))
+    api.get.mockResolvedValue(page(requests))
+    renderPortal('/executor/overview', ['Executor'])
+    const user = userEvent.setup()
+
+    await user.selectOptions(screen.getByLabelText('Trạng thái hồ sơ'), 'Completed')
+    await user.selectOptions(screen.getByLabelText('Phạm vi phân công'), 'mine')
+    await user.click(await screen.findByRole('button', { name: 'Trang sau' }))
+    await waitFor(() => expect(api.get).toHaveBeenCalledWith(path, expect.objectContaining({
+      page: 2, status: 'Completed', assignedOnly: true,
+    })))
+
+    await user.type(screen.getByLabelText('Mã chủ sở hữu'), '42')
+    await user.click(screen.getByRole('button', { name: 'Lọc theo chủ sở hữu' }))
+    await waitFor(() => expect(api.get).toHaveBeenCalledWith(path, {
+      page: 1, pageSize: 20, status: 'Completed', assignedOnly: true, ownerId: 42,
+    }))
+    expect(screen.getAllByText('Chủ sở hữu: Nguyễn An · Mã 42')).toHaveLength(20)
+
+    await user.click(screen.getByRole('button', { name: 'Bỏ lọc chủ sở hữu' }))
+    expect(screen.getByLabelText('Mã chủ sở hữu')).toHaveValue(null)
+    await waitFor(() => expect(api.get).toHaveBeenLastCalledWith(path, {
+      page: 1, pageSize: 20, status: 'Completed', assignedOnly: true, ownerId: undefined,
+    }))
+  })
+
+  it('lọc được hồ sơ đã hủy trong khu vực Verifier', async () => {
+    api.get.mockImplementation(async (url, params) => {
+      if (url === '/legal/handovers' && params.status === 'Cancelled') {
+        return page([{ requestId: 51, status: 'Cancelled', vaultName: 'Két đã hủy hồ sơ' }])
+      }
+      return page([])
+    })
+    renderPortal('/verifier/handovers', ['LegalVerifier'])
+
+    await userEvent.selectOptions(screen.getByLabelText('Trạng thái hồ sơ'), 'Đã hủy')
+
+    expect(await screen.findByRole('link', { name: 'Két đã hủy hồ sơ' })).toBeInTheDocument()
+    expect(api.get).toHaveBeenCalledWith('/legal/handovers', { page: 1, pageSize: 20, status: 'Cancelled' })
+  })
+
+  it.each([
+    ['Executor', '/executor/handovers/51', '/executor/handovers/51'],
+    ['LegalVerifier', '/verifier/handovers/51', '/legal/handovers/51'],
+  ])('hiển thị tỷ lệ phân bổ theo tài sản cho %s', async (role, route, path) => {
+    const request = {
+      requestId: 51, status: 'Completed', cases: [
+        { handoverId: 1, assetName: 'Di chúc', beneficiaryName: 'Nguyễn An', allocationPercentage: 12.35 },
+        { handoverId: 2, assetName: 'Ảnh gia đình', beneficiaryName: 'Trần Bình' },
+      ],
+    }
+    api.get.mockImplementation(async (url) => {
+      if (url === path) return role === 'LegalVerifier' ? { request, verification: { status: 'Approved' } } : request
+      if (url === path + '/owner-status') return { status: 'ConfirmedDeceased' }
+      if (url === path + '/history') return []
+      return page([])
+    })
+    renderPortal(route, [role])
+
+    const allocated = (await screen.findByText('Di chúc')).closest('li')
+    expect(within(allocated).getByText('Nguyễn An')).toBeInTheDocument()
+    expect(within(allocated).getByText('Tỷ lệ phân bổ 12,35%')).toBeInTheDocument()
+    const legacy = screen.getByText('Ảnh gia đình').closest('li')
+    expect(within(legacy).getByText('Trần Bình')).toBeInTheDocument()
+    expect(within(legacy).queryByText(/Tỷ lệ phân bổ/)).not.toBeInTheDocument()
   })
 
   it('yêu cầu OTP rồi gửi biên nhận với tệp', async () => {

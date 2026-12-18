@@ -135,7 +135,7 @@ function RegisterPage() {
       <div className="lv-wrap lv-auth-grid">
         <section className="lv-auth-copy" aria-labelledby="register-title">
           <p className="lv-kicker">Đăng ký</p>
-          <h1 id="register-title">Tạo tài khoản LegacyVault.</h1>
+          <h1 id="register-title">Tạo tài khoản DigitalVault.</h1>
           <p className="lv-auth-lead">Chỉ mất khoảng một phút. Chúng tôi sẽ gửi mã xác nhận tới email của bạn.</p>
           <ol className="lv-steps" aria-label="Các bước đăng ký">
             <li className="lv-step-on" aria-current="step">

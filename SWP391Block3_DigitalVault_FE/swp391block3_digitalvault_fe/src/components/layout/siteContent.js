@@ -60,4 +60,4 @@ export const FOOTER_COLUMNS = [
 ]
 
 export const DISCLAIMER =
-  'LegacyVault hỗ trợ quy trình và bằng chứng bàn giao, không thay thế luật sư hay di chúc hợp lệ. Giá trị pháp lý phụ thuộc quy định của từng nơi.'
+  'DigitalVault hỗ trợ quy trình và bằng chứng bàn giao, không thay thế luật sư hay di chúc hợp lệ. Giá trị pháp lý phụ thuộc quy định của từng nơi.'

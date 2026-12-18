@@ -18,7 +18,7 @@ describe('SiteFooter', () => {
     renderFooter()
     const footer = screen.getByRole('contentinfo')
 
-    expect(within(footer).getByRole('link', { name: /legacyvault/i })).toHaveAttribute('href', '/')
+    expect(within(footer).getByRole('link', { name: /digitalvault/i })).toHaveAttribute('href', '/')
     expect(within(footer).getByRole('heading', { name: 'Sản phẩm' })).toBeInTheDocument()
     expect(within(footer).getByRole('heading', { name: 'Hỗ trợ' })).toBeInTheDocument()
     expect(within(footer).getByText(/không thay thế luật sư hay di chúc hợp lệ/i)).toBeInTheDocument()

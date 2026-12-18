@@ -70,7 +70,7 @@ describe('App', () => {
     )
 
     expect(screen.getByRole('heading', { level: 1, name: /lưu giữ hôm nay/i })).toBeInTheDocument()
-    expect(screen.getAllByRole('link', { name: /legacyvault/i }).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('link', { name: /digitalvault/i }).length).toBeGreaterThan(0)
   })
 
   it('render_LoginPath_ShowsLoginPage', () => {
@@ -122,7 +122,7 @@ describe('App', () => {
       </AuthContext.Provider>,
     )
 
-    expect(screen.getByRole('heading', { level: 1, name: /tạo tài khoản legacyvault/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: /tạo tài khoản digitalvault/i })).toBeInTheDocument()
     expect(screen.getByRole('banner')).toBeInTheDocument()
     expect(screen.getByRole('contentinfo')).toBeInTheDocument()
   })
@@ -137,7 +137,7 @@ describe('App', () => {
       </AuthContext.Provider>,
     )
 
-    expect(screen.getByRole('heading', { level: 1, name: /tạo tài khoản legacyvault/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: /tạo tài khoản digitalvault/i })).toBeInTheDocument()
   })
 
   it('render_ForgotPasswordPath_ShowsForgotPageInsideSharedLayout', () => {

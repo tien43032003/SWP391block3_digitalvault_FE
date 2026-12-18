@@ -65,7 +65,7 @@ export default function PortalLayout({ role, label, portalName, groups, requireS
             <span className="lv-side-mark" aria-hidden="true">
               <ShieldCheck size={20} />
             </span>
-            LegacyVault
+            DigitalVault
           </Link>
           <span className="lv-side-portal">{portalName}</span>
         </div>

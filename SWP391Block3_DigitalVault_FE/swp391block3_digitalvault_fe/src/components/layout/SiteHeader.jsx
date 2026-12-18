@@ -79,9 +79,9 @@ function SiteHeader() {
           </nav>
         </div>
 
-        <Link className="lv-logo" to="/" aria-label="LegacyVault, về trang chủ">
+        <Link className="lv-logo" to="/" aria-label="DigitalVault, về trang chủ">
           <i aria-hidden="true" />
-          LegacyVault
+          DigitalVault
         </Link>
 
         <div className="lv-acts">

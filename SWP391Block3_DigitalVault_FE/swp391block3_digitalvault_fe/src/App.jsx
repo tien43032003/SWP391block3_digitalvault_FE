@@ -120,7 +120,7 @@ export default function App() {
         <Route index element={<Navigate to="handovers" replace />} />
         <Route path="handovers" element={<HandoverListPage title="Hồ sơ được giao" kicker="Người thi hành" path="/executor/handovers" detailBase="/executor/handovers" />} />
         <Route path="handovers/:requestId" element={<HandoverDetailPage role="Executor" />} />
-        <Route path="overview" element={<HandoverListPage title="Tổng quan hồ sơ" kicker="Người thi hành" path="/executor/handovers/overview" detailBase="/executor/handovers" filter />} />
+        <Route path="overview" element={<HandoverListPage key="executor-overview" title="Tổng quan hồ sơ" kicker="Người thi hành" path="/executor/handovers/overview" detailBase="/executor/handovers" filter executorOverview />} />
         <Route path="assignments" element={<ExecutorAssignmentsPage />} />
         <Route path="notifications" element={<NotificationsPage />} />
         <Route path="signing-key" element={<SigningKeyPage />} />

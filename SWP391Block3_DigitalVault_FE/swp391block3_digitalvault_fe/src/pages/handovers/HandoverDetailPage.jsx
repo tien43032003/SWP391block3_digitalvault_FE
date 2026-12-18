@@ -12,6 +12,7 @@ const PORTALS = {
   Executor: { title: 'Người thi hành', route: '/executor/handovers', api: '/executor/handovers' },
   LegalVerifier: { title: 'Người thẩm định', route: '/verifier/handovers', api: '/legal/handovers' },
 }
+const allocationFormat = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 })
 
 function ButtonAction({ label, action, onClick }) {
   return <button type="button" className="lv-btn lv-gold" disabled={action.busy} onClick={onClick}>{label}</button>
@@ -172,6 +173,9 @@ function HandoverContents({ portal, role, request, verification, path, query }) 
             {cases.map((item) => <li key={item.handoverId}>
               <span>{item.assetName || 'Tài sản #' + item.assetId}
                 {item.beneficiaryName && <small>{item.beneficiaryName}</small>}
+                {role !== 'Owner' && Number.isFinite(item.allocationPercentage) && (
+                  <small>Tỷ lệ phân bổ {allocationFormat.format(item.allocationPercentage)}%</small>
+                )}
               </span>
               <Badge status={item.status} />
             </li>)}

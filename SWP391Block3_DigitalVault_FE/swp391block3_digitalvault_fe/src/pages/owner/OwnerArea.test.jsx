@@ -43,7 +43,7 @@ describe('OwnerArea', () => {
   it('render_Always_ShowsBrandAndPortalName', () => {
     renderArea()
 
-    expect(screen.getByRole('link', { name: /legacyvault/i })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: /digitalvault/i })).toHaveAttribute('href', '/')
     expect(screen.getByText('VAULT OWNER PORTAL')).toBeInTheDocument()
   })
 

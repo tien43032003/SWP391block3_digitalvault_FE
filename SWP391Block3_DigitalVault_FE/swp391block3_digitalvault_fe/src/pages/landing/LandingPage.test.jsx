@@ -49,8 +49,8 @@ describe('LandingPage', () => {
   it('render_Always_UsesNewBrandNameNotOldOne', () => {
     renderPage()
 
-    expect(screen.getAllByText(/legacyvault/i).length).toBeGreaterThan(0)
-    expect(screen.queryByText(/digital vault/i)).not.toBeInTheDocument()
+    expect(screen.getAllByText(/digitalvault/i).length).toBeGreaterThan(0)
+    expect(screen.queryAllByText(/legacyvault/i)).toHaveLength(0)
   })
 
   it('motionSwitch_Click_TurnsMotionOffOnTheDocument', async () => {

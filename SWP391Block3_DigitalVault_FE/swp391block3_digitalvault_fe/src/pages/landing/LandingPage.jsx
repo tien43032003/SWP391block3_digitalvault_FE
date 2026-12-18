@@ -6,7 +6,7 @@ import LifecycleSection from './LifecycleSection'
 import ProblemSection from './ProblemSection'
 import RolesSection from './RolesSection'
 
-// Nội dung trang chủ LegacyVault. Header, footer và thẻ <main> do PublicLayout cấp
+// Nội dung trang chủ DigitalVault. Header, footer và thẻ <main> do PublicLayout cấp
 function LandingPage() {
   const { motionOff } = useLayoutContext()
 

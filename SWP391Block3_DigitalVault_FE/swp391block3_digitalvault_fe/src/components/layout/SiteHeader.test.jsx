@@ -16,7 +16,7 @@ describe('SiteHeader', () => {
   it('render_Always_ShowsBrandLinkToHomePage', () => {
     renderHeader()
 
-    expect(screen.getByRole('link', { name: /legacyvault/i })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: /digitalvault/i })).toHaveAttribute('href', '/')
   })
 
   it('render_Always_ShowsNavigationLinksPointingToLandingAnchors', () => {

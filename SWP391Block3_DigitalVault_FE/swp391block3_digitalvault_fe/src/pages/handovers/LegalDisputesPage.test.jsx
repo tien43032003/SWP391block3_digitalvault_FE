@@ -44,6 +44,29 @@ describe('LegalDisputesPage', () => {
     expect(workspaceApi.post).toHaveBeenCalledWith('/legal/disputes/3/resolve', { status: 'Rejected', resolution: 'Không đủ căn cứ' })
   })
 
+  it('filter_ByStatus_RequestsMatchingDisputesAndCanReset', async () => {
+    workspaceApi.get.mockImplementation(async (_path, params) => {
+      if (params?.status === 'Rejected') {
+        return [{ ...dispute, status: 'Rejected', resolution: 'Không đủ căn cứ' }]
+      }
+      return [dispute]
+    })
+    render(<LegalDisputesPage />)
+    const user = userEvent.setup()
+    const filter = screen.getByLabelText('Trạng thái khiếu nại')
+
+    await user.selectOptions(filter, 'Đã bác bỏ')
+
+    expect(await screen.findByText(/Kết luận: Không đủ căn cứ/)).toBeInTheDocument()
+    expect(workspaceApi.get).toHaveBeenLastCalledWith('/legal/disputes', { status: 'Rejected' })
+    expect(screen.queryByRole('button', { name: 'Lưu kết luận' })).not.toBeInTheDocument()
+
+    await user.selectOptions(filter, 'Tất cả')
+
+    expect(await screen.findByRole('button', { name: 'Lưu kết luận' })).toBeInTheDocument()
+    expect(workspaceApi.get).toHaveBeenLastCalledWith('/legal/disputes', undefined)
+  })
+
   it('render_ClosedDispute_HidesResolveForm', async () => {
     workspaceApi.get.mockResolvedValue([{ ...dispute, status: 'Resolved', resolution: 'Xong' }])
     render(<LegalDisputesPage />)

@@ -94,7 +94,7 @@ function LoginPage() {
           <p className="lv-kicker">Đăng nhập</p>
           <h1 id="login-title">Chào mừng bạn quay lại.</h1>
           <p className="lv-auth-lead">Tiếp tục theo dõi và xử lý hồ sơ bàn giao di sản số của bạn.</p>
-          <ul className="lv-auth-points" aria-label="Điểm nổi bật của LegacyVault">
+          <ul className="lv-auth-points" aria-label="Điểm nổi bật của DigitalVault">
             {HIGHLIGHTS.map(({ Icon, title, text }) => (
               <li key={title}>
                 <span className="lv-auth-icon" aria-hidden="true">
